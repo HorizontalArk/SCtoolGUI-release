@@ -253,7 +253,7 @@
                         <!-- 窓幅(440)に収まるよう、「カスタム位置を設定」はアイコンだけのボタンにする -->
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,15" VerticalAlignment="Center">
                             <TextBlock Text="オーバーレイの位置:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbOverlayPosition" Width="190"
+                            <ComboBox x:Name="CmbOverlayPosition" Width="130"
                                       SelectionChanged="CmbOverlayPosition_SelectionChanged"
                                       ToolTip="選んだモニターの中での位置です">
                                 <ComboBoxItem Content="左上"/>
