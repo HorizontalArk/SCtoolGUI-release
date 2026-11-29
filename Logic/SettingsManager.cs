@@ -101,9 +101,13 @@ namespace SCtoolGui
 
     public class SettingsManager
     {
+        // 開発版は別フォルダ（SCtoolGui-dev）に設定を持ち、リリース版の設定を書き換えない。
+        // 初回だけリリース版の設定を引き継ぐ。
         private readonly string _settingsFile = ResolveSettingsFile(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            AppDomain.CurrentDomain.BaseDirectory);
+            AppDomain.CurrentDomain.BaseDirectory,
+            AppIdentity.DataFolderName,
+            AppIdentity.IsDevBuild ? AppIdentity.ReleaseDataFolderName : null);
 
         /// <summary>開発者モードのマーカーファイル(developer.key)のパスを解決する。</summary>
         public static string ResolveDeveloperKeyPath(string appDataRoot)
@@ -112,20 +116,29 @@ namespace SCtoolGui
         /// <summary>
         /// 設定ファイルの保存先を決める。Velopackはバージョンごとに別フォルダへ
         /// インストールするため、exe隣ではなく %AppData%\SCtoolGui に置く。
-        /// 旧位置（exe隣）に設定が在れば一度だけ移行する。
+        /// 設定がまだ無ければ、<paramref name="seedFolderName"/>（開発版ならリリース版のフォルダ）、
+        /// 旧位置（exe隣）の順に探して、最初に見つかった設定を一度だけコピーする。
         /// </summary>
-        public static string ResolveSettingsFile(string appDataRoot, string legacyDir)
+        public static string ResolveSettingsFile(
+            string appDataRoot, string legacyDir,
+            string folderName = AppIdentity.ReleaseDataFolderName, string? seedFolderName = null)
         {
-            string dir = Path.Combine(appDataRoot, "SCtoolGui");
+            string dir = Path.Combine(appDataRoot, folderName);
             Directory.CreateDirectory(dir);
             string newPath = Path.Combine(dir, "cut_settings.json");
 
             if (!File.Exists(newPath))
             {
-                string legacy = Path.Combine(legacyDir, "cut_settings.json");
-                if (File.Exists(legacy))
+                var candidates = new List<string>();
+                if (!string.IsNullOrEmpty(seedFolderName))
+                    candidates.Add(Path.Combine(appDataRoot, seedFolderName, "cut_settings.json"));
+                candidates.Add(Path.Combine(legacyDir, "cut_settings.json"));
+
+                foreach (string source in candidates)
                 {
-                    try { File.Copy(legacy, newPath); } catch { }
+                    if (!File.Exists(source)) continue;
+                    try { File.Copy(source, newPath); } catch { }
+                    break;
                 }
             }
             return newPath;

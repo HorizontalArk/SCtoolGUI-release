@@ -13,6 +13,12 @@
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
 
+  <!-- Debug ビルドは「開発版」として、リリース版と同時に起動できるよう識別子を分ける（Logic\AppIdentity.cs）。
+       配布用の Release ビルドには影響しない。 -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <DefineConstants>$(DefineConstants);SCTOOL_DEV</DefineConstants>
+  </PropertyGroup>
+
   <ItemGroup>
     <Resource Include="app.ico" />
   </ItemGroup>

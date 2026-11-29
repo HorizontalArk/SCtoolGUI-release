@@ -11,7 +11,8 @@ namespace SCtoolGui
     /// </summary>
     public static class SingleInstance
     {
-        private const string MutexName = "SCtoolGui_SingleInstance_v1";
+        // リリース版と開発版で名前を分け、同時に起動できるようにする（AppIdentity 参照）。
+        private static readonly string MutexName = AppIdentity.SingleInstanceMutexName;
         private static Mutex? _mutex;
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode)]
@@ -49,7 +50,7 @@ namespace SCtoolGui
         /// <summary>既に起動しているメインウィンドウを前面に出す。</summary>
         public static void ActivateExisting()
         {
-            IntPtr h = FindWindow(null, WindowMatcher.MainWindowTitle);
+            IntPtr h = FindWindow(null, AppIdentity.MainWindowTitle);
             if (h != IntPtr.Zero)
             {
                 ShowWindow(h, SW_RESTORE);

@@ -16,7 +16,7 @@ namespace SCtoolGui
         /// <summary>最後に ShowPreview した画像の向き（自動切替の判定材料）。</summary>
         private PreviewMode? _lastShownImageOrientation;
 
-        private static readonly string TempPreviewPath = Path.Combine(Path.GetTempPath(), "SCtool_temp_preview.jpg");
+        private static readonly string TempPreviewPath = Path.Combine(Path.GetTempPath(), AppIdentity.TempFilePrefix + "_temp_preview.jpg");
 
         /// <summary>最後に保存した画像が実際にディスク上に存在するか。</summary>
         private bool HasLastCapture => !string.IsNullOrEmpty(_lastCapturedPath) && File.Exists(_lastCapturedPath);
