@@ -557,6 +557,9 @@ namespace SCtoolGui
                 RefreshAppOverlay();
             };
 
+            // 配置モードで決定したカスタム位置は、詳細設定の保存を待たずにその場で保存する
+            settingsWin.OverlayPlacementCommitted = () => _settingsManager.Save();
+
             bool saved = settingsWin.ShowDialog() == true;
 
             // 仮表示を終える。取り消した場合は保存済みの設定でオーバーレイを置き直す

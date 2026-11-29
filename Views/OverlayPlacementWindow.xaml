@@ -37,7 +37,7 @@
                            FontSize="15" FontWeight="SemiBold" HorizontalAlignment="Center"/>
                 <TextBlock x:Name="TxtMonitor" Foreground="#C8FFFFFF" FontSize="12" Margin="0,4,0,0"
                            HorizontalAlignment="Center"/>
-                <TextBlock Text="Enter・ダブルクリック：決定　　Esc：取り消し" Foreground="#C8FFFFFF" FontSize="12"
+                <TextBlock Text="Enter・ダブルクリック：決定（すぐ保存されます）　　Esc：取り消し" Foreground="#C8FFFFFF" FontSize="12"
                            Margin="0,2,0,10" HorizontalAlignment="Center"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                     <Button x:Name="BtnOk" Content="決定" Padding="20,5" Margin="0,0,8,0" IsDefault="True"

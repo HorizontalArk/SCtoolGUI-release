@@ -150,8 +150,17 @@ namespace SCtoolGui
         private void BtnPlaceOverlay_Click(object sender, RoutedEventArgs e) => StartOverlayPlacement();
 
         /// <summary>
+        /// 配置モードで決定したときに呼ばれる。本体はこれで設定ファイルに保存する。
+        /// </summary>
+        public System.Action? OverlayPlacementCommitted;
+
+        /// <summary>
         /// 配置モード：選んだモニターを暗くし、オーバーレイをドラッグで置く。
-        /// 決定したら位置を「カスタム位置」に切り替えて true を返す。
+        /// 決定したら位置を「カスタム」に切り替えて true を返す。
+        ///
+        /// 配置モードはそれ自体に決定／取り消しがあるので、決定した位置は詳細設定の保存を待たずに
+        /// その場で保存する（詳細設定をキャンセルしても残る）。カスタム位置はモニターに対する割合なので、
+        /// 置いたモニターも一緒に保存する。表示モードなど他の項目は保存ボタンまで確定しない。
         /// </summary>
         private bool StartOverlayPlacement()
         {
@@ -174,6 +183,14 @@ namespace SCtoolGui
                 _overlayCustomY = placement.RatioY;
                 _overlayCustomAspect = placement.Aspect;
                 SetPositionIndexSilently(CustomPositionIndex);
+
+                // その場で保存する
+                _settings.OverlayMonitor = monitor.DeviceName;
+                _settings.OverlayPosition = OverlayPosition.Custom;
+                _settings.OverlayCustomX = _overlayCustomX;
+                _settings.OverlayCustomY = _overlayCustomY;
+                _settings.OverlayCustomAspect = _overlayCustomAspect;
+                OverlayPlacementCommitted?.Invoke();
             }
             NotifyOverlayDraft();
             return ok;
