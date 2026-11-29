@@ -231,6 +231,47 @@
                             </ComboBox>
                         </StackPanel>
 
+                        <!-- オーバーレイ：画面の隅に出す小さなボタン。押すと SCtool を開き、乗せると撮影ボタンが出る -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                            <TextBlock Text="オーバーレイ:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="CmbOverlayMode" Width="200" SelectionChanged="CmbOverlayMode_SelectionChanged"
+                                      ToolTip="画面の隅に、SCtool を開くボタンと撮影ボタンを出します。&#x0a;撮影画像には写りませんが、画面共有や他のスクショツールにも写らなくなります。">
+                                <ComboBoxItem Content="表示しない"/>
+                                <ComboBoxItem Content="最小化したときだけ表示"/>
+                                <ComboBoxItem Content="常に表示"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <!-- まず出すモニターを選び、その中での位置を決める -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                            <TextBlock Text="オーバーレイのモニター:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="CmbOverlayMonitor" Width="250" DisplayMemberPath="DisplayName"
+                                      SelectionChanged="CmbOverlayMonitor_SelectionChanged"
+                                      ToolTip="オーバーレイを出すモニターです。つながっていない場合はメインモニターに出します。"/>
+                        </StackPanel>
+
+                        <!-- 窓幅(440)に収まるよう、「カスタム位置を設定」はアイコンだけのボタンにする -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,15" VerticalAlignment="Center">
+                            <TextBlock Text="オーバーレイの位置:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="CmbOverlayPosition" Width="130"
+                                      SelectionChanged="CmbOverlayPosition_SelectionChanged"
+                                      ToolTip="選んだモニターの中での位置です">
+                                <ComboBoxItem Content="左上"/>
+                                <ComboBoxItem Content="上中央"/>
+                                <ComboBoxItem Content="右上"/>
+                                <ComboBoxItem Content="左下"/>
+                                <ComboBoxItem Content="右下（既定）"/>
+                                <ComboBoxItem Content="カスタム"/>
+                            </ComboBox>
+                            <Button x:Name="BtnPlaceOverlay" Margin="6,0,0,0" Width="36"
+                                    Height="{Binding ActualHeight, ElementName=CmbOverlayPosition}" Padding="0"
+                                    Click="BtnPlaceOverlay_Click" AutomationProperties.Name="カスタム位置を設定"
+                                    ToolTip="カスタム位置を設定&#x0a;選んだモニターを暗くして、オーバーレイをドラッグで置きます">
+                                <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE7C2;" FontSize="14"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Button>
+                        </StackPanel>
+
                         <TextBlock Text="アイコン（空欄で既定）:" Margin="0,0,0,5"/>
                         <Grid Margin="0,0,0,15">
                             <Grid.ColumnDefinitions>

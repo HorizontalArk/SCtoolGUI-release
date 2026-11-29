@@ -1,0 +1,140 @@
+using System;
+using System.Windows;
+using System.Windows.Controls;
+
+namespace SCtoolGui
+{
+    /// <summary>
+    /// 本体のプレビュー欄を切り離して表示する、常に最前面の小さなウィンドウ。
+    /// プレビュー画像の部分は本体の要素をそのまま付け替えて使う（カット線の操作なども本体と同じ）。
+    /// ボタンは押されたことを通知するだけで、処理は本体（MainWindow.Popout.cs）が行う。
+    /// </summary>
+    public partial class PreviewPopoutWindow : Window
+    {
+        public event Action? RefreshRequested;
+        public event Action? OpenRequested;
+        public event Action? CopyRequested;
+        public event Action<CopyTarget>? CopyTargetRequested;
+        public event Action? DeleteRequested;
+        public event Action? CaptureRequested;
+
+        /// <summary>ボタン行を折りたたんでいるか。</summary>
+        public bool ToolbarCollapsed { get; private set; }
+
+        /// <summary>折りたたみで縮めた高さ。戻すときに同じだけ伸ばす。</summary>
+        private double _collapsedHeightDelta;
+
+        public PreviewPopoutWindow()
+        {
+            InitializeComponent();
+        }
+
+        protected override void OnSourceInitialized(EventArgs e)
+        {
+            base.OnSourceInitialized(e);
+            // 対象ウィンドウに重なっても撮影画像に写り込まないようにする
+            OwnWindowHelper.ExcludeFromCapture(this);
+        }
+
+        /// <summary>本体のプレビュー画像部分を受け取って表示する。</summary>
+        public void AttachPreview(FrameworkElement content) => PreviewHost.Child = content;
+
+        /// <summary>表示中のプレビュー画像部分を手放す（本体へ戻すため）。</summary>
+        public void DetachPreview() => PreviewHost.Child = null;
+
+        /// <summary>保存画像の有無などに合わせて、ボタンの有効/無効を本体と揃える。</summary>
+        public void SetActionStates(bool openEnabled, bool copyEnabled, bool deleteEnabled, bool lastSavedMenuEnabled)
+        {
+            SetEnabled(BtnOpen, openEnabled);
+            SetEnabled(BtnCopy, copyEnabled);
+            SetEnabled(BtnDelete, deleteEnabled);
+            MenuCopyLastSaved.IsEnabled = lastSavedMenuEnabled;
+        }
+
+        private static void SetEnabled(Control c, bool enabled)
+        {
+            c.IsEnabled = enabled;
+            c.Opacity = enabled ? 1.0 : 0.4;
+        }
+
+        /// <summary>撮影ボタンのツールチップにホットキーを添える。</summary>
+        public void SetCaptureHotkeyText(string hotkey)
+            => BtnCapture.ToolTip = $"スクリーンショットを撮る（{hotkey}）";
+
+        /// <summary>
+        /// ボタン行の表示を切り替える。adjustHeight が true なら、画像のサイズと位置を変えないよう
+        /// ボタン行の分だけウィンドウの高さを縮める／伸ばす（下側だけが動く）。
+        /// </summary>
+        public void SetToolbarCollapsed(bool collapsed, bool adjustHeight)
+        {
+            if (collapsed == ToolbarCollapsed) return;
+
+            // 縮める量＝ボタン行の高さ − つまみの行の高さ（つまみは画像の下に専用の行を持つので画像に重ならない）
+            double expanderHeight = BtnExpandToolbar.Height + BtnExpandToolbar.Margin.Top;
+
+            if (collapsed)
+            {
+                double delta = ToolbarRow.ActualHeight + ToolbarRow.Margin.Top + ToolbarRow.Margin.Bottom - expanderHeight;
+                ToolbarRow.Visibility = Visibility.Collapsed;
+                BtnExpandToolbar.Visibility = Visibility.Visible;
+                if (adjustHeight && delta > 0 && WindowState == WindowState.Normal)
+                {
+                    _collapsedHeightDelta = delta;
+                    Height = Math.Max(MinHeight, Height - delta);
+                }
+            }
+            else
+            {
+                ToolbarRow.Visibility = Visibility.Visible;
+                BtnExpandToolbar.Visibility = Visibility.Collapsed;
+                if (adjustHeight && WindowState == WindowState.Normal)
+                {
+                    // 起動時から折りたたんでいた場合は縮めた量が分からないので、実際のボタン行の高さで伸ばす
+                    if (_collapsedHeightDelta <= 0)
+                    {
+                        ToolbarRow.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                        _collapsedHeightDelta = ToolbarRow.DesiredSize.Height + ToolbarRow.Margin.Top - expanderHeight;
+                    }
+                    Height += Math.Max(0, _collapsedHeightDelta);
+                }
+            }
+            ToolbarCollapsed = collapsed;
+        }
+
+        private void BtnToggleToolbar_Click(object sender, RoutedEventArgs e)
+            => SetToolbarCollapsed(!ToolbarCollapsed, adjustHeight: true);
+
+        private void BtnRefresh_Click(object sender, RoutedEventArgs e) => RefreshRequested?.Invoke();
+        private void BtnOpen_Click(object sender, RoutedEventArgs e) => OpenRequested?.Invoke();
+        private void BtnCopy_Click(object sender, RoutedEventArgs e) => CopyRequested?.Invoke();
+        private void BtnDelete_Click(object sender, RoutedEventArgs e) => DeleteRequested?.Invoke();
+        private void BtnCapture_Click(object sender, RoutedEventArgs e)
+        {
+            // ToolTip は別ウィンドウなのでキャプチャ除外が効かない。対象に重なると写り込むため先に閉じる
+            DismissToolTip(BtnCapture);
+            CaptureRequested?.Invoke();
+        }
+
+        /// <summary>表示中の ToolTip を閉じ、閉じた状態を描画へ反映させる。</summary>
+        internal static void DismissToolTip(FrameworkElement element)
+        {
+            ToolTipService.SetIsEnabled(element, false);
+            ToolTipService.SetIsEnabled(element, true);
+            element.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Render);
+        }
+
+        private void BtnCopyDropdown_Click(object sender, RoutedEventArgs e)
+        {
+            if (BtnCopyDropdown.ContextMenu is ContextMenu menu)
+            {
+                menu.PlacementTarget = BtnCopyDropdown;
+                menu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+                menu.IsOpen = true;
+            }
+        }
+
+        private void MenuCopyFresh_Click(object sender, RoutedEventArgs e) => CopyTargetRequested?.Invoke(CopyTarget.FreshPreview);
+        private void MenuCopyTemp_Click(object sender, RoutedEventArgs e) => CopyTargetRequested?.Invoke(CopyTarget.TempPreview);
+        private void MenuCopyLastSaved_Click(object sender, RoutedEventArgs e) => CopyTargetRequested?.Invoke(CopyTarget.LastSaved);
+    }
+}

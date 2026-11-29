@@ -249,6 +249,8 @@ namespace SCtoolGui.Tests
         [Theory]
         [InlineData("SCtool", true)]
         [InlineData("SCtool (開発版)", true)]
+        [InlineData("SCtool プレビュー", true)]
+        [InlineData("SCtool オーバーレイ", true)]
         [InlineData("詳細設定", true)]
         [InlineData("普通のアプリ", false)]
         [InlineData("", false)]
