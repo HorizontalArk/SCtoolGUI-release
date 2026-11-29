@@ -30,6 +30,8 @@ namespace SCtoolGui
         public MainWindow()
         {
             InitializeComponent();
+            // 開発版は「SCtool (開発版)」にして、リリース版と見分けられるようにする。
+            this.Title = AppIdentity.MainWindowTitle;
             _settingsManager.Load();
             // prerelease 取り込み設定を反映して更新サービスを生成する（開発者モード用）。
             _updateService = new AppUpdateService(_settingsManager.Current.IncludePrereleases);

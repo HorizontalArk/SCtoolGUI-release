@@ -24,6 +24,7 @@
     ソースをリンクして取り込む。これによりテストは net10.0 のまま高速に動く。
   -->
   <ItemGroup>
+    <Compile Include="..\Logic\AppIdentity.cs" Link="Source\AppIdentity.cs" />
     <Compile Include="..\Logic\WindowMatcher.cs" Link="Source\WindowMatcher.cs" />
     <Compile Include="..\Logic\WindowItem.cs" Link="Source\WindowItem.cs" />
     <Compile Include="..\Logic\TargetInfo.cs" Link="Source\TargetInfo.cs" />

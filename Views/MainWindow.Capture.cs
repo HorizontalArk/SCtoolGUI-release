@@ -15,7 +15,7 @@ namespace SCtoolGui
         private MediaPlayer _shutterPlayer = new MediaPlayer();
 
         /// <summary>撮影時に ScreenCapture がカット前の全体像を書き出す一時ファイル。</summary>
-        private static readonly string CapturePreviewPath = Path.Combine(Path.GetTempPath(), "SCtool_preview.jpg");
+        private static readonly string CapturePreviewPath = Path.Combine(Path.GetTempPath(), AppIdentity.TempFilePrefix + "_preview.jpg");
 
         private void InitializeCaptureAndHotKey()
         {
