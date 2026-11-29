@@ -224,9 +224,13 @@ namespace SCtoolGui
                 _appOverlay = new OverlayWindow();
                 _appOverlay.OpenRequested += RestoreFromOverlay;
                 _appOverlay.CaptureRequested += CaptureFromOverlay;
+                _appOverlay.MenuOpening += UpdateOverlayMenuState;
+                _appOverlay.OpenImageRequested += () => { if (HasLastCapture) OpenImage(_lastCapturedPath); };
+                _appOverlay.CopyRequested += () => CopyToClipboard(CopyTargetResolver.Parse(_settingsManager.Current.CopySource), isAuto: false);
+                _appOverlay.DeleteRequested += () => { if (_appOverlay != null) DeleteLastCapture(_appOverlay); };
+                _appOverlay.PositionRequested += SetOverlayPositionFromMenu;
+                _appOverlay.PlaceCustomRequested += () => PlaceOverlayCustomFromMenu();
             }
-            _appOverlay.SetOpenLabel(IsPreviewPoppedOut ? "プレビューを開く" : "SCtool を開く");
-            _appOverlay.SetCaptureHotkeyText(TxtCaptureHotkey.Text);
             // 選んだモニターの中で置く。カスタム位置は、縦横比が同じモニターのときだけ使う
             // （違えば右下。保存値は残すので、比が戻れば元の位置に戻る）。
             var placement = draft != null
@@ -238,6 +242,64 @@ namespace SCtoolGui
             if (!_appOverlay.IsVisible) _appOverlay.Show();
             _appOverlay.Reposition();
             OwnWindowHelper.ReassertTopmost(_appOverlay);
+        }
+
+        /// <summary>オーバーレイの右クリックメニューを開いたとき、項目の有効/無効と位置のチェックを合わせる。</summary>
+        private void UpdateOverlayMenuState()
+        {
+            if (_appOverlay == null) return;
+            var s = _settingsManager.Current;
+            var placement = OverlayPlacementResolver.Resolve(
+                s.OverlayMonitor, s.OverlayPosition, s.OverlayCustomX, s.OverlayCustomY, s.OverlayCustomAspect, this);
+            bool copyEnabled = CopyButtonState.IsMainCopyEnabled(CopyTargetResolver.Parse(s.CopySource), HasLastCapture);
+            // 詳細設定を開いている間は、そちらの編集と食い違わないよう位置は変えさせない
+            _appOverlay.SetMenuState(HasLastCapture, copyEnabled, placement.EffectivePosition, _overlayDraft == null);
+        }
+
+        /// <summary>右クリックメニューの「位置」。選んだ瞬間に反映して保存する。</summary>
+        private void SetOverlayPositionFromMenu(string position)
+        {
+            var s = _settingsManager.Current;
+            if (position == OverlayPosition.Custom)
+            {
+                // このモニターで使えるカスタム位置が無ければ、その場で設定してもらう
+                var monitor = MonitorService.Find(s.OverlayMonitor, this);
+                bool fits = monitor != null && s.OverlayCustomX.HasValue && s.OverlayCustomY.HasValue
+                    && s.OverlayCustomAspect.HasValue
+                    && OverlayLogic.AspectMatches(s.OverlayCustomAspect.Value, monitor.Bounds.AspectRatio);
+                if (!fits) { PlaceOverlayCustomFromMenu(); return; }
+            }
+            s.OverlayPosition = position;
+            _settingsManager.Save();
+            RefreshAppOverlay();
+        }
+
+        /// <summary>
+        /// 右クリックメニューの「カスタム位置を設定...」。オーバーレイを出しているモニターを暗くしてドラッグで置き、
+        /// 決定したらその場で保存する。
+        /// </summary>
+        private bool PlaceOverlayCustomFromMenu()
+        {
+            var s = _settingsManager.Current;
+            var start = OverlayPlacementResolver.Resolve(
+                s.OverlayMonitor, s.OverlayPosition, s.OverlayCustomX, s.OverlayCustomY, s.OverlayCustomAspect, this);
+            if (start.Monitor == null) return false;
+
+            // 配置中は本物のオーバーレイを隠し、暗い画面の上のつまみだけを動かす
+            _appOverlay?.Hide();
+            var placement = new OverlayPlacementWindow(start.Monitor, start.CollapsedLeft, start.CollapsedTop);
+            bool ok = placement.ShowDialog() == true;
+            if (ok)
+            {
+                s.OverlayMonitor = start.Monitor.DeviceName;
+                s.OverlayPosition = OverlayPosition.Custom;
+                s.OverlayCustomX = placement.RatioX;
+                s.OverlayCustomY = placement.RatioY;
+                s.OverlayCustomAspect = placement.Aspect;
+                _settingsManager.Save();
+            }
+            RefreshAppOverlay();
+            return ok;
         }
 
         /// <summary>

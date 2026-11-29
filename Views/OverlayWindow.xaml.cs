@@ -20,6 +20,14 @@ namespace SCtoolGui
         public event Action? OpenRequested;
         public event Action? CaptureRequested;
 
+        // 右クリックメニュー
+        public event Action? MenuOpening;
+        public event Action? OpenImageRequested;
+        public event Action? CopyRequested;
+        public event Action? DeleteRequested;
+        public event Action<string>? PositionRequested;
+        public event Action? PlaceCustomRequested;
+
         [DllImport("user32.dll")]
         private static extern uint GetDoubleClickTime();
 
@@ -27,8 +35,6 @@ namespace SCtoolGui
         private double _collapsedTop;
         private OverlayAnchor _anchor = OverlayAnchor.Right;
 
-        private string _openLabel = "SCtool を開く";
-        private string _hotkeyText = "";
 
         /// <summary>
         /// クリック後、ダブルクリックにならなかったら開くためのタイマー。
@@ -55,7 +61,7 @@ namespace SCtoolGui
             };
 
             _snapTimer.Tick += (_, _) => EndSnap();
-            UpdateToolTip();
+            Pill.ToolTip = "クリック：開く\nダブルクリック：撮影";
         }
 
         protected override void OnSourceInitialized(EventArgs e)
@@ -65,26 +71,50 @@ namespace SCtoolGui
             OwnWindowHelper.ExcludeFromCapture(this);
         }
 
-        /// <summary>クリックしたときの動作の説明（「SCtool を開く」/「プレビューを開く」）。</summary>
-        public void SetOpenLabel(string label)
+        /// <summary>
+        /// 右クリックメニューの有効/無効とチェックを、本体の状態に合わせる（Menu_Opened から本体経由で呼ばれる）。
+        /// </summary>
+        /// <param name="hasImage">最後に保存した画像があるか（画像を開く・削除）。</param>
+        /// <param name="copyEnabled">コピーできるか（既定のコピー対象しだい）。</param>
+        /// <param name="position">いまの位置（チェックを付ける）。</param>
+        /// <param name="positionEditable">位置を変えられるか（詳細設定を開いている間は変えない）。</param>
+        public void SetMenuState(bool hasImage, bool copyEnabled, string position, bool positionEditable)
         {
-            _openLabel = label;
-            UpdateToolTip();
+            MenuOpenImage.IsEnabled = hasImage;
+            MenuDelete.IsEnabled = hasImage;
+            MenuCopy.IsEnabled = copyEnabled;
+            MenuPosition.IsEnabled = positionEditable;
+            foreach (var item in MenuPosition.Items)
+            {
+                if (item is MenuItem mi && mi.Tag is string tag)
+                    mi.IsChecked = tag == position;
+            }
         }
 
-        /// <summary>ツールチップの撮影の説明にホットキーを添える。</summary>
-        public void SetCaptureHotkeyText(string hotkey)
+        private void Menu_Opened(object sender, RoutedEventArgs e)
         {
-            _hotkeyText = hotkey;
-            UpdateToolTip();
+            // メニューを開いた瞬間のクリックで「開く」が予約されないようにする
+            _clickTimer.Stop();
+            MenuOpening?.Invoke();
         }
 
-        private void UpdateToolTip()
+        private void MenuOpen_Click(object sender, RoutedEventArgs e) => OpenRequested?.Invoke();
+
+        private void MenuCapture_Click(object sender, RoutedEventArgs e)
         {
-            string capture = string.IsNullOrEmpty(_hotkeyText)
-                ? "ダブルクリック：スクリーンショットを撮る"
-                : $"ダブルクリック：スクリーンショットを撮る（{_hotkeyText}）";
-            Pill.ToolTip = $"クリック：{_openLabel}\n{capture}";
+            // メニューが閉じて描画から消えてから撮影する（メニューは別ウィンドウなので写り込むため）
+            Menu.IsOpen = false;
+            Dispatcher.BeginInvoke(new Action(() => CaptureRequested?.Invoke()), DispatcherPriority.ContextIdle);
+        }
+
+        private void MenuOpenImage_Click(object sender, RoutedEventArgs e) => OpenImageRequested?.Invoke();
+        private void MenuCopy_Click(object sender, RoutedEventArgs e) => CopyRequested?.Invoke();
+        private void MenuDelete_Click(object sender, RoutedEventArgs e) => DeleteRequested?.Invoke();
+        private void MenuPlaceCustom_Click(object sender, RoutedEventArgs e) => PlaceCustomRequested?.Invoke();
+
+        private void MenuPosition_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is MenuItem mi && mi.Tag is string position) PositionRequested?.Invoke(position);
         }
 
         /// <summary>
