@@ -107,8 +107,21 @@ namespace SCtoolGui
         /// <summary>オーバーレイの表示。"Off" / "MinimizedOnly" / "Always"（OverlayMode）。</summary>
         public string OverlayMode { get; set; } = SCtoolGui.OverlayMode.Off;
 
-        /// <summary>オーバーレイの表示位置（OverlayPosition）。</summary>
-        public string OverlayPosition { get; set; } = SCtoolGui.OverlayPosition.TopRight;
+        /// <summary>
+        /// オーバーレイを出すモニターのデバイス名（\\.\DISPLAY2 など）。空ならメインモニター。
+        /// つながっていないモニターが指定されていればメインに出す。
+        /// </summary>
+        public string OverlayMonitor { get; set; } = "";
+
+        /// <summary>オーバーレイの表示位置（OverlayPosition）。プリセットか "Custom"（画面上で置いた位置）。</summary>
+        public string OverlayPosition { get; set; } = SCtoolGui.OverlayPosition.Default;
+
+        /// <summary>画面上で置いた位置。モニター全体に対する中心点の割合（0〜1）。未設定なら null。</summary>
+        public double? OverlayCustomX { get; set; } = null;
+        public double? OverlayCustomY { get; set; } = null;
+
+        /// <summary>画面上で置いたときのモニターの縦横比。比が違うモニターでは置いた位置を使わず既定の位置にする。</summary>
+        public double? OverlayCustomAspect { get; set; } = null;
 
         /// <summary>開発者モードトグルの状態。マーカー解錠時のみ UI から変更でき、通常は false。</summary>
         public bool DeveloperModeEnabled { get; set; } = false;

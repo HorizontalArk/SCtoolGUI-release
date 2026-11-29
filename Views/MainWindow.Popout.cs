@@ -16,6 +16,9 @@ namespace SCtoolGui
         private PreviewPopoutWindow? _popout;
         private OverlayWindow? _appOverlay;
 
+        /// <summary>詳細設定で編集中（保存前）のオーバーレイ設定。開いている間だけ入る。</summary>
+        private OverlaySettingsDraft? _overlayDraft;
+
         /// <summary>最小化する直前の状態。オーバーレイから戻すときに最大化も復元するため。</summary>
         private WindowState _stateBeforeMinimize = WindowState.Normal;
 
@@ -201,11 +204,17 @@ namespace SCtoolGui
             if (_isShuttingDown) return;
 
             var s = _settingsManager.Current;
-            bool show = OverlayLogic.ShouldShow(
-                s.OverlayMode,
-                IsPreviewPoppedOut,
-                this.WindowState == WindowState.Minimized,
-                _popout?.WindowState == WindowState.Minimized);
+            var draft = _overlayDraft;
+
+            // 詳細設定で編集中は、編集中の内容で仮表示する。「最小化したときだけ」でも
+            // 本体は開いているので、位置を確かめられるよう表示する（「表示しない」なら隠す）。
+            bool show = draft != null
+                ? draft.Mode != OverlayMode.Off
+                : OverlayLogic.ShouldShow(
+                    s.OverlayMode,
+                    IsPreviewPoppedOut,
+                    this.WindowState == WindowState.Minimized,
+                    _popout?.WindowState == WindowState.Minimized);
 
             if (!show)
             {
@@ -221,10 +230,32 @@ namespace SCtoolGui
             }
             _appOverlay.SetOpenLabel(IsPreviewPoppedOut ? "プレビューを開く" : "SCtool を開く");
             _appOverlay.SetCaptureHotkeyText(TxtCaptureHotkey.Text);
-            _appOverlay.SetPosition(s.OverlayPosition);
+            // 選んだモニターの中で置く。画面上で置いた位置は、縦横比が同じモニターのときだけ使う
+            // （違えば右下。保存値は残すので、比が戻れば元の位置に戻る）。
+            var placement = draft != null
+                ? OverlayPlacementResolver.Resolve(
+                    draft.Monitor, draft.Position, draft.CustomX, draft.CustomY, draft.CustomAspect, this)
+                : OverlayPlacementResolver.Resolve(
+                    s.OverlayMonitor, s.OverlayPosition, s.OverlayCustomX, s.OverlayCustomY, s.OverlayCustomAspect, this);
+            _appOverlay.SetPlacement(placement.CollapsedLeft, placement.CollapsedTop, placement.Anchor);
             if (!_appOverlay.IsVisible) _appOverlay.Show();
             _appOverlay.Reposition();
             OwnWindowHelper.ReassertTopmost(_appOverlay);
+        }
+
+        /// <summary>
+        /// 解像度の変更・モニターの抜き差し（WM_DISPLAYCHANGE）で、オーバーレイを置き直す。
+        /// 縦横比が変わって置いた位置が使えなくなった場合は右下に出す（ダイアログは出さない）。
+        /// </summary>
+        private IntPtr DisplayChangeHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            const int WM_DISPLAYCHANGE = 0x007E;
+            if (msg == WM_DISPLAYCHANGE)
+            {
+                // モニター情報の更新を待ってから置き直す
+                Dispatcher.BeginInvoke(new Action(RefreshAppOverlay), System.Windows.Threading.DispatcherPriority.Background);
+            }
+            return IntPtr.Zero;
         }
 
         /// <summary>オーバーレイの「開く」。ポップアウト中はポップアウトウィンドウ、そうでなければ本体を戻す。</summary>

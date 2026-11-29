@@ -16,7 +16,9 @@ namespace SCtoolGui
         public event Action? OpenRequested;
         public event Action? CaptureRequested;
 
-        private string _position = OverlayPosition.TopRight;
+        private double _collapsedLeft;
+        private double _collapsedTop;
+        private OverlayAnchor _anchor = OverlayAnchor.Right;
         private string _openLabel = "SCtool を開く";
         private bool _isHovered;
         private bool _showSavedLabel;
@@ -52,11 +54,16 @@ namespace SCtoolGui
         public void SetCaptureHotkeyText(string hotkey)
             => BtnCapture.ToolTip = $"スクリーンショットを撮る（{hotkey}）";
 
-        /// <summary>表示位置を設定し、右寄せなら左へ広がるよう並びを反転する。</summary>
-        public void SetPosition(string? position)
+        /// <summary>
+        /// 表示位置を設定する。collapsedLeft/Top はアイコンだけのときのウィンドウの左上（論理ピクセル）。
+        /// anchor の側を動かさずに広がるので、右寄せなら左へ広がるよう並びを反転する。
+        /// </summary>
+        public void SetPlacement(double collapsedLeft, double collapsedTop, OverlayAnchor anchor)
         {
-            _position = string.IsNullOrEmpty(position) ? OverlayPosition.TopRight : position;
-            ApplyOrder(OverlayPosition.IsRightAnchored(_position));
+            _collapsedLeft = collapsedLeft;
+            _collapsedTop = collapsedTop;
+            _anchor = anchor;
+            ApplyOrder(anchor == OverlayAnchor.Right);
             Reposition();
         }
 
@@ -86,16 +93,12 @@ namespace SCtoolGui
             }
         }
 
-        /// <summary>主モニターの作業領域内で、設定位置に置き直す。幅が変わるたびに呼ぶ。</summary>
+        /// <summary>設定位置に置き直す。広がって幅が変わるたびに呼ぶ（基準の側は動かさない）。</summary>
         public void Reposition()
         {
-            var area = SystemParameters.WorkArea;
-            double w = ActualWidth > 0 ? ActualWidth : DesiredSize.Width;
-            double h = ActualHeight > 0 ? ActualHeight : DesiredSize.Height;
-            // ウィンドウ自体にリング用の余白(14)があるので、外側の余白は 0 で十分離れる
-            var (left, top) = OverlayLogic.Place(_position, area.Left, area.Top, area.Width, area.Height, w, h, 0);
-            Left = left;
-            Top = top;
+            double w = ActualWidth > 0 ? ActualWidth : OverlayLogic.CollapsedWindowSize;
+            Left = OverlayLogic.ExpandedLeft(_collapsedLeft, _anchor, w);
+            Top = _collapsedTop;
         }
 
         private void Root_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)

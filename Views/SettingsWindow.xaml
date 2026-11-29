@@ -234,7 +234,7 @@
                         <!-- オーバーレイ：画面の隅に出す小さなボタン。押すと SCtool を開き、乗せると撮影ボタンが出る -->
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
                             <TextBlock Text="オーバーレイ:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbOverlayMode" Width="200"
+                            <ComboBox x:Name="CmbOverlayMode" Width="200" SelectionChanged="CmbOverlayMode_SelectionChanged"
                                       ToolTip="画面の隅に、SCtool を開くボタンと撮影ボタンを出します。&#x0a;撮影画像には写りませんが、画面共有や他のスクショツールにも写らなくなります。">
                                 <ComboBoxItem Content="表示しない"/>
                                 <ComboBoxItem Content="最小化したときだけ表示"/>
@@ -242,16 +242,28 @@
                             </ComboBox>
                         </StackPanel>
 
+                        <!-- まず出すモニターを選び、その中での位置を決める -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                            <TextBlock Text="オーバーレイのモニター:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="CmbOverlayMonitor" Width="250" DisplayMemberPath="DisplayName"
+                                      SelectionChanged="CmbOverlayMonitor_SelectionChanged"
+                                      ToolTip="オーバーレイを出すモニターです。つながっていない場合はメインモニターに出します。"/>
+                        </StackPanel>
+
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,15" VerticalAlignment="Center">
                             <TextBlock Text="オーバーレイの位置:" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbOverlayPosition" Width="120"
-                                      ToolTip="メインモニターの作業領域の中で位置を決めます">
+                            <ComboBox x:Name="CmbOverlayPosition" Width="190"
+                                      SelectionChanged="CmbOverlayPosition_SelectionChanged"
+                                      ToolTip="選んだモニターの中での位置です">
                                 <ComboBoxItem Content="左上"/>
                                 <ComboBoxItem Content="上中央"/>
                                 <ComboBoxItem Content="右上"/>
                                 <ComboBoxItem Content="左下"/>
-                                <ComboBoxItem Content="右下"/>
+                                <ComboBoxItem Content="右下（既定）"/>
+                                <ComboBoxItem Content="画面上で置いた位置"/>
                             </ComboBox>
+                            <Button Content="画面上で配置..." Margin="8,0,0,0" Padding="10,0" Click="BtnPlaceOverlay_Click"
+                                    ToolTip="選んだモニターを暗くして、オーバーレイをドラッグで置きます"/>
                         </StackPanel>
 
                         <TextBlock Text="アイコン（空欄で既定）:" Margin="0,0,0,5"/>

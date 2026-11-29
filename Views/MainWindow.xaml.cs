@@ -550,7 +550,20 @@ namespace SCtoolGui
                 if (target != null) await _updateService.DownloadAndApplyAssetAsync(target);
             };
 
-            if (settingsWin.ShowDialog() == true) {
+            // オーバーレイの設定は、変えた瞬間にその場で反映する（保存前の仮表示）
+            settingsWin.OverlayDraftChanged = draft =>
+            {
+                _overlayDraft = draft;
+                RefreshAppOverlay();
+            };
+
+            bool saved = settingsWin.ShowDialog() == true;
+
+            // 仮表示を終える。取り消した場合は保存済みの設定でオーバーレイを置き直す
+            _overlayDraft = null;
+            if (!saved) RefreshAppOverlay();
+
+            if (saved) {
                 // _settingsManager.Current は保存時に既に更新済み(SettingsWindowが直接書き戻す)。
                 // ここでは値の変化に伴う副作用の反映だけを行う。
                 ThemeManager.Apply(_settingsManager.Current.Theme);

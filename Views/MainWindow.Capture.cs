@@ -26,6 +26,10 @@ namespace SCtoolGui
         {
             base.OnSourceInitialized(e);
             RegisterHotKey();
+
+            // 解像度の変更やモニターの抜き差しで、オーバーレイの位置を置き直す
+            var source = System.Windows.Interop.HwndSource.FromHwnd(new System.Windows.Interop.WindowInteropHelper(this).Handle);
+            source?.AddHook(DisplayChangeHook);
         }
 
         private void RegisterHotKey()

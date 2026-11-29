@@ -18,12 +18,24 @@ namespace SCtoolGui
         // 呼び出し側は ShowDialog() が true を返した後、追加のコピー作業なしに最新値を参照できる。
         private readonly AppSettings _settings;
 
-        /// <summary>オーバーレイ位置のコンボボックスの並び（左上・上中央・右上・左下・右下）。</summary>
+        /// <summary>オーバーレイ位置のコンボボックスの並び（左上・上中央・右上・左下・右下・画面上で置いた位置）。</summary>
         private static readonly string[] OverlayPositionOrder =
         {
             OverlayPosition.TopLeft, OverlayPosition.TopCenter, OverlayPosition.TopRight,
-            OverlayPosition.BottomLeft, OverlayPosition.BottomRight,
+            OverlayPosition.BottomLeft, OverlayPosition.BottomRight, OverlayPosition.Custom,
         };
+
+        private static readonly int CustomPositionIndex = System.Array.IndexOf(OverlayPositionOrder, OverlayPosition.Custom);
+        private static readonly int DefaultPositionIndex = System.Array.IndexOf(OverlayPositionOrder, OverlayPosition.Default);
+
+        /// <summary>画面上で置いた位置（保存ボタンを押すまでは設定に書かない）。</summary>
+        private double? _overlayCustomX, _overlayCustomY, _overlayCustomAspect;
+
+        /// <summary>コンボボックスをコードから切り替えている間は、選択変更の処理をしない。</summary>
+        private bool _suppressOverlayEvents;
+
+        /// <summary>位置の直前の選択。配置モードを取り消したときに戻す。</summary>
+        private int _prevOverlayPositionIndex;
 
         public SettingsWindow(AppSettings settings, bool developerUnlocked)
         {
@@ -73,7 +85,7 @@ namespace SCtoolGui
                 OverlayMode.Always => 2,
                 _ => 0,
             };
-            CmbOverlayPosition.SelectedIndex = System.Array.IndexOf(OverlayPositionOrder, settings.OverlayPosition) is int posIdx && posIdx >= 0 ? posIdx : 2;
+            LoadOverlayPlacement(settings);
 
             ChkUseWindowTitleForFileName.IsChecked = settings.UseWindowTitleForFileName;
             CmbSaveFormat.SelectedIndex = CaptureFormat.IsPng(settings.SaveFormat) ? 1 : 0;
@@ -222,9 +234,7 @@ namespace SCtoolGui
                 2 => OverlayMode.Always,
                 _ => OverlayMode.Off,
             };
-            int posIndex = CmbOverlayPosition.SelectedIndex;
-            _settings.OverlayPosition = posIndex >= 0 && posIndex < OverlayPositionOrder.Length
-                ? OverlayPositionOrder[posIndex] : OverlayPosition.TopRight;
+            SaveOverlayPlacement();
 
             _settings.UseWindowTitleForFileName = ChkUseWindowTitleForFileName.IsChecked == true;
             _settings.SaveFormat = CmbSaveFormat.SelectedIndex == 1 ? CaptureFormat.Png : CaptureFormat.Jpeg;
