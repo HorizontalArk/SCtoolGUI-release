@@ -55,6 +55,8 @@ namespace SCtoolGui
             keys.Add(keyStr);
             // ボタンの静的テキストとアイコンは XAML 側。ここではホットキー表示(キーキャップ)だけ更新する。
             TxtCaptureHotkey.Text = string.Join(" + ", keys);
+            _popout?.SetCaptureHotkeyText(TxtCaptureHotkey.Text);
+            _appOverlay?.SetCaptureHotkeyText(TxtCaptureHotkey.Text);
         }
 
         private void BtnCapture_Click(object sender, RoutedEventArgs e) => ExecuteCapture();
@@ -150,12 +152,17 @@ namespace SCtoolGui
                         CopyToClipboard(CopyTarget.LastSaved, isAuto: true);
                     }
 
+                    // オーバーレイ表示中なら、プレビューを見なくても撮れたとわかるよう知らせる
+                    NotifyCaptureOnOverlay();
+
                 } catch (Exception ex) { Log(LogLevel.Error, LogMessages.CaptureFailed(ex.Message)); }
                 finally
                 {
                     // 撮影のため対象を前面化した可能性がある。設定で有効なときだけツールを前面へ戻す。
                     // 既定は対象ウィンドウをアクティブのままにする（連続撮影しやすくするため）。
                     if (ShouldRestoreFocusAfterCapture) BringToolToForeground();
+                    // 前面化した対象の下にポップアウトウィンドウ・オーバーレイが隠れないようにする
+                    ReassertOwnTopmost();
                 }
             }
         }

@@ -231,6 +231,29 @@
                             </ComboBox>
                         </StackPanel>
 
+                        <!-- オーバーレイ：画面の隅に出す小さなボタン。押すと SCtool を開き、乗せると撮影ボタンが出る -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                            <TextBlock Text="オーバーレイ:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="CmbOverlayMode" Width="200"
+                                      ToolTip="画面の隅に、SCtool を開くボタンと撮影ボタンを出します。&#x0a;撮影画像には写りませんが、画面共有や他のスクショツールにも写らなくなります。">
+                                <ComboBoxItem Content="表示しない"/>
+                                <ComboBoxItem Content="最小化したときだけ表示"/>
+                                <ComboBoxItem Content="常に表示"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,15" VerticalAlignment="Center">
+                            <TextBlock Text="オーバーレイの位置:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="CmbOverlayPosition" Width="120"
+                                      ToolTip="メインモニターの作業領域の中で位置を決めます">
+                                <ComboBoxItem Content="左上"/>
+                                <ComboBoxItem Content="上中央"/>
+                                <ComboBoxItem Content="右上"/>
+                                <ComboBoxItem Content="左下"/>
+                                <ComboBoxItem Content="右下"/>
+                            </ComboBox>
+                        </StackPanel>
+
                         <TextBlock Text="アイコン（空欄で既定）:" Margin="0,0,0,5"/>
                         <Grid Margin="0,0,0,15">
                             <Grid.ColumnDefinitions>

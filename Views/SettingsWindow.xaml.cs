@@ -18,6 +18,13 @@ namespace SCtoolGui
         // 呼び出し側は ShowDialog() が true を返した後、追加のコピー作業なしに最新値を参照できる。
         private readonly AppSettings _settings;
 
+        /// <summary>オーバーレイ位置のコンボボックスの並び（左上・上中央・右上・左下・右下）。</summary>
+        private static readonly string[] OverlayPositionOrder =
+        {
+            OverlayPosition.TopLeft, OverlayPosition.TopCenter, OverlayPosition.TopRight,
+            OverlayPosition.BottomLeft, OverlayPosition.BottomRight,
+        };
+
         public SettingsWindow(AppSettings settings, bool developerUnlocked)
         {
             _settings = settings;
@@ -59,6 +66,14 @@ namespace SCtoolGui
                 "Force" => 2,
                 _ => 1, // Prompt
             };
+
+            CmbOverlayMode.SelectedIndex = settings.OverlayMode switch
+            {
+                OverlayMode.MinimizedOnly => 1,
+                OverlayMode.Always => 2,
+                _ => 0,
+            };
+            CmbOverlayPosition.SelectedIndex = System.Array.IndexOf(OverlayPositionOrder, settings.OverlayPosition) is int posIdx && posIdx >= 0 ? posIdx : 2;
 
             ChkUseWindowTitleForFileName.IsChecked = settings.UseWindowTitleForFileName;
             CmbSaveFormat.SelectedIndex = CaptureFormat.IsPng(settings.SaveFormat) ? 1 : 0;
@@ -200,6 +215,16 @@ namespace SCtoolGui
                 2 => "Force",
                 _ => "Prompt",
             };
+
+            _settings.OverlayMode = CmbOverlayMode.SelectedIndex switch
+            {
+                1 => OverlayMode.MinimizedOnly,
+                2 => OverlayMode.Always,
+                _ => OverlayMode.Off,
+            };
+            int posIndex = CmbOverlayPosition.SelectedIndex;
+            _settings.OverlayPosition = posIndex >= 0 && posIndex < OverlayPositionOrder.Length
+                ? OverlayPositionOrder[posIndex] : OverlayPosition.TopRight;
 
             _settings.UseWindowTitleForFileName = ChkUseWindowTitleForFileName.IsChecked == true;
             _settings.SaveFormat = CmbSaveFormat.SelectedIndex == 1 ? CaptureFormat.Png : CaptureFormat.Jpeg;

@@ -343,6 +343,8 @@ namespace SCtoolGui
                 if (success)
                 {
                     Log(LogMessages.TopmostSet(targetName));
+                    // 対象が最前面になると、ポップアウトウィンドウ・オーバーレイより手前に来るので置き直す
+                    ReassertOwnTopmost();
                 }
                 else
                 {

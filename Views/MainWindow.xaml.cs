@@ -32,6 +32,7 @@ namespace SCtoolGui
             InitializeComponent();
             // 開発版は「SCtool (開発版)」にして、リリース版と見分けられるようにする。
             this.Title = AppIdentity.MainWindowTitle;
+            StateChanged += MainWindow_StateChanged;
             _settingsManager.Load();
             // prerelease 取り込み設定を反映して更新サービスを生成する（開発者モード用）。
             _updateService = new AppUpdateService(_settingsManager.Current.IncludePrereleases);
@@ -99,6 +100,10 @@ namespace SCtoolGui
                 Dispatcher.BeginInvoke(new Action(BringToolToForeground),
                     System.Windows.Threading.DispatcherPriority.ApplicationIdle);
             }
+
+            // 起動時は常にプレビューを本体に表示する（ポップアウトは押したときだけ）。
+            // オーバーレイは「常に表示」設定なら起動直後から出す。
+            RefreshAppOverlay();
         }
 
         /// <summary>
@@ -167,6 +172,9 @@ namespace SCtoolGui
 
             SaveWindowSizeForCurrentMode();
 
+            // ポップアウトウィンドウとオーバーレイを閉じる（ポップアウトウィンドウの位置・サイズは次回のため保存する）
+            CloseAuxiliaryWindows();
+
             try
             {
                 // 終了時に、対象ウィンドウへ掛けた最前面固定を解除しておく
@@ -208,6 +216,9 @@ namespace SCtoolGui
         {
             try
             {
+                // 最小化中は前面に戻さない（最小化したまま撮影を続けられるようにする）
+                if (this.WindowState == WindowState.Minimized) return;
+
                 var self = new System.Windows.Interop.WindowInteropHelper(this).Handle;
                 if (self == IntPtr.Zero) { Activate(); return; }
 
@@ -326,6 +337,14 @@ namespace SCtoolGui
             RootLayoutGrid.ColumnDefinitions.Clear();
             DetachLogCard();
             RemoveVerticalSplitter();
+
+            // ポップアウト中はプレビュー欄を抜いて詰めたレイアウトにする（MainWindow.Popout.cs）
+            if (IsPreviewPoppedOut)
+            {
+                ApplyPoppedOutLayout(mode);
+                return;
+            }
+            ResetPoppedOutLayout();
 
             if (mode == PreviewMode.Horizontal)
             {
@@ -448,6 +467,9 @@ namespace SCtoolGui
         /// <summary>現在の窓サイズを現在モードのサイズとして記憶する。</summary>
         private void SaveWindowSizeForCurrentMode()
         {
+            // ポップアウト中は詰めたサイズなので保存しない（ポップアウト前のサイズを保つ）。
+            if (IsPreviewPoppedOut) return;
+
             // 最大化中は RestoreBounds（元のサイズ）を保存する。最小化中は保存しない。
             double width, height;
             if (this.WindowState == WindowState.Maximized)
@@ -553,6 +575,9 @@ namespace SCtoolGui
                 UpdateToolTips();
 
                 UpdateCurrentSavePathDisplay();
+
+                // オーバーレイの表示・位置の設定を反映する
+                RefreshAppOverlay();
 
                 // 「常に管理者として起動」を新たにONにした場合は、今すぐ再起動するか確認する。
                 if (_settingsManager.Current.AlwaysRunAsAdmin && !wasAlwaysAdmin

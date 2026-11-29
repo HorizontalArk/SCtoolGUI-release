@@ -1,0 +1,78 @@
+<Window x:Class="SCtoolGui.OverlayWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="SCtool オーバーレイ"
+        WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        Topmost="True" ShowInTaskbar="False" ShowActivated="False" ResizeMode="NoResize"
+        SizeToContent="WidthAndHeight" WindowStartupLocation="Manual">
+
+    <Window.Resources>
+        <Style x:Key="Icon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe Fluent Icons, Segoe MDL2 Assets"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Foreground" Value="White"/>
+        </Style>
+
+        <!-- 枠も背景も持たない、押せる領域だけのボタン（ゲーム画面の上に置くので見た目は固定の暗色） -->
+        <Style x:Key="PillButton" TargetType="Button">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bg" Background="Transparent" CornerRadius="16" Height="32">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#22FFFFFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bg" Property="Background" Value="#44FFFFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- 外側の余白は撮影時に広がるリングの描画領域 -->
+    <Grid Margin="14" MouseEnter="Root_MouseEnter" MouseLeave="Root_MouseLeave">
+        <Border x:Name="Ring" CornerRadius="21" BorderBrush="#3CC878" BorderThickness="2" Opacity="0"
+                RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
+            <Border.RenderTransform>
+                <ScaleTransform x:Name="RingScale"/>
+            </Border.RenderTransform>
+        </Border>
+
+        <Border x:Name="Pill" CornerRadius="21" Height="42" Padding="5,0"
+                Background="#C014161C" BorderBrush="#33FFFFFF" BorderThickness="1">
+            <StackPanel x:Name="PillContent" Orientation="Horizontal" VerticalAlignment="Center">
+                <Button x:Name="BtnOpen" Style="{StaticResource PillButton}" Click="BtnOpen_Click" ToolTip="SCtool を開く">
+                    <StackPanel x:Name="OpenContent" Orientation="Horizontal">
+                        <Border x:Name="IconBadge" Width="30" Height="30" CornerRadius="15">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#3D7BF0" Offset="0"/>
+                                    <GradientStop Color="#7A5CF0" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Grid>
+                                <TextBlock x:Name="IconCamera" Style="{StaticResource Icon}" Text="&#xE722;" FontSize="15"/>
+                                <TextBlock x:Name="IconCheck" Style="{StaticResource Icon}" Text="&#xE73E;" FontSize="15" Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+                        <TextBlock x:Name="TxtLabel" Text="SCtool を開く" FontSize="12" Foreground="White"
+                                   VerticalAlignment="Center" Margin="8,0,10,0" Visibility="Collapsed"/>
+                    </StackPanel>
+                </Button>
+                <Button x:Name="BtnCapture" Style="{StaticResource PillButton}" Width="40" Visibility="Collapsed"
+                        Click="BtnCapture_Click" ToolTip="スクリーンショットを撮る">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE722;" FontSize="16"/>
+                </Button>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

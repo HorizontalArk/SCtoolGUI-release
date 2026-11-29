@@ -92,6 +92,24 @@ namespace SCtoolGui
         /// <summary>縦モード時の操作群カラム幅（スプリッターのドラッグ結果。null なら既定幅）。</summary>
         public double? VerticalOperationsWidth { get; set; } = null;
 
+        /// <summary>
+        /// ポップアウトウィンドウの位置とサイズ（null なら既定）。閉じたときに保存し、次にポップアウトしたときに使う。
+        /// ポップアウトしているかどうか自体は保存しない（起動時は常に本体表示）。
+        /// </summary>
+        public double? PopoutLeft { get; set; } = null;
+        public double? PopoutTop { get; set; } = null;
+        public double? PopoutWidth { get; set; } = null;
+        public double? PopoutHeight { get; set; } = null;
+
+        /// <summary>ポップアウトウィンドウのボタン行を折りたたんでいるか。</summary>
+        public bool PopoutToolbarCollapsed { get; set; } = false;
+
+        /// <summary>オーバーレイの表示。"Off" / "MinimizedOnly" / "Always"（OverlayMode）。</summary>
+        public string OverlayMode { get; set; } = SCtoolGui.OverlayMode.Off;
+
+        /// <summary>オーバーレイの表示位置（OverlayPosition）。</summary>
+        public string OverlayPosition { get; set; } = SCtoolGui.OverlayPosition.TopRight;
+
         /// <summary>開発者モードトグルの状態。マーカー解錠時のみ UI から変更でき、通常は false。</summary>
         public bool DeveloperModeEnabled { get; set; } = false;
 

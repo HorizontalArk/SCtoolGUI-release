@@ -243,7 +243,7 @@
 
         <!-- プレビュー（主役・全幅／縦モードでは片側縦長） -->
         <Border x:Name="PreviewCard" Grid.Row="1" Style="{StaticResource Card}">
-            <Grid>
+            <Grid x:Name="PreviewCardGrid">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
@@ -255,9 +255,15 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Style="{StaticResource CardTitle}" Text="プレビュー" VerticalAlignment="Center"/>
-                    <Button x:Name="BtnTogglePreviewOrientation" Grid.Column="1" Padding="8,3"
+                    <Button x:Name="BtnPopoutPreview" Grid.Column="1" Padding="8,3" Margin="0,0,6,0"
+                            Click="BtnPopoutPreview_Click"
+                            ToolTip="プレビューを本体から切り離し、常に最前面の小さなウィンドウで表示します">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE8A7;"/>
+                    </Button>
+                    <Button x:Name="BtnTogglePreviewOrientation" Grid.Column="2" Padding="8,3"
                             Click="BtnTogglePreviewOrientation_Click"
                             ToolTip="プレビューの縦／横を切り替えます">
                         <StackPanel Orientation="Horizontal">
@@ -267,7 +273,8 @@
                     </Button>
                 </Grid>
 
-                <Grid Grid.Row="1" Margin="0,0,0,8">
+                <!-- プレビュー画像部分。ポップアウト中はこの Grid ごとポップアウトウィンドウへ付け替える -->
+                <Grid x:Name="PreviewImageArea" Grid.Row="1" Margin="0,0,0,8">
                     <Viewbox Stretch="Uniform">
                         <Grid x:Name="PreviewContentGrid" Background="Transparent"
                               MouseWheel="PreviewContentGrid_MouseWheel"
@@ -377,6 +384,28 @@
                                 ToolTip="まだ画像が保存されていません" Visibility="Collapsed"/>
                     </Grid>
                 </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ポップアウト中にプレビュー欄の代わりに出す細い帯。「戻す」でプレビューを本体へ戻す -->
+        <Border x:Name="PreviewDockedBar" Grid.Row="1" Style="{StaticResource Card}" Padding="12,6,8,6" Visibility="Collapsed">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Style="{StaticResource Icon}" Text="&#xE8A7;" Margin="0,0,8,0"
+                           Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
+                <TextBlock Grid.Column="1" Text="プレビューはポップアウトウィンドウに表示中" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                <Button x:Name="BtnDockPreview" Grid.Column="2" Padding="10,3" Click="BtnDockPreview_Click"
+                        ToolTip="ポップアウトウィンドウを閉じて、プレビューを本体に戻します">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE73F;" FontSize="12" Margin="0,0,6,0"/>
+                        <TextBlock Text="戻す" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
             </Grid>
         </Border>
 

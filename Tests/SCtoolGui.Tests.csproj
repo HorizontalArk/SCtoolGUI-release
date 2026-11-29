@@ -25,6 +25,7 @@
   -->
   <ItemGroup>
     <Compile Include="..\Logic\AppIdentity.cs" Link="Source\AppIdentity.cs" />
+    <Compile Include="..\Logic\OverlayLogic.cs" Link="Source\OverlayLogic.cs" />
     <Compile Include="..\Logic\WindowMatcher.cs" Link="Source\WindowMatcher.cs" />
     <Compile Include="..\Logic\WindowItem.cs" Link="Source\WindowItem.cs" />
     <Compile Include="..\Logic\TargetInfo.cs" Link="Source\TargetInfo.cs" />

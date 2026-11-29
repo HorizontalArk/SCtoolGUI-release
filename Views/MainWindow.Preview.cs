@@ -75,6 +75,7 @@ namespace SCtoolGui
             {
                 // プレビュー取得のため対象を前面化した可能性がある。設定で有効なときだけツールを前面へ戻す。
                 if (ShouldRestoreFocusAfterPreview) BringToolToForeground();
+                ReassertOwnTopmost();
             }
         }
 
@@ -135,6 +136,9 @@ namespace SCtoolGui
 
             // プレビュー画像はダブルクリックで開けるため、保存画像があるときだけ手のひらカーソルにする。
             PreviewContentGrid.Cursor = hasLastCapture ? Cursors.Hand : Cursors.Arrow;
+
+            // ポップアウトウィンドウのボタンも同じ判定で揃える
+            _popout?.SetActionStates(hasLastCapture, copyEnabled, hasLastCapture, hasLastCapture);
         }
 
         /// <summary>
@@ -304,12 +308,18 @@ namespace SCtoolGui
             }
         }
 
-        private void BtnDeleteFile_Click(object sender, RoutedEventArgs e)
+        private void BtnDeleteFile_Click(object sender, RoutedEventArgs e) => DeleteLastCapture(this);
+
+        /// <summary>
+        /// 最後に保存した画像を削除する。確認ダイアログは押した側のウィンドウ（本体かポップアウトウィンドウ）の前に出す。
+        /// 本体が最小化中でもポップアウトウィンドウから削除できるよう、owner を呼び出し側で選ぶ。
+        /// </summary>
+        private void DeleteLastCapture(Window owner)
         {
             if (!HasLastCapture) return;
 
             // 何が消えるのかを目で確かめられるよう、削除対象のプレビュー付きで確認する
-            var dialog = new DeleteConfirmWindow(_lastCapturedPath) { Owner = this };
+            var dialog = new DeleteConfirmWindow(_lastCapturedPath) { Owner = owner };
 
             if (dialog.ShowDialog() == true) {
                 try {
