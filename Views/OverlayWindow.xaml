@@ -29,12 +29,12 @@
                     <MenuItem x:Name="MenuDelete" Header="削除" Click="MenuDelete_Click"/>
                     <Separator/>
                     <MenuItem x:Name="MenuPosition" Header="位置">
-                        <MenuItem Header="左上" Tag="TopLeft" Click="MenuPosition_Click"/>
-                        <MenuItem Header="上中央" Tag="TopCenter" Click="MenuPosition_Click"/>
-                        <MenuItem Header="右上" Tag="TopRight" Click="MenuPosition_Click"/>
-                        <MenuItem Header="左下" Tag="BottomLeft" Click="MenuPosition_Click"/>
-                        <MenuItem Header="右下（既定）" Tag="BottomRight" Click="MenuPosition_Click"/>
-                        <MenuItem Header="カスタム" Tag="Custom" Click="MenuPosition_Click"/>
+                        <MenuItem Header="左上" Tag="TopLeft" IsCheckable="True" Click="MenuPosition_Click"/>
+                        <MenuItem Header="上中央" Tag="TopCenter" IsCheckable="True" Click="MenuPosition_Click"/>
+                        <MenuItem Header="右上" Tag="TopRight" IsCheckable="True" Click="MenuPosition_Click"/>
+                        <MenuItem Header="左下" Tag="BottomLeft" IsCheckable="True" Click="MenuPosition_Click"/>
+                        <MenuItem Header="右下（既定）" Tag="BottomRight" IsCheckable="True" Click="MenuPosition_Click"/>
+                        <MenuItem Header="カスタム" Tag="Custom" IsCheckable="True" Click="MenuPosition_Click"/>
                         <Separator/>
                         <MenuItem Header="カスタム位置を設定..." Click="MenuPlaceCustom_Click"/>
                     </MenuItem>
