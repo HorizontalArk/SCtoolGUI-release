@@ -25,9 +25,6 @@ namespace SCtoolGui
         /// <summary>終了処理中。ポップアウトを閉じても本体のレイアウトを組み替えない（終了するので不要）。</summary>
         private bool _isShuttingDown;
 
-        /// <summary>撮影がオーバーレイのボタンから行われたか（撮影後に「保存しました」を出すかの判断）。</summary>
-        private bool _captureFromOverlay;
-
         /// <summary>本体のウィンドウの最小高さ（XAML の MinHeight）。ポップアウト中は高さを詰めるため外す。</summary>
         private const double MainMinHeight = 470;
 
@@ -272,19 +269,14 @@ namespace SCtoolGui
             BringToolToForeground();
         }
 
-        /// <summary>オーバーレイの撮影ボタン。オーバーレイはアクティブにならないので、ゲームのフォーカスはそのまま。</summary>
-        private void CaptureFromOverlay()
-        {
-            _captureFromOverlay = true;
-            try { ExecuteCapture(); }
-            finally { _captureFromOverlay = false; }
-        }
+        /// <summary>オーバーレイのダブルクリックで撮影。オーバーレイはアクティブにならないので、ゲームのフォーカスはそのまま。</summary>
+        private void CaptureFromOverlay() => ExecuteCapture();
 
-        /// <summary>撮影できたことをオーバーレイで知らせる（表示中のときだけ）。</summary>
+        /// <summary>撮影できたことをオーバーレイで知らせる（表示中のときだけ。ホットキー撮影でも同じ）。</summary>
         private void NotifyCaptureOnOverlay()
         {
             if (_appOverlay != null && _appOverlay.IsVisible)
-                _appOverlay.PlaySnap(withLabel: _captureFromOverlay);
+                _appOverlay.PlaySnap();
         }
 
         /// <summary>
