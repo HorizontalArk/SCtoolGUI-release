@@ -18,6 +18,11 @@ namespace SCtoolGui
                 "Dark" => ThemeMode.Dark,
                 _ => ThemeMode.System,
             };
+
+            // テーマを切り替えると Mica が掛け直されることがあるため、表示中のウィンドウに単色背景を適用し直す
+            Application.Current.Dispatcher.BeginInvoke(
+                new System.Action(SolidBackdrop.ApplyToOpenWindows),
+                System.Windows.Threading.DispatcherPriority.Loaded);
         }
     }
 }
