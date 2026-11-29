@@ -250,6 +250,7 @@
                                       ToolTip="オーバーレイを出すモニターです。つながっていない場合はメインモニターに出します。"/>
                         </StackPanel>
 
+                        <!-- 窓幅(440)に収まるよう、「カスタム位置を設定」はアイコンだけのボタンにする -->
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,15" VerticalAlignment="Center">
                             <TextBlock Text="オーバーレイの位置:" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <ComboBox x:Name="CmbOverlayPosition" Width="190"
@@ -260,10 +261,15 @@
                                 <ComboBoxItem Content="右上"/>
                                 <ComboBoxItem Content="左下"/>
                                 <ComboBoxItem Content="右下（既定）"/>
-                                <ComboBoxItem Content="画面上で置いた位置"/>
+                                <ComboBoxItem Content="カスタム"/>
                             </ComboBox>
-                            <Button Content="画面上で配置..." Margin="8,0,0,0" Padding="10,0" Click="BtnPlaceOverlay_Click"
-                                    ToolTip="選んだモニターを暗くして、オーバーレイをドラッグで置きます"/>
+                            <Button x:Name="BtnPlaceOverlay" Margin="6,0,0,0" Width="36"
+                                    Height="{Binding ActualHeight, ElementName=CmbOverlayPosition}" Padding="0"
+                                    Click="BtnPlaceOverlay_Click" AutomationProperties.Name="カスタム位置を設定"
+                                    ToolTip="カスタム位置を設定&#x0a;選んだモニターを暗くして、オーバーレイをドラッグで置きます">
+                                <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE7C2;" FontSize="14"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Button>
                         </StackPanel>
 
                         <TextBlock Text="アイコン（空欄で既定）:" Margin="0,0,0,5"/>

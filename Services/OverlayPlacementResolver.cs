@@ -13,8 +13,8 @@ namespace SCtoolGui
         string Mode, string Monitor, string Position, double? CustomX, double? CustomY, double? CustomAspect);
 
     /// <summary>
-    /// 設定（モニター・位置・画面上で置いた位置）から、オーバーレイを置く場所を決める。
-    /// 画面上で置いた位置は縦横比が同じモニターでだけ使い、違えば既定の位置（右下）に置く。
+    /// 設定（モニター・位置・カスタム位置）から、オーバーレイを置く場所を決める。
+    /// カスタム位置は縦横比が同じモニターでだけ使い、違えば既定の位置（右下）に置く。
     /// </summary>
     public static class OverlayPlacementResolver
     {

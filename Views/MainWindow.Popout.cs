@@ -230,7 +230,7 @@ namespace SCtoolGui
             }
             _appOverlay.SetOpenLabel(IsPreviewPoppedOut ? "プレビューを開く" : "SCtool を開く");
             _appOverlay.SetCaptureHotkeyText(TxtCaptureHotkey.Text);
-            // 選んだモニターの中で置く。画面上で置いた位置は、縦横比が同じモニターのときだけ使う
+            // 選んだモニターの中で置く。カスタム位置は、縦横比が同じモニターのときだけ使う
             // （違えば右下。保存値は残すので、比が戻れば元の位置に戻る）。
             var placement = draft != null
                 ? OverlayPlacementResolver.Resolve(

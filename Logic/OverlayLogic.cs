@@ -19,7 +19,7 @@ namespace SCtoolGui
         public const string BottomLeft = "BottomLeft";
         public const string BottomRight = "BottomRight";
 
-        /// <summary>配置モードで画面上に置いた位置（モニター内の割合で保存する）。</summary>
+        /// <summary>カスタム位置（配置モードで置いた位置）（モニター内の割合で保存する）。</summary>
         public const string Custom = "Custom";
 
         /// <summary>既定の位置。縦横比が変わって置いた位置が使えないときもここに戻す。</summary>
@@ -75,7 +75,7 @@ namespace SCtoolGui
             => a > 0 && b > 0 && Math.Abs(a - b) / b < 0.01;
 
         /// <summary>
-        /// 実際に使う位置。画面上で置いた位置は、置いたときと縦横比が同じモニターでだけ使い、
+        /// 実際に使う位置。カスタム位置は、置いたときと縦横比が同じモニターでだけ使い、
         /// 比が違えば既定の位置（右下）にする。保存値自体は書き換えない（比が戻れば元の位置に戻る）。
         /// </summary>
         public static string EffectivePosition(string? position, bool hasCustom, double savedAspect, double monitorAspect)
@@ -98,7 +98,7 @@ namespace SCtoolGui
             _ => OverlayAnchor.Left,
         };
 
-        /// <summary>画面上で置いた位置で、広がるときに動かさない側。モニターの右半分なら右（左へ広がる）。</summary>
+        /// <summary>カスタム位置で、広がるときに動かさない側。モニターの右半分なら右（左へ広がる）。</summary>
         public static OverlayAnchor CustomAnchor(double ratioX) => ratioX > 0.5 ? OverlayAnchor.Right : OverlayAnchor.Left;
 
         /// <summary>
@@ -131,7 +131,7 @@ namespace SCtoolGui
         }
 
         /// <summary>
-        /// 画面上で置いた位置（モニター全体に対する割合）での、折りたたみ時のウィンドウの左上。
+        /// カスタム位置（モニター全体に対する割合）での、折りたたみ時のウィンドウの左上。
         /// 解像度が変わっても同じ見た目の位置になり、モニターからはみ出さないよう内側に収める。
         /// </summary>
         public static (double left, double top) PlaceCustom(double ratioX, double ratioY, ScreenArea bounds, double size)

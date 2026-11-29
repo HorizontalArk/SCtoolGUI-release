@@ -113,14 +113,14 @@ namespace SCtoolGui
         /// </summary>
         public string OverlayMonitor { get; set; } = "";
 
-        /// <summary>オーバーレイの表示位置（OverlayPosition）。プリセットか "Custom"（画面上で置いた位置）。</summary>
+        /// <summary>オーバーレイの表示位置（OverlayPosition）。プリセットか "Custom"（カスタム位置）。</summary>
         public string OverlayPosition { get; set; } = SCtoolGui.OverlayPosition.Default;
 
-        /// <summary>画面上で置いた位置。モニター全体に対する中心点の割合（0〜1）。未設定なら null。</summary>
+        /// <summary>カスタム位置。モニター全体に対する中心点の割合（0〜1）。未設定なら null。</summary>
         public double? OverlayCustomX { get; set; } = null;
         public double? OverlayCustomY { get; set; } = null;
 
-        /// <summary>画面上で置いたときのモニターの縦横比。比が違うモニターでは置いた位置を使わず既定の位置にする。</summary>
+        /// <summary>カスタム位置を設定したときのモニターの縦横比。比が違うモニターでは置いた位置を使わず既定の位置にする。</summary>
         public double? OverlayCustomAspect { get; set; } = null;
 
         /// <summary>開発者モードトグルの状態。マーカー解錠時のみ UI から変更でき、通常は false。</summary>

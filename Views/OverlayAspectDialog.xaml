@@ -12,7 +12,7 @@
         <TextBlock x:Name="TxtMessage" TextWrapping="Wrap" Margin="0,0,0,18"
                    Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-            <Button Content="画面上で配置し直す" Padding="14,6" Margin="0,0,8,0" IsDefault="True"
+            <Button Content="カスタム位置を設定し直す" Padding="14,6" Margin="0,0,8,0" IsDefault="True"
                     Background="{DynamicResource AccentFillColorDefaultBrush}"
                     Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
                     Click="BtnReplace_Click"/>

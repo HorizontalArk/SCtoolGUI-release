@@ -7,8 +7,8 @@ namespace SCtoolGui
     /// <summary>
     /// 詳細設定のオーバーレイ（モニター・位置・画面上での配置）。
     ///
-    /// 流れ：まず出すモニターを選び、その中での位置をプリセットか「画面上で配置」で決める。
-    /// 画面上で置いた位置はモニター内の割合と縦横比で持つので、比が同じモニターに変えても同じ位置に出る。
+    /// 流れ：まず出すモニターを選び、その中での位置をプリセットか「カスタム位置を設定」で決める。
+    /// カスタム位置はモニター内の割合と縦横比で持つので、比が同じモニターに変えても同じ位置に出る。
     /// 比が違うモニターに変えたときは位置を右下へ戻し、置き直すかをダイアログで聞く。
     /// 変更は保存ボタンを押すまで設定には書かない。
     /// </summary>
@@ -33,7 +33,7 @@ namespace SCtoolGui
             {
                 int idx = CmbOverlayPosition.SelectedIndex;
                 string position = idx >= 0 && idx < OverlayPositionOrder.Length ? OverlayPositionOrder[idx] : OverlayPosition.Default;
-                // 画面上で置いた位置を選んでいても、まだ一度も置いていなければ既定の位置にする
+                // カスタム位置を選んでいても、まだ一度も置いていなければ既定の位置にする
                 return position == OverlayPosition.Custom && !HasCustomPlacement ? OverlayPosition.Default : position;
             }
         }
@@ -88,7 +88,7 @@ namespace SCtoolGui
         private bool HasCustomPlacement
             => _overlayCustomX.HasValue && _overlayCustomY.HasValue && _overlayCustomAspect.HasValue;
 
-        /// <summary>画面上で置いた位置を、このモニターでそのまま使えるか（縦横比が同じか）。</summary>
+        /// <summary>カスタム位置を、このモニターでそのまま使えるか（縦横比が同じか）。</summary>
         private bool CustomFits(MonitorEntry monitor)
             => HasCustomPlacement && OverlayLogic.AspectMatches(_overlayCustomAspect!.Value, monitor.Bounds.AspectRatio);
 
@@ -101,7 +101,7 @@ namespace SCtoolGui
         }
 
         /// <summary>
-        /// モニターを変えたとき。画面上で置いた位置を使っていて縦横比が変わる場合は、
+        /// モニターを変えたとき。カスタム位置を使っていて縦横比が変わる場合は、
         /// いったん右下へ戻してから、置き直すかを聞く（閉じたら右下のまま）。比が同じならそのまま。
         /// </summary>
         private void CmbOverlayMonitor_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -124,7 +124,7 @@ namespace SCtoolGui
         }
 
         /// <summary>
-        /// 「画面上で置いた位置」を選んだのに、このモニターで使える位置がまだ無ければ、その場で配置モードにする。
+        /// 「カスタム位置」を選んだのに、このモニターで使える位置がまだ無ければ、その場で配置モードにする。
         /// 取り消したら元の選択に戻す。
         /// </summary>
         private void CmbOverlayPosition_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -151,7 +151,7 @@ namespace SCtoolGui
 
         /// <summary>
         /// 配置モード：選んだモニターを暗くし、オーバーレイをドラッグで置く。
-        /// 決定したら位置を「画面上で置いた位置」に切り替えて true を返す。
+        /// 決定したら位置を「カスタム位置」に切り替えて true を返す。
         /// </summary>
         private bool StartOverlayPlacement()
         {

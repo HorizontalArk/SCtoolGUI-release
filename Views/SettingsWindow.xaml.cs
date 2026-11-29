@@ -18,7 +18,7 @@ namespace SCtoolGui
         // 呼び出し側は ShowDialog() が true を返した後、追加のコピー作業なしに最新値を参照できる。
         private readonly AppSettings _settings;
 
-        /// <summary>オーバーレイ位置のコンボボックスの並び（左上・上中央・右上・左下・右下・画面上で置いた位置）。</summary>
+        /// <summary>オーバーレイ位置のコンボボックスの並び（左上・上中央・右上・左下・右下・カスタム位置）。</summary>
         private static readonly string[] OverlayPositionOrder =
         {
             OverlayPosition.TopLeft, OverlayPosition.TopCenter, OverlayPosition.TopRight,
@@ -28,7 +28,7 @@ namespace SCtoolGui
         private static readonly int CustomPositionIndex = System.Array.IndexOf(OverlayPositionOrder, OverlayPosition.Custom);
         private static readonly int DefaultPositionIndex = System.Array.IndexOf(OverlayPositionOrder, OverlayPosition.Default);
 
-        /// <summary>画面上で置いた位置（保存ボタンを押すまでは設定に書かない）。</summary>
+        /// <summary>カスタム位置（保存ボタンを押すまでは設定に書かない）。</summary>
         private double? _overlayCustomX, _overlayCustomY, _overlayCustomAspect;
 
         /// <summary>コンボボックスをコードから切り替えている間は、選択変更の処理をしない。</summary>
