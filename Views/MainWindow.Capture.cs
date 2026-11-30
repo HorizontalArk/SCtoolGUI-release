@@ -60,6 +60,7 @@ namespace SCtoolGui
             // ボタンの静的テキストとアイコンは XAML 側。ここではホットキー表示(キーキャップ)だけ更新する。
             TxtCaptureHotkey.Text = string.Join(" + ", keys);
             _popout?.SetCaptureHotkeyText(TxtCaptureHotkey.Text);
+            UpdateCaptureButtonLayout();
         }
 
         private void BtnCapture_Click(object sender, RoutedEventArgs e) => ExecuteCapture();

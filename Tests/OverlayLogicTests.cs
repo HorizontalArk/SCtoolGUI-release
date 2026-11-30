@@ -57,6 +57,27 @@ namespace SCtoolGui.Tests
             Assert.Equal(expected, OverlayLogic.ShouldShow(mode, poppedOut, mainMin, popoutMin));
         }
 
+        [Theory]
+        [InlineData("Always", false, false, false)]
+        [InlineData("MinimizedOnly", false, true, false)]
+        [InlineData("MinimizedOnly", true, false, true)]
+        public void 一時的に隠している間は設定に関わらず出さない(string mode, bool poppedOut, bool mainMin, bool popoutMin)
+        {
+            Assert.True(OverlayLogic.ShouldShow(mode, poppedOut, mainMin, popoutMin, hiddenByUser: false));
+            Assert.False(OverlayLogic.ShouldShow(mode, poppedOut, mainMin, popoutMin, hiddenByUser: true));
+        }
+
+        [Theory]
+        [InlineData("Always", true)]
+        [InlineData("MinimizedOnly", true)]
+        [InlineData("Off", false)]
+        [InlineData("不明な値", false)]
+        [InlineData(null, false)]
+        public void 表示切り替えボタンはオーバーレイを使う設定のときだけ出す(string? mode, bool expected)
+        {
+            Assert.Equal(expected, OverlayLogic.ShouldShowToggle(mode));
+        }
+
         [Fact]
         public void 戻す先はポップアウト中ならポップアウトウィンドウ()
         {
@@ -167,6 +188,55 @@ namespace SCtoolGui.Tests
             var (l, t) = OverlayLogic.PlaceCustom(0.5, 0.5, new ScreenArea(1920, 0, 1920, 1080), 70);
             Assert.Equal(1920 + 960 - 35, l);
             Assert.Equal(540 - 35, t);
+        }
+
+        // 自動的に隠すタスクバー（下端・厚み48）。隠れている間は 2px だけ画面に残る
+        private static ScreenArea BottomBar(double top) => new(0, top, 1920, 48);
+
+        [Theory]
+        [InlineData(1078, 1010)]  // 隠れている
+        [InlineData(1076, 1010)]  // ほぼ隠れている
+        [InlineData(1060, 990)]   // 出てくる途中
+        [InlineData(1032, 962)]   // 出きった
+        public void 下のタスクバーが出た分だけ上へずれる(double barTop, double expectedTop)
+        {
+            var (l, t) = OverlayLogic.AvoidBar(1850, 1010, 70, FullHd, ScreenEdge.Bottom, BottomBar(barTop));
+            Assert.Equal(1850, l);
+            Assert.Equal(expectedTop, t);
+        }
+
+        [Theory]
+        [InlineData(0)]     // 上端
+        [InlineData(500)]   // 中ほど（カスタム位置）
+        [InlineData(962)]   // タスクバーのすぐ上
+        public void タスクバーと重ならない位置なら動かない(double top)
+        {
+            var (l, t) = OverlayLogic.AvoidBar(1850, top, 70, FullHd, ScreenEdge.Bottom, BottomBar(1032));
+            Assert.Equal((1850d, top), (l, t));
+        }
+
+        [Fact]
+        public void 上と左右のタスクバーなら内側へずれる()
+        {
+            Assert.Equal((0d, 48d), OverlayLogic.AvoidBar(0, 0, 70, FullHd, ScreenEdge.Top, new ScreenArea(0, 0, 1920, 48)));
+            Assert.Equal((60d, 0d), OverlayLogic.AvoidBar(0, 0, 70, FullHd, ScreenEdge.Left, new ScreenArea(0, 0, 60, 1080)));
+            Assert.Equal((1790d, 0d), OverlayLogic.AvoidBar(1850, 0, 70, FullHd, ScreenEdge.Right, new ScreenArea(1860, 0, 60, 1080)));
+        }
+
+        [Fact]
+        public void 上と左右のタスクバーも隠れていれば動かない()
+        {
+            Assert.Equal((0d, 0d), OverlayLogic.AvoidBar(0, 0, 70, FullHd, ScreenEdge.Top, new ScreenArea(0, -46, 1920, 48)));
+            Assert.Equal((0d, 0d), OverlayLogic.AvoidBar(0, 0, 70, FullHd, ScreenEdge.Left, new ScreenArea(-58, 0, 60, 1080)));
+            Assert.Equal((1850d, 0d), OverlayLogic.AvoidBar(1850, 0, 70, FullHd, ScreenEdge.Right, new ScreenArea(1918, 0, 60, 1080)));
+        }
+
+        [Fact]
+        public void 左隣のモニターでもそのモニターの端で判定する()
+        {
+            var left = new ScreenArea(-1920, 0, 1920, 1080);
+            var (l, t) = OverlayLogic.AvoidBar(-70, 1010, 70, left, ScreenEdge.Bottom, new ScreenArea(-1920, 1032, 1920, 48));
+            Assert.Equal((-70d, 962d), (l, t));
         }
 
         [Theory]

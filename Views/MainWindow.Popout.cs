@@ -16,8 +16,20 @@ namespace SCtoolGui
         private PreviewPopoutWindow? _popout;
         private OverlayWindow? _appOverlay;
 
+        /// <summary>設定から決めたオーバーレイの位置（タスクバーを避ける前）。</summary>
+        private OverlayPlacement _overlayPlacement;
+
+        /// <summary>自動的に隠すタスクバーの出し入れ。オーバーレイを出している間だけ見張る。</summary>
+        private AutoHideBarWatcher? _taskbarWatcher;
+
         /// <summary>詳細設定で編集中（保存前）のオーバーレイ設定。開いている間だけ入る。</summary>
         private OverlaySettingsDraft? _overlayDraft;
+
+        /// <summary>
+        /// 本体の表示切り替えボタンでオーバーレイを隠しているか。設定（使う／使わない）とは別の一時的なもので、
+        /// 保存しない。起動したときは設定どおりに表示する。
+        /// </summary>
+        private bool _overlayHiddenByUser;
 
         /// <summary>最小化する直前の状態。オーバーレイから戻すときに最大化も復元するため。</summary>
         private WindowState _stateBeforeMinimize = WindowState.Normal;
@@ -211,11 +223,13 @@ namespace SCtoolGui
                     s.OverlayMode,
                     IsPreviewPoppedOut,
                     this.WindowState == WindowState.Minimized,
-                    _popout?.WindowState == WindowState.Minimized);
+                    _popout?.WindowState == WindowState.Minimized,
+                    _overlayHiddenByUser);
 
             if (!show)
             {
                 _appOverlay?.Hide();
+                _taskbarWatcher?.Watch(null);
                 return;
             }
 
@@ -238,10 +252,72 @@ namespace SCtoolGui
                     draft.Monitor, draft.Position, draft.CustomX, draft.CustomY, draft.CustomAspect, this)
                 : OverlayPlacementResolver.Resolve(
                     s.OverlayMonitor, s.OverlayPosition, s.OverlayCustomX, s.OverlayCustomY, s.OverlayCustomAspect, this);
-            _appOverlay.SetPlacement(placement.CollapsedLeft, placement.CollapsedTop, placement.Anchor);
+            _appOverlay.ApplyAppearance(draft?.Appearance ?? OverlayAppearance.From(s));
+
+            _overlayPlacement = placement;
+            if (_taskbarWatcher == null)
+            {
+                _taskbarWatcher = new AutoHideBarWatcher();
+                _taskbarWatcher.Moved += PlaceOverlayAvoidingTaskbar;
+            }
+            _taskbarWatcher.Watch(placement.Monitor);
+            PlaceOverlayAvoidingTaskbar();
+
             if (!_appOverlay.IsVisible) _appOverlay.Show();
             _appOverlay.Reposition();
             OwnWindowHelper.ReassertTopmost(_appOverlay);
+        }
+
+        /// <summary>
+        /// オーバーレイを設定の位置に置く。自動的に隠すタスクバーが出ていて重なるなら、その分だけ内側へずらす。
+        /// タスクバーの出し入れの間、動きの1段ごとに呼ばれるので、オーバーレイもタスクバーに合わせて動く。
+        /// </summary>
+        private void PlaceOverlayAvoidingTaskbar()
+        {
+            if (_appOverlay == null) return;
+
+            var p = _overlayPlacement;
+            double left = p.CollapsedLeft, top = p.CollapsedTop;
+            if (p.Monitor != null && _taskbarWatcher != null)
+            {
+                foreach (var (edge, area) in _taskbarWatcher.CurrentBars())
+                {
+                    (left, top) = OverlayLogic.AvoidBar(
+                        left, top, OverlayLogic.CollapsedWindowSize, p.Monitor.Bounds, edge, area);
+                }
+            }
+            _appOverlay.SetPlacement(left, top, p.Anchor);
+        }
+
+        /// <summary>本体の表示切り替えボタン。設定は変えず、オーバーレイを隠す／表示に戻すだけ。</summary>
+        private void BtnOverlayVisible_Changed(object sender, RoutedEventArgs e)
+        {
+            // コードから状態を合わせただけ（UpdateOverlayToggle）なら何もしない。XAML の初期値でも呼ばれる
+            bool hidden = BtnOverlayVisible.IsChecked != true;
+            if (hidden == _overlayHiddenByUser) return;
+
+            _overlayHiddenByUser = hidden;
+            Log(_overlayHiddenByUser ? LogMessages.OverlayHidden : LogMessages.OverlayShown);
+            UpdateOverlayToggle();
+            RefreshAppOverlay();
+        }
+
+        /// <summary>表示切り替えボタンの有無・状態・色を、設定といまの状態に合わせる。</summary>
+        private void UpdateOverlayToggle()
+        {
+            var s = _settingsManager.Current;
+            BtnOverlayVisible.Visibility = OverlayLogic.ShouldShowToggle(s.OverlayMode)
+                ? Visibility.Visible : Visibility.Collapsed;
+            BtnOverlayVisible.IsChecked = !_overlayHiddenByUser;
+
+            // オーバーレイ本体と同じ色にして、どれを切り替えるボタンか分かるようにする
+            OverlayToggleBadge.Background = OverlayBrushes.Icon(s.OverlayIconColor);
+            OverlayToggleGlyph.Foreground = OverlayBrushes.Glyph(s.OverlayIconColor);
+
+            string when = s.OverlayMode == OverlayMode.MinimizedOnly ? "（最小化したときに表示）" : "";
+            BtnOverlayVisible.ToolTip = _overlayHiddenByUser
+                ? "オーバーレイ：非表示\nクリックで表示に戻します"
+                : $"オーバーレイ：表示{when}\nクリックで一時的に隠します（設定は変わりません）";
         }
 
         /// <summary>オーバーレイの右クリックメニューを開いたとき、項目の有効/無効と位置のチェックを合わせる。</summary>
@@ -287,7 +363,8 @@ namespace SCtoolGui
 
             // 配置中は本物のオーバーレイを隠し、暗い画面の上のつまみだけを動かす
             _appOverlay?.Hide();
-            var placement = new OverlayPlacementWindow(start.Monitor, start.CollapsedLeft, start.CollapsedTop);
+            var placement = new OverlayPlacementWindow(
+                start.Monitor, start.CollapsedLeft, start.CollapsedTop, OverlayAppearance.From(s));
             bool ok = placement.ShowDialog() == true;
             if (ok)
             {
@@ -302,14 +379,25 @@ namespace SCtoolGui
             return ok;
         }
 
+        /// <summary>エクスプローラーが再起動してタスクバーが作り直されたときに届くメッセージ。</summary>
+        private static readonly int TaskbarCreatedMessage = (int)RegisterWindowMessage("TaskbarCreated");
+
+        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        private static extern uint RegisterWindowMessage(string name);
+
         /// <summary>
-        /// 解像度の変更・モニターの抜き差し（WM_DISPLAYCHANGE）で、オーバーレイを置き直す。
+        /// 解像度の変更・モニターの抜き差し（WM_DISPLAYCHANGE）、タスクバーの設定や大きさの変更
+        /// （作業領域の WM_SETTINGCHANGE）、タスクバーの作り直しで、オーバーレイを置き直す。
         /// 縦横比が変わって置いた位置が使えなくなった場合は右下に出す（ダイアログは出さない）。
         /// </summary>
         private IntPtr DisplayChangeHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
         {
             const int WM_DISPLAYCHANGE = 0x007E;
-            if (msg == WM_DISPLAYCHANGE)
+            const int WM_SETTINGCHANGE = 0x001A;
+            const int SPI_SETWORKAREA = 0x002F;
+            if (msg == WM_DISPLAYCHANGE
+                || (msg == WM_SETTINGCHANGE && wParam.ToInt64() == SPI_SETWORKAREA)
+                || (msg == TaskbarCreatedMessage && TaskbarCreatedMessage != 0))
             {
                 // モニター情報の更新を待ってから置き直す
                 Dispatcher.BeginInvoke(new Action(RefreshAppOverlay), System.Windows.Threading.DispatcherPriority.Background);
@@ -360,6 +448,8 @@ namespace SCtoolGui
                 SavePopoutBounds(_popout);
                 _popout.Close();
             }
+            _taskbarWatcher?.Dispose();
+            _taskbarWatcher = null;
             _appOverlay?.Close();
             _appOverlay = null;
         }

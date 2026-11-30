@@ -72,6 +72,8 @@ namespace SCtoolGui
             // ボタンの有効/無効と ToolTip を実際の可否に合わせておく。
             UpdateActionButtonsState();
             UpdateToolTips();
+            UpdateFolderButton();
+            UpdateOverlayToggle();
 
             CheckUpdates();
 
@@ -136,6 +138,7 @@ namespace SCtoolGui
 
                     // 保存先表示など、変更が UI に効く箇所を更新しておく。
                     UpdateCurrentSavePathDisplay();
+                    UpdateFolderButton();
 
                     var choice = ShortcutLocationResolver.Resolve(
                         wizard.CreateDesktopShortcut, wizard.CreateStartMenuShortcut);
@@ -512,6 +515,7 @@ namespace SCtoolGui
         private void BtnSettings_Click(object sender, RoutedEventArgs e)
         {
             bool wasAlwaysAdmin = _settingsManager.Current.AlwaysRunAsAdmin;
+            string oldOverlayMode = _settingsManager.Current.OverlayMode;
 
             // 開発者モードのマーカー(developer.key)を読み、解錠されているか判定する。
             string? devKey = null;
@@ -591,8 +595,13 @@ namespace SCtoolGui
                 UpdateToolTips();
 
                 UpdateCurrentSavePathDisplay();
+                UpdateFolderButton();
 
-                // オーバーレイの表示・位置の設定を反映する
+                // 表示のしかたを設定し直したときは、一時的に隠していたのを解除して設定どおりに出す
+                if (_settingsManager.Current.OverlayMode != oldOverlayMode) _overlayHiddenByUser = false;
+
+                // オーバーレイの表示・位置・見た目の設定を反映する
+                UpdateOverlayToggle();
                 RefreshAppOverlay();
 
                 // 「常に管理者として起動」を新たにONにした場合は、今すぐ再起動するか確認する。
@@ -617,30 +626,6 @@ namespace SCtoolGui
                         }
                     }
                 }
-            }
-        }
-
-        private void BtnOpenFolder_Click(object sender, RoutedEventArgs e) 
-        { 
-            string targetDir = _settingsManager.Current.SaveDirectory;
-
-            if (_settingsManager.Current.SaveInWindowNameFolder && CurrentTarget != null)
-            {
-                string specificDir = Path.Combine(targetDir, CurrentFolderName);
-
-                if (Directory.Exists(specificDir))
-                {
-                    targetDir = specificDir;
-                }
-            }
-
-            if (Directory.Exists(targetDir)) 
-            {
-                Process.Start("explorer.exe", targetDir);
-            }
-            else
-            {
-                Log(LogLevel.Warning, LogMessages.FolderToOpenMissing);
             }
         }
 

@@ -453,7 +453,7 @@ namespace SCtoolGui
             get
             {
                 string name = CurrentTarget?.DisplayName ?? "";
-                return string.IsNullOrEmpty(name) ? "{ウィンドウ名}" : FileNameUtil.ToSafeName(name);
+                return string.IsNullOrEmpty(name) ? "{登録名}" : FileNameUtil.ToSafeName(name);
             }
         }
 

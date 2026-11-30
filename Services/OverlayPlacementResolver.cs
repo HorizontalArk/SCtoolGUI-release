@@ -10,7 +10,8 @@ namespace SCtoolGui
     /// 詳細設定で編集中（保存前）のオーバーレイ設定。変えた瞬間に本体へ渡し、オーバーレイをその場で動かす。
     /// </summary>
     public sealed record OverlaySettingsDraft(
-        string Mode, string Monitor, string Position, double? CustomX, double? CustomY, double? CustomAspect);
+        string Mode, string Monitor, string Position, double? CustomX, double? CustomY, double? CustomAspect,
+        OverlayAppearance Appearance);
 
     /// <summary>
     /// 設定（モニター・位置・カスタム位置）から、オーバーレイを置く場所を決める。

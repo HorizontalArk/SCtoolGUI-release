@@ -29,6 +29,9 @@ namespace SCtoolGui
     /// <summary>オーバーレイが広がるときに動かさない側。アイコンがこの側に残るので押す位置が変わらない。</summary>
     public enum OverlayAnchor { Left, Center, Right }
 
+    /// <summary>画面の端。値は Win32 の ABE_* と同じ。</summary>
+    public enum ScreenEdge { Left = 0, Top = 1, Right = 2, Bottom = 3 }
+
     /// <summary>オーバーレイを押したときに戻すウィンドウ。</summary>
     public enum OverlayRestoreTarget { Main, Popout }
 
@@ -56,13 +59,22 @@ namespace SCtoolGui
         /// 「最小化時のみ」では、ふだん使っている側のウィンドウが最小化されたときに出す。
         /// ポップアウト中はポップアウトウィンドウ側、そうでなければ本体側で判定する
         /// （ポップアウト中に本体だけ最小化しても、プレビューは見えているので出さない）。
+        /// 本体の表示切り替えボタンで隠している間（<paramref name="hiddenByUser"/>）は、設定に関わらず出さない。
         /// </summary>
-        public static bool ShouldShow(string? mode, bool poppedOut, bool mainMinimized, bool popoutMinimized)
+        public static bool ShouldShow(string? mode, bool poppedOut, bool mainMinimized, bool popoutMinimized,
+            bool hiddenByUser = false)
         {
+            if (hiddenByUser) return false;
             if (mode == OverlayMode.Always) return true;
             if (mode != OverlayMode.MinimizedOnly) return false;
             return poppedOut ? popoutMinimized : mainMinimized;
         }
+
+        /// <summary>
+        /// 本体に表示切り替えボタンを出すか。オーバーレイを使わない設定では切り替えるものが無いので出さない。
+        /// </summary>
+        public static bool ShouldShowToggle(string? mode)
+            => mode == OverlayMode.Always || mode == OverlayMode.MinimizedOnly;
 
         /// <summary>オーバーレイを押したときに戻す先。ポップアウト中はポップアウトウィンドウ。</summary>
         public static OverlayRestoreTarget RestoreTarget(bool poppedOut)
@@ -140,6 +152,37 @@ namespace SCtoolGui
             double top = bounds.Top + ratioY * bounds.Height - size / 2;
             left = Math.Clamp(left, bounds.Left, Math.Max(bounds.Left, bounds.Right - size));
             top = Math.Clamp(top, bounds.Top, Math.Max(bounds.Top, bounds.Bottom - size));
+            return (left, top);
+        }
+
+        /// <summary>自動的に隠すタスクバーが、隠れている間も画面に残す厚み（2px 程度）。これ以下なら出ていないとみなす。</summary>
+        public const double HiddenBarThickness = 4;
+
+        /// <summary>
+        /// 自動的に隠すタスクバーが出ている間、重なるオーバーレイを画面の内側へずらす（下端のタスクバーなら上へ）。
+        /// 隠れている間や、もともと重ならない位置なら動かさない。
+        /// </summary>
+        /// <param name="bounds">オーバーレイを出しているモニター。</param>
+        /// <param name="bar">タスクバーのいまの場所。隠れている間はほとんどがモニターの外にある。</param>
+        public static (double left, double top) AvoidBar(
+            double left, double top, double size, ScreenArea bounds, ScreenEdge edge, ScreenArea bar)
+        {
+            double thickness = edge switch
+            {
+                ScreenEdge.Left => bar.Right - bounds.Left,
+                ScreenEdge.Top => bar.Bottom - bounds.Top,
+                ScreenEdge.Right => bounds.Right - bar.Left,
+                _ => bounds.Bottom - bar.Top,
+            };
+            if (thickness <= HiddenBarThickness) return (left, top);
+
+            switch (edge)
+            {
+                case ScreenEdge.Left: left = Math.Max(left, bar.Right); break;
+                case ScreenEdge.Top: top = Math.Max(top, bar.Bottom); break;
+                case ScreenEdge.Right: left = Math.Min(left, bar.Left - size); break;
+                default: top = Math.Min(top, bar.Top - size); break;
+            }
             return (left, top);
         }
 

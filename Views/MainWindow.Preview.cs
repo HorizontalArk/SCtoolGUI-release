@@ -298,15 +298,7 @@ namespace SCtoolGui
         }
 
         // スプリットボタン右「▽」：付属の ContextMenu をボタン位置に開く。
-        private void BtnCopyDropdown_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is System.Windows.Controls.Button btn && btn.ContextMenu != null)
-            {
-                btn.ContextMenu.PlacementTarget = btn;
-                btn.ContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
-                btn.ContextMenu.IsOpen = true;
-            }
-        }
+        private void BtnCopyDropdown_Click(object sender, RoutedEventArgs e) => OpenDropdownMenu(sender);
 
         private void BtnDeleteFile_Click(object sender, RoutedEventArgs e) => DeleteLastCapture(this);
 

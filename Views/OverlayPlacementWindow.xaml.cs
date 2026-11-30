@@ -25,10 +25,16 @@ namespace SCtoolGui
         /// <param name="monitor">置くモニター。</param>
         /// <param name="collapsedLeft">はじめの位置（折りたたみ時のウィンドウの左上、画面座標の論理ピクセル）。</param>
         /// <param name="collapsedTop">同上。</param>
-        public OverlayPlacementWindow(MonitorEntry monitor, double collapsedLeft, double collapsedTop)
+        /// <param name="appearance">つまみに使うオーバーレイの色。</param>
+        public OverlayPlacementWindow(MonitorEntry monitor, double collapsedLeft, double collapsedTop, OverlayAppearance appearance)
         {
             _monitor = monitor;
             InitializeComponent();
+
+            Pill.Background = OverlayBrushes.Back(appearance.BackColor);
+            Pill.BorderBrush = OverlayBrushes.Edge(appearance.BackColor, hover: false);
+            IconBadge.Background = OverlayBrushes.Icon(appearance.IconColor);
+            IconCamera.Foreground = OverlayBrushes.Glyph(appearance.IconColor);
 
             var b = monitor.Bounds;
             Left = b.Left; Top = b.Top; Width = b.Width; Height = b.Height;

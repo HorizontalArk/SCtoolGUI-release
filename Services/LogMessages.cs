@@ -73,6 +73,10 @@ namespace SCtoolGui
         public static string IconTaskbarConvertFailed(string detail) => Format(nameof(IconTaskbarConvertFailed), detail);
         public static string FolderToOpenMissing => Get(nameof(FolderToOpenMissing));
 
+        // オーバーレイ
+        public static string OverlayHidden => Get(nameof(OverlayHidden));
+        public static string OverlayShown => Get(nameof(OverlayShown));
+
         // アップデート
         public static string UpdateSkippedNotInstalled => Get(nameof(UpdateSkippedNotInstalled));
         public static string UpdateChecking => Get(nameof(UpdateChecking));

@@ -203,6 +203,14 @@
     <value>開く対象のフォルダが存在しません。</value>
   </data>
 
+  <!-- オーバーレイ -->
+  <data name="OverlayHidden" xml:space="preserve">
+    <value>オーバーレイを非表示にしました。</value>
+  </data>
+  <data name="OverlayShown" xml:space="preserve">
+    <value>オーバーレイを表示に戻しました。</value>
+  </data>
+
   <!-- アップデート -->
   <data name="UpdateSkippedNotInstalled" xml:space="preserve">
     <value>更新確認: インストール版ではないためスキップしました。</value>
