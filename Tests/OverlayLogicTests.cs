@@ -57,6 +57,27 @@ namespace SCtoolGui.Tests
             Assert.Equal(expected, OverlayLogic.ShouldShow(mode, poppedOut, mainMin, popoutMin));
         }
 
+        [Theory]
+        [InlineData("Always", false, false, false)]
+        [InlineData("MinimizedOnly", false, true, false)]
+        [InlineData("MinimizedOnly", true, false, true)]
+        public void 一時的に隠している間は設定に関わらず出さない(string mode, bool poppedOut, bool mainMin, bool popoutMin)
+        {
+            Assert.True(OverlayLogic.ShouldShow(mode, poppedOut, mainMin, popoutMin, hiddenByUser: false));
+            Assert.False(OverlayLogic.ShouldShow(mode, poppedOut, mainMin, popoutMin, hiddenByUser: true));
+        }
+
+        [Theory]
+        [InlineData("Always", true)]
+        [InlineData("MinimizedOnly", true)]
+        [InlineData("Off", false)]
+        [InlineData("不明な値", false)]
+        [InlineData(null, false)]
+        public void 表示切り替えボタンはオーバーレイを使う設定のときだけ出す(string? mode, bool expected)
+        {
+            Assert.Equal(expected, OverlayLogic.ShouldShowToggle(mode));
+        }
+
         [Fact]
         public void 戻す先はポップアウト中ならポップアウトウィンドウ()
         {

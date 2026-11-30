@@ -5,7 +5,7 @@ using System.Windows.Controls;
 namespace SCtoolGui
 {
     /// <summary>
-    /// 詳細設定のオーバーレイ（モニター・位置・画面上での配置）。
+    /// 詳細設定のオーバーレイ（モニター・位置・画面上での配置・見た目）。
     ///
     /// 流れ：まず出すモニターを選び、その中での位置をプリセットか「カスタム位置を設定」で決める。
     /// カスタム位置はモニター内の割合と縦横比で持つので、比が同じモニターに変えても同じ位置に出る。
@@ -45,8 +45,49 @@ namespace SCtoolGui
             string monitor = (CmbOverlayMonitor.SelectedItem as MonitorEntry)?.DeviceName ?? "";
             OverlayDraftChanged(new OverlaySettingsDraft(
                 hide ? OverlayMode.Off : SelectedOverlayMode, monitor, SelectedOverlayPosition,
-                _overlayCustomX, _overlayCustomY, _overlayCustomAspect));
+                _overlayCustomX, _overlayCustomY, _overlayCustomAspect, SelectedOverlayAppearance));
         }
+
+        // ---- 見た目（透明度・色） ----
+
+        private OverlayColorField _overlayIconColor = null!;
+        private OverlayColorField _overlayBackColor = null!;
+
+        private OverlayAppearance SelectedOverlayAppearance => new(
+            OverlayAppearanceLogic.ClampTransparency((int)System.Math.Round(SldOverlayTransparency.Value)),
+            _overlayIconColor.Hex, _overlayBackColor.Hex);
+
+        private void LoadOverlayAppearance(AppSettings settings)
+        {
+            // 色選択ダイアログで最初に選んでおく色は、既定の色に近いもの
+            _overlayIconColor = new OverlayColorField(this, CmbOverlayIconColor, BtnOverlayIconColor,
+                OverlayAppearanceLogic.IconPresets, OverlayBrushes.Icon, "#5C6CF0");
+            _overlayBackColor = new OverlayColorField(this, CmbOverlayBackColor, BtnOverlayBackColor,
+                OverlayAppearanceLogic.BackPresets, OverlayBrushes.BackSwatch, "#14161C");
+
+            _suppressOverlayEvents = true;
+            try
+            {
+                SldOverlayTransparency.Maximum = OverlayAppearanceLogic.MaxTransparency;
+                SldOverlayTransparency.Value = OverlayAppearanceLogic.ClampTransparency(settings.OverlayTransparency);
+                _overlayIconColor.Load(settings.OverlayIconColor);
+                _overlayBackColor.Load(settings.OverlayBackColor);
+            }
+            finally { _suppressOverlayEvents = false; }
+
+            _overlayIconColor.Changed += () => NotifyOverlayDraft();
+            _overlayBackColor.Changed += () => NotifyOverlayDraft();
+        }
+
+        private void SaveOverlayAppearance()
+        {
+            var a = SelectedOverlayAppearance;
+            _settings.OverlayTransparency = a.Transparency;
+            _settings.OverlayIconColor = a.IconColor;
+            _settings.OverlayBackColor = a.BackColor;
+        }
+
+        private void SldOverlayTransparency_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => NotifyOverlayDraft();
 
         private void CmbOverlayMode_SelectionChanged(object sender, SelectionChangedEventArgs e) => NotifyOverlayDraft();
 
@@ -174,7 +215,8 @@ namespace SCtoolGui
 
             // 配置中は本物のオーバーレイを隠し、暗い画面の上のつまみだけを動かす
             NotifyOverlayDraft(hide: true);
-            var placement = new OverlayPlacementWindow(monitor, start.CollapsedLeft, start.CollapsedTop) { Owner = this };
+            var placement = new OverlayPlacementWindow(
+                monitor, start.CollapsedLeft, start.CollapsedTop, SelectedOverlayAppearance) { Owner = this };
             bool ok = placement.ShowDialog() == true;
 
             if (ok)

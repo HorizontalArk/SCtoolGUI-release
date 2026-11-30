@@ -5,6 +5,21 @@
         Title="詳細設定" Width="440" Height="560" ResizeMode="CanMinimize" WindowStartupLocation="CenterOwner">
     <Window.Resources>
         <local:InverseBoolConverter x:Key="InverseBoolConverter"/>
+
+        <!-- 色の選択肢：見本の丸＋名前。
+             Fluent の ComboBoxItem は背景が無く、中身が描かれている所しかマウスに反応しない。
+             透明な背景を項目の余白（Padding 10,8,8,8）まで広げ、行全体が反応するようにする
+             （広げた分は内側の余白で戻すので、見た目の位置は変わらない）。 -->
+        <DataTemplate x:Key="ColorChoiceTemplate">
+            <Border Background="Transparent" Margin="-10,-8,-8,-8" Padding="10,8,8,8">
+                <StackPanel Orientation="Horizontal">
+                    <Ellipse Width="14" Height="14" Margin="0,0,8,0" VerticalAlignment="Center" Fill="{Binding Swatch}"
+                             Stroke="{DynamicResource TextFillColorTertiaryBrush}" StrokeThickness="1"/>
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
         <!-- Win11 風トグルスイッチ（CheckBox を再テンプレート。クリック挙動はそのまま）。
              MainWindow.xaml の同名スタイルと同じ見た目に揃えている。 -->
         <Style x:Key="ToggleSwitch" TargetType="CheckBox">
@@ -115,7 +130,8 @@
 
                         <CheckBox x:Name="ChkAppTopmost" Style="{StaticResource ToggleSwitch}" Content="SCtool本体を常に最前面に表示する" Margin="0,0,0,10"/>
 
-                        <CheckBox x:Name="ChkSaveInWindowFolder" Style="{StaticResource ToggleSwitch}" Content="ウィンドウ名のフォルダに分類して保存する" Margin="0,0,0,10"/>
+                        <CheckBox x:Name="ChkSaveInWindowFolder" Style="{StaticResource ToggleSwitch}" Content="登録名のフォルダに分類して保存する" Margin="0,0,0,10"
+                                  ToolTip="保存先フォルダの中に、アプリごとのフォルダを登録名で作って保存します。&#x0a;登録名はメイン画面の「名前変更」で変えられます。"/>
 
                         <CheckBox x:Name="ChkAlwaysRunAsAdmin" Style="{StaticResource ToggleSwitch}" Content="常に管理者として起動する" Margin="0,0,0,10"
                                   ToolTip="管理者権限で動くアプリを常用する場合に有効にします。"/>
@@ -271,6 +287,52 @@
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Button>
                         </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                            <TextBlock Text="オーバーレイの透明度:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <!-- 上限は OverlayAppearanceLogic.MaxTransparency（コードで設定する） -->
+                            <Slider x:Name="SldOverlayTransparency" Width="140" Minimum="0" TickFrequency="5" IsSnapToTickEnabled="True"
+                                    VerticalAlignment="Center" ValueChanged="SldOverlayTransparency_ValueChanged"
+                                    ToolTip="大きくするほど透けます。&#x0a;ポインタを乗せている間と、撮影したときの知らせは、透けさせずに表示します。"/>
+                            <TextBlock Text="{Binding ElementName=SldOverlayTransparency, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
+                            <TextBlock Text="%" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- 色は見本つきの選択肢から選ぶ。右のボタン（または「カスタム」）で自由に選べる -->
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="10"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <TextBlock Grid.Row="0" Text="オーバーレイの色:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="CmbOverlayIconColor" Grid.Row="0" Grid.Column="1" Width="170"
+                                      ItemTemplate="{StaticResource ColorChoiceTemplate}"
+                                      ToolTip="カメラのアイコンの丸の色です"/>
+                            <Button x:Name="BtnOverlayIconColor" Grid.Row="0" Grid.Column="2" Margin="6,0,0,0" Width="36" Padding="0"
+                                    Height="{Binding ActualHeight, ElementName=CmbOverlayIconColor}"
+                                    AutomationProperties.Name="オーバーレイの色を自由に選ぶ" ToolTip="色を自由に選びます">
+                                <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE790;" FontSize="14"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Button>
+
+                            <TextBlock Grid.Row="2" Text="オーバーレイの背景:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="CmbOverlayBackColor" Grid.Row="2" Grid.Column="1" Width="170"
+                                      ItemTemplate="{StaticResource ColorChoiceTemplate}"
+                                      ToolTip="アイコンの外側の丸の色です"/>
+                            <Button x:Name="BtnOverlayBackColor" Grid.Row="2" Grid.Column="2" Margin="6,0,0,0" Width="36" Padding="0"
+                                    Height="{Binding ActualHeight, ElementName=CmbOverlayBackColor}"
+                                    AutomationProperties.Name="オーバーレイの背景を自由に選ぶ" ToolTip="色を自由に選びます">
+                                <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE790;" FontSize="14"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Button>
+                        </Grid>
 
                         <TextBlock Text="アイコン（空欄で既定）:" Margin="0,0,0,5"/>
                         <Grid Margin="0,0,0,15">

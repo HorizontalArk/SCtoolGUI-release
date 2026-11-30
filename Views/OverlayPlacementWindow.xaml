@@ -15,16 +15,11 @@
               MouseMove="Handle_MouseMove"
               MouseLeftButtonUp="Handle_MouseLeftButtonUp">
             <Ellipse Width="62" Height="62" Stroke="White" StrokeThickness="1.5" StrokeDashArray="3 3" Opacity="0.8"/>
-            <Border Width="42" Height="42" CornerRadius="21" Background="#C014161C" BorderBrush="#33FFFFFF" BorderThickness="1">
-                <Border Width="30" Height="30" CornerRadius="15">
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                            <GradientStop Color="#3D7BF0" Offset="0"/>
-                            <GradientStop Color="#7A5CF0" Offset="1"/>
-                        </LinearGradientBrush>
-                    </Border.Background>
-                    <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE722;" FontSize="15"
-                               Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <!-- 色は設定に合わせてコードで塗る。つかみやすいよう透明度は反映しない -->
+            <Border x:Name="Pill" Width="42" Height="42" CornerRadius="21" BorderThickness="1">
+                <Border x:Name="IconBadge" Width="30" Height="30" CornerRadius="15">
+                    <TextBlock x:Name="IconCamera" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE722;" FontSize="15"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
             </Border>
         </Grid>

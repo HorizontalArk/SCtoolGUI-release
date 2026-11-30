@@ -44,12 +44,16 @@ namespace SCtoolGui
 
         private readonly DispatcherTimer _snapTimer = new() { Interval = TimeSpan.FromMilliseconds(1500) };
         private static readonly Brush SnapBadgeBrush = new SolidColorBrush(Color.FromRgb(0x1F, 0x9D, 0x55));
-        private readonly Brush? _normalBadgeBrush;
+        private Brush _normalBadgeBrush = Brushes.Transparent;
+        private double _normalOpacity = 1;
+
+        /// <summary>撮影の知らせを出している間。このときは透けさせず、色も撮影時の緑にする。</summary>
+        private bool _snapping;
 
         public OverlayWindow()
         {
             InitializeComponent();
-            _normalBadgeBrush = IconBadge.Background;
+            ApplyAppearance(OverlayAppearance.From(new AppSettings()));
 
             uint dbl = 500;
             try { dbl = GetDoubleClickTime(); } catch { }
@@ -61,6 +65,12 @@ namespace SCtoolGui
             };
 
             _snapTimer.Tick += (_, _) => EndSnap();
+
+            // ポインタを乗せている間と右クリックメニューを開いている間は、透けさせない
+            Pill.MouseEnter += (_, _) => UpdateOpacity();
+            Pill.MouseLeave += (_, _) => UpdateOpacity();
+            Menu.Closed += (_, _) => UpdateOpacity();
+
             Pill.ToolTip = "クリック：開く\nダブルクリック：撮影";
         }
 
@@ -70,6 +80,30 @@ namespace SCtoolGui
             OwnWindowHelper.MakeNoActivateToolWindow(this);
             OwnWindowHelper.ExcludeFromCapture(this);
         }
+
+        /// <summary>透明度と色を反映する。撮影の知らせの途中なら、終わってから反映する部分もある。</summary>
+        public void ApplyAppearance(OverlayAppearance appearance)
+        {
+            _normalBadgeBrush = OverlayBrushes.Icon(appearance.IconColor);
+            _normalOpacity = OverlayAppearanceLogic.ToOpacity(appearance.Transparency);
+
+            IconCamera.Foreground = OverlayBrushes.Glyph(appearance.IconColor);
+            Pill.Background = OverlayBrushes.Back(appearance.BackColor);
+            Resources["EdgeBrush"] = OverlayBrushes.Edge(appearance.BackColor, hover: false);
+            Resources["EdgeHoverBrush"] = OverlayBrushes.Edge(appearance.BackColor, hover: true);
+
+            if (!_snapping) ApplyNormalLook();
+        }
+
+        private void ApplyNormalLook()
+        {
+            IconBadge.Background = _normalBadgeBrush;
+            UpdateOpacity();
+        }
+
+        /// <summary>透明度を反映する。操作しようとしている間と撮影の知らせの間は、設定に関わらず不透明にする。</summary>
+        private void UpdateOpacity()
+            => Pill.Opacity = _snapping || Pill.IsMouseOver || Menu.IsOpen ? 1 : _normalOpacity;
 
         /// <summary>
         /// 右クリックメニューの有効/無効とチェックを、本体の状態に合わせる（Menu_Opened から本体経由で呼ばれる）。
@@ -95,6 +129,7 @@ namespace SCtoolGui
         {
             // メニューを開いた瞬間のクリックで「開く」が予約されないようにする
             _clickTimer.Stop();
+            UpdateOpacity();
             MenuOpening?.Invoke();
         }
 
@@ -159,12 +194,15 @@ namespace SCtoolGui
         /// <summary>
         /// 撮影できたことを知らせる。アイコンがチェックに変わり、緑のリングが広がる。
         /// プレビューを見なくても撮れたとわかるようにする（ホットキー撮影でも同じ）。
+        /// 透明度を上げていても見えるよう、知らせの間だけ不透明にする。
         /// </summary>
         public void PlaySnap()
         {
+            _snapping = true;
             IconCamera.Visibility = Visibility.Collapsed;
             IconCheck.Visibility = Visibility.Visible;
             IconBadge.Background = SnapBadgeBrush;
+            UpdateOpacity();
 
             // リングは縦横とも同じ距離（約12px）だけ外へ広げる
             double w = Math.Max(1, Pill.ActualWidth);
@@ -184,9 +222,10 @@ namespace SCtoolGui
         private void EndSnap()
         {
             _snapTimer.Stop();
+            _snapping = false;
             IconCamera.Visibility = Visibility.Visible;
             IconCheck.Visibility = Visibility.Collapsed;
-            IconBadge.Background = _normalBadgeBrush;
+            ApplyNormalLook();
         }
     }
 }

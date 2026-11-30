@@ -31,6 +31,11 @@ namespace SCtoolGui
         public bool WindowMaximized { get; set; } = false;
 
         public bool AppTopmost { get; set; } = false;
+
+        /// <summary>
+        /// 登録名（TargetInfo.DisplayName）のフォルダに分けて保存するか。ウィンドウタイトルではない。
+        /// 名前が実態と違うが、既存の設定ファイルと互換を保つためプロパティ名は変えない。
+        /// </summary>
         public bool SaveInWindowNameFolder { get; set; } = false;
         public bool ResetSettingsOnWindowChange { get; set; } = true;
         public bool AutoCopyClipboard { get; set; } = true;
@@ -122,6 +127,15 @@ namespace SCtoolGui
 
         /// <summary>カスタム位置を設定したときのモニターの縦横比。比が違うモニターでは置いた位置を使わず既定の位置にする。</summary>
         public double? OverlayCustomAspect { get; set; } = null;
+
+        /// <summary>オーバーレイの透明度（%）。0 で不透明（従来の見た目）、上限は OverlayAppearanceLogic.MaxTransparency。</summary>
+        public int OverlayTransparency { get; set; } = 0;
+
+        /// <summary>オーバーレイのアイコンの丸の色（"#RRGGBB"）。空なら既定（青紫のグラデーション）。</summary>
+        public string OverlayIconColor { get; set; } = "";
+
+        /// <summary>オーバーレイの外側の丸（背景）の色（"#RRGGBB"）。空なら既定（黒）。</summary>
+        public string OverlayBackColor { get; set; } = "";
 
         /// <summary>開発者モードトグルの状態。マーカー解錠時のみ UI から変更でき、通常は false。</summary>
         public bool DeveloperModeEnabled { get; set; } = false;

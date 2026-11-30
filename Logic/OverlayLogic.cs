@@ -56,13 +56,22 @@ namespace SCtoolGui
         /// 「最小化時のみ」では、ふだん使っている側のウィンドウが最小化されたときに出す。
         /// ポップアウト中はポップアウトウィンドウ側、そうでなければ本体側で判定する
         /// （ポップアウト中に本体だけ最小化しても、プレビューは見えているので出さない）。
+        /// 本体の表示切り替えボタンで隠している間（<paramref name="hiddenByUser"/>）は、設定に関わらず出さない。
         /// </summary>
-        public static bool ShouldShow(string? mode, bool poppedOut, bool mainMinimized, bool popoutMinimized)
+        public static bool ShouldShow(string? mode, bool poppedOut, bool mainMinimized, bool popoutMinimized,
+            bool hiddenByUser = false)
         {
+            if (hiddenByUser) return false;
             if (mode == OverlayMode.Always) return true;
             if (mode != OverlayMode.MinimizedOnly) return false;
             return poppedOut ? popoutMinimized : mainMinimized;
         }
+
+        /// <summary>
+        /// 本体に表示切り替えボタンを出すか。オーバーレイを使わない設定では切り替えるものが無いので出さない。
+        /// </summary>
+        public static bool ShouldShowToggle(string? mode)
+            => mode == OverlayMode.Always || mode == OverlayMode.MinimizedOnly;
 
         /// <summary>オーバーレイを押したときに戻す先。ポップアウト中はポップアウトウィンドウ。</summary>
         public static OverlayRestoreTarget RestoreTarget(bool poppedOut)

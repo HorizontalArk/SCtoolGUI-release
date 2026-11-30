@@ -15,6 +15,7 @@
             </Border.RenderTransform>
         </Border>
 
+        <!-- 背景・アイコンの丸・記号・縁の色と透明度は、設定に合わせてコードで塗る（ApplyAppearance） -->
         <Border x:Name="Pill" Width="42" Height="42" CornerRadius="21" Cursor="Hand"
                 Background="#C014161C" BorderThickness="1"
                 PreviewMouseLeftButtonDown="Pill_PreviewMouseLeftButtonDown">
@@ -41,12 +42,6 @@
                 </ContextMenu>
             </Border.ContextMenu>
             <Border x:Name="IconBadge" Width="30" Height="30" CornerRadius="15">
-                <Border.Background>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                        <GradientStop Color="#3D7BF0" Offset="0"/>
-                        <GradientStop Color="#7A5CF0" Offset="1"/>
-                    </LinearGradientBrush>
-                </Border.Background>
                 <Grid>
                     <TextBlock x:Name="IconCamera" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE722;"
                                FontSize="15" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -58,10 +53,10 @@
             <Border.Style>
                 <Style TargetType="Border">
                     <!-- ポインタを乗せたら縁を明るくして、押せることを示す -->
-                    <Setter Property="BorderBrush" Value="#33FFFFFF"/>
+                    <Setter Property="BorderBrush" Value="{DynamicResource EdgeBrush}"/>
                     <Style.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="BorderBrush" Value="#88FFFFFF"/>
+                            <Setter Property="BorderBrush" Value="{DynamicResource EdgeHoverBrush}"/>
                         </Trigger>
                     </Style.Triggers>
                 </Style>

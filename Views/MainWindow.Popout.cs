@@ -19,6 +19,12 @@ namespace SCtoolGui
         /// <summary>詳細設定で編集中（保存前）のオーバーレイ設定。開いている間だけ入る。</summary>
         private OverlaySettingsDraft? _overlayDraft;
 
+        /// <summary>
+        /// 本体の表示切り替えボタンでオーバーレイを隠しているか。設定（使う／使わない）とは別の一時的なもので、
+        /// 保存しない。起動したときは設定どおりに表示する。
+        /// </summary>
+        private bool _overlayHiddenByUser;
+
         /// <summary>最小化する直前の状態。オーバーレイから戻すときに最大化も復元するため。</summary>
         private WindowState _stateBeforeMinimize = WindowState.Normal;
 
@@ -211,7 +217,8 @@ namespace SCtoolGui
                     s.OverlayMode,
                     IsPreviewPoppedOut,
                     this.WindowState == WindowState.Minimized,
-                    _popout?.WindowState == WindowState.Minimized);
+                    _popout?.WindowState == WindowState.Minimized,
+                    _overlayHiddenByUser);
 
             if (!show)
             {
@@ -238,10 +245,42 @@ namespace SCtoolGui
                     draft.Monitor, draft.Position, draft.CustomX, draft.CustomY, draft.CustomAspect, this)
                 : OverlayPlacementResolver.Resolve(
                     s.OverlayMonitor, s.OverlayPosition, s.OverlayCustomX, s.OverlayCustomY, s.OverlayCustomAspect, this);
+            _appOverlay.ApplyAppearance(draft?.Appearance ?? OverlayAppearance.From(s));
             _appOverlay.SetPlacement(placement.CollapsedLeft, placement.CollapsedTop, placement.Anchor);
             if (!_appOverlay.IsVisible) _appOverlay.Show();
             _appOverlay.Reposition();
             OwnWindowHelper.ReassertTopmost(_appOverlay);
+        }
+
+        /// <summary>本体の表示切り替えボタン。設定は変えず、オーバーレイを隠す／表示に戻すだけ。</summary>
+        private void BtnOverlayVisible_Changed(object sender, RoutedEventArgs e)
+        {
+            // コードから状態を合わせただけ（UpdateOverlayToggle）なら何もしない。XAML の初期値でも呼ばれる
+            bool hidden = BtnOverlayVisible.IsChecked != true;
+            if (hidden == _overlayHiddenByUser) return;
+
+            _overlayHiddenByUser = hidden;
+            Log(_overlayHiddenByUser ? LogMessages.OverlayHidden : LogMessages.OverlayShown);
+            UpdateOverlayToggle();
+            RefreshAppOverlay();
+        }
+
+        /// <summary>表示切り替えボタンの有無・状態・色を、設定といまの状態に合わせる。</summary>
+        private void UpdateOverlayToggle()
+        {
+            var s = _settingsManager.Current;
+            BtnOverlayVisible.Visibility = OverlayLogic.ShouldShowToggle(s.OverlayMode)
+                ? Visibility.Visible : Visibility.Collapsed;
+            BtnOverlayVisible.IsChecked = !_overlayHiddenByUser;
+
+            // オーバーレイ本体と同じ色にして、どれを切り替えるボタンか分かるようにする
+            OverlayToggleBadge.Background = OverlayBrushes.Icon(s.OverlayIconColor);
+            OverlayToggleGlyph.Foreground = OverlayBrushes.Glyph(s.OverlayIconColor);
+
+            string when = s.OverlayMode == OverlayMode.MinimizedOnly ? "（最小化したときに表示）" : "";
+            BtnOverlayVisible.ToolTip = _overlayHiddenByUser
+                ? "オーバーレイ：非表示\nクリックで表示に戻します"
+                : $"オーバーレイ：表示{when}\nクリックで一時的に隠します（設定は変わりません）";
         }
 
         /// <summary>オーバーレイの右クリックメニューを開いたとき、項目の有効/無効と位置のチェックを合わせる。</summary>
@@ -287,7 +326,8 @@ namespace SCtoolGui
 
             // 配置中は本物のオーバーレイを隠し、暗い画面の上のつまみだけを動かす
             _appOverlay?.Hide();
-            var placement = new OverlayPlacementWindow(start.Monitor, start.CollapsedLeft, start.CollapsedTop);
+            var placement = new OverlayPlacementWindow(
+                start.Monitor, start.CollapsedLeft, start.CollapsedTop, OverlayAppearance.From(s));
             bool ok = placement.ShowDialog() == true;
             if (ok)
             {

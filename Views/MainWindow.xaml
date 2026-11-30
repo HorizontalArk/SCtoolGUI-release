@@ -61,6 +61,43 @@
                 </Setter.Value>
             </Setter>
         </Style>
+
+        <!-- オーバーレイの表示切り替えボタン。Fluent 既定のトグルはオンで全体がアクセント色になり、
+             隣の撮影ボタンと紛らわしいので、通常のボタンと同じ面にして中の丸だけで状態を示す
+             （オフは薄くして斜線を重ねる）。 -->
+        <Style x:Key="OverlayToggle" TargetType="ToggleButton">
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource DefaultControlFocusVisualStyle}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="face" CornerRadius="4" BorderThickness="1"
+                                Background="{DynamicResource ControlFillColorDefaultBrush}"
+                                BorderBrush="{DynamicResource ControlElevationBorderBrush}">
+                            <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <ContentPresenter x:Name="content"/>
+                                <Line x:Name="slash" X1="1" Y1="25" X2="25" Y2="1" StrokeThickness="2" Width="26" Height="26"
+                                      Stroke="{DynamicResource TextFillColorPrimaryBrush}"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      IsHitTestVisible="False" Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="False">
+                                <Setter TargetName="content" Property="Opacity" Value="0.4"/>
+                                <Setter TargetName="slash" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="face" Property="Background" Value="{DynamicResource ControlFillColorSecondaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="face" Property="Background" Value="{DynamicResource ControlFillColorTertiaryBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <!-- ルートは横モード（1列2行: 操作群→プレビュー）と縦モード（2列: 操作群｜プレビュー）を
@@ -157,9 +194,10 @@
             </StackPanel>
         </Border>
 
-        <!-- 操作: 詳細設定 / フォルダ / キャプチャ（同じ行で、キャプチャが右方向いっぱいに伸びる） -->
+        <!-- 操作: 詳細設定 / フォルダ / オーバーレイの表示切り替え / キャプチャ（同じ行で、キャプチャが右方向いっぱいに伸びる） -->
         <Grid Margin="0,0,0,12">
             <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="Auto"/>
                 <ColumnDefinition Width="*"/>
@@ -173,23 +211,57 @@
                 </StackPanel>
             </Button>
 
-            <Button x:Name="BtnOpenFolder" Grid.Column="1" Height="44" Padding="14,0" Margin="0,0,10,0" Click="BtnOpenFolder_Click"
-                    ToolTip="画像の保存先フォルダをエクスプローラーで開きます">
+            <!-- フォルダ：本体は選択中のアプリのフォルダを開く。登録名のフォルダに分ける設定のときだけ、
+                 親フォルダも選べる▽を出す（MainWindow.ActionRow.cs） -->
+            <Border Grid.Column="1" Height="44" Margin="0,0,10,0" CornerRadius="4"
+                    Background="{DynamicResource ControlFillColorDefaultBrush}"
+                    BorderBrush="{DynamicResource ControlElevationBorderBrush}" BorderThickness="1">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Style="{StaticResource Icon}" Text="&#xE8B7;" Margin="0,0,8,0"/>
-                    <TextBlock Text="フォルダ" VerticalAlignment="Center"/>
+                    <Button x:Name="BtnOpenFolder" Padding="13,0" VerticalAlignment="Stretch" Click="BtnOpenFolder_Click"
+                            BorderThickness="0" Background="Transparent"
+                            ToolTip="画像の保存先フォルダをエクスプローラーで開きます">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE8B7;" Margin="0,0,8,0"/>
+                            <TextBlock Text="フォルダ" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Button>
+                    <Border x:Name="FolderDropdownSeparator" Width="1" Margin="0,6"
+                            Background="{DynamicResource ControlElevationBorderBrush}"/>
+                    <Button x:Name="BtnOpenFolderDropdown" Padding="7,0" VerticalAlignment="Stretch" Click="BtnOpenFolderDropdown_Click"
+                            BorderThickness="0" Background="Transparent"
+                            AutomationProperties.Name="開くフォルダを選ぶ" ToolTip="開くフォルダを選びます">
+                        <TextBlock Text="&#xE70D;" Style="{StaticResource Icon}" FontSize="10"/>
+                        <Button.ContextMenu>
+                            <ContextMenu Opened="FolderMenu_Opened">
+                                <MenuItem x:Name="MenuOpenAppFolder" Click="MenuOpenAppFolder_Click"/>
+                                <MenuItem x:Name="MenuOpenParentFolder" Header="親フォルダを開く（すべてのアプリの保存先）" Click="MenuOpenParentFolder_Click"/>
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
                 </StackPanel>
-            </Button>
+            </Border>
 
-            <Button x:Name="BtnCapture" Grid.Column="2" Height="44" FontWeight="SemiBold" Click="BtnCapture_Click"
+            <!-- オーバーレイの表示切り替え。オンで表示、オフは一時的に隠すだけ（設定は変えない）。
+                 オーバーレイを使わない設定のときは出さない -->
+            <ToggleButton x:Name="BtnOverlayVisible" Grid.Column="2" Width="44" Height="44" Margin="0,0,10,0"
+                          Style="{StaticResource OverlayToggle}" IsChecked="True"
+                          Checked="BtnOverlayVisible_Changed" Unchecked="BtnOverlayVisible_Changed"
+                          AutomationProperties.Name="オーバーレイの表示">
+                <Border x:Name="OverlayToggleBadge" Width="24" Height="24" CornerRadius="12">
+                    <TextBlock x:Name="OverlayToggleGlyph" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE722;"
+                               FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+            </ToggleButton>
+
+            <Button x:Name="BtnCapture" Grid.Column="3" Height="44" FontWeight="SemiBold" Click="BtnCapture_Click"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                     Background="{DynamicResource AccentFillColorDefaultBrush}"
                     Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
-                    ToolTip="選択中のウィンドウのスクリーンショットを撮影・保存します">
+                    SizeChanged="BtnCapture_SizeChanged">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <TextBlock Style="{StaticResource Icon}" Text="&#xE722;" FontSize="17" Margin="0,0,10,0"/>
-                    <TextBlock Text="スクリーンショットを撮る" FontSize="15" VerticalAlignment="Center"/>
-                    <Border Margin="12,0,0,0" Padding="7,2" CornerRadius="4" Background="#33FFFFFF">
+                    <TextBlock x:Name="CaptureIcon" Style="{StaticResource Icon}" Text="&#xE722;" FontSize="17" Margin="0,0,10,0"/>
+                    <TextBlock x:Name="TxtCaptureLabel" Text="スクリーンショットを撮る" FontSize="15" VerticalAlignment="Center"/>
+                    <Border x:Name="CaptureHotkeyBadge" Margin="12,0,0,0" Padding="7,2" CornerRadius="4" Background="#33FFFFFF">
                         <TextBlock x:Name="TxtCaptureHotkey" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center"/>
                     </Border>
                 </StackPanel>
