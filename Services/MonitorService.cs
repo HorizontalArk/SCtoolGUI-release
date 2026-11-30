@@ -7,11 +7,19 @@ using System.Windows.Media;
 
 namespace SCtoolGui
 {
-    /// <summary>モニター1台分の情報。Bounds / WorkArea は WPF の論理ピクセル。</summary>
+    /// <summary>モニター1台分の情報。Bounds / WorkArea は WPF の論理ピクセル、Pixel～ は OS の座標。</summary>
     public sealed record MonitorEntry(
-        string DeviceName, bool IsPrimary, int PixelWidth, int PixelHeight,
+        string DeviceName, bool IsPrimary, int PixelLeft, int PixelTop, int PixelWidth, int PixelHeight,
         ScreenArea Bounds, ScreenArea WorkArea)
     {
+        /// <summary>OS の座標の矩形を、このモニターの Bounds と同じ拡大率で論理ピクセルに直す。</summary>
+        public ScreenArea ToLogical(int left, int top, int right, int bottom)
+        {
+            double sx = Bounds.Width > 0 ? PixelWidth / Bounds.Width : 1;
+            double sy = Bounds.Height > 0 ? PixelHeight / Bounds.Height : 1;
+            return new ScreenArea(left / sx, top / sy, (right - left) / sx, (bottom - top) / sy);
+        }
+
         /// <summary>設定画面に出す名前。例：「ディスプレイ 2（2560×1080）」「ディスプレイ 1・メイン（1920×1080）」。</summary>
         public string DisplayName
         {
@@ -81,6 +89,8 @@ namespace SCtoolGui
                     list.Add(new MonitorEntry(
                         info.szDevice ?? "",
                         (info.dwFlags & MONITORINFOF_PRIMARY) != 0,
+                        info.rcMonitor.Left,
+                        info.rcMonitor.Top,
                         info.rcMonitor.Right - info.rcMonitor.Left,
                         info.rcMonitor.Bottom - info.rcMonitor.Top,
                         ToArea(info.rcMonitor, scaleX, scaleY),
