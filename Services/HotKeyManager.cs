@@ -13,6 +13,10 @@ namespace SCtoolGui
         private static extern bool UnregisterHotKey(IntPtr hWnd, int id);
 
         private const int HOTKEY_ID = 9000;
+
+        /// <summary>キーを押したままにしたときの繰り返しを届けない（1回押すごとに1回だけ撮影する）。</summary>
+        private const uint MOD_NOREPEAT = 0x4000;
+
         private IntPtr _handle;
         private HwndSource? _source;
 
@@ -30,7 +34,7 @@ namespace SCtoolGui
             _source.AddHook(HwndHook);
 
             // RegisterHotKey は失敗しても例外を投げず false を返すため、戻り値で成否を保持する。
-            IsRegistered = RegisterHotKey(_handle, HOTKEY_ID, modifiers, key);
+            IsRegistered = RegisterHotKey(_handle, HOTKEY_ID, modifiers | MOD_NOREPEAT, key);
         }
 
         private IntPtr HwndHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
