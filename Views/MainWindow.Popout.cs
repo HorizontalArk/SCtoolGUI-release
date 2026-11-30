@@ -131,7 +131,7 @@ namespace SCtoolGui
             s.PopoutToolbarCollapsed = popout.ToolbarCollapsed;
         }
 
-        /// <summary>ポップアウトウィンドウが閉じられたら、プレビューを本体へ戻す。</summary>
+        /// <summary>ポップアウトウィンドウが閉じられたら、プレビューを本体へ戻し、本体を開く。</summary>
         private void Popout_Closed(object? sender, EventArgs e)
         {
             if (sender is not PreviewPopoutWindow popout) return;
@@ -145,9 +145,12 @@ namespace SCtoolGui
 
             if (!_isShuttingDown)
             {
+                // レイアウトと窓サイズは、最小化を解いてから戻す
+                RestoreFromMinimized();
                 ApplyPreviewOrientation(CurrentPreviewMode);
                 _settingsManager.Save();
                 RefreshAppOverlay();
+                BringToolToForeground();
             }
         }
 
@@ -415,8 +418,14 @@ namespace SCtoolGui
                 return;
             }
 
-            if (this.WindowState == WindowState.Minimized) this.WindowState = _stateBeforeMinimize;
+            RestoreFromMinimized();
             BringToolToForeground();
+        }
+
+        /// <summary>本体が最小化されていれば、最小化する直前の状態（最大化を含む）に戻す。</summary>
+        private void RestoreFromMinimized()
+        {
+            if (this.WindowState == WindowState.Minimized) this.WindowState = _stateBeforeMinimize;
         }
 
         /// <summary>オーバーレイのダブルクリックで撮影。オーバーレイはアクティブにならないので、ゲームのフォーカスはそのまま。</summary>
