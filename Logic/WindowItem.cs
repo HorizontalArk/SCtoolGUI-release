@@ -39,7 +39,7 @@ namespace SCtoolGui
         public string ProcessName =>
             string.IsNullOrEmpty(ExecutablePath) ? string.Empty : Path.GetFileNameWithoutExtension(ExecutablePath);
 
-        /// <summary>プロセス（exe）のアイコン。一覧表示に使う。取得できなければ null。</summary>
+        /// <summary>プロセス（exe）のアイコン。exe から取れなければウィンドウのアイコン。一覧表示に使う。どれも取得できなければ null。</summary>
         public ImageSource? Icon { get; set; }
 
         public event PropertyChangedEventHandler? PropertyChanged;

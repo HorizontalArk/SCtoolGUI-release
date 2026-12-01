@@ -76,7 +76,7 @@ namespace SCtoolGui
                                 Title = title,
                                 Handle = hWnd,
                                 ExecutablePath = exePath,
-                                Icon = ProcessIconCache.Get(exePath),
+                                Icon = ProcessIconCache.Get(exePath, hWnd),
                             });
                         }
                     }
