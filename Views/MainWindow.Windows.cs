@@ -241,7 +241,7 @@ namespace SCtoolGui
                         Title = target.DisplayName,
                         Handle = IntPtr.Zero,
                         ExecutablePath = target.ExecutablePath,
-                        Icon = ProcessIconCache.Get(target.ExecutablePath),
+                        Icon = ProcessIconCache.Get(target.ExecutablePath, IntPtr.Zero),
                     });
                     matched = activeWindows[0];
                     _trackedHandle = IntPtr.Zero;
