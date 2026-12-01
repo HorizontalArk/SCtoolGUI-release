@@ -17,6 +17,9 @@ namespace SCtoolGui
         [DllImport("user32.dll", SetLastError = true)]
         private static extern bool SetWindowDisplayAffinity(IntPtr hWnd, uint dwAffinity);
 
+        [DllImport("user32.dll", SetLastError = true)]
+        private static extern bool GetWindowDisplayAffinity(IntPtr hWnd, out uint pdwAffinity);
+
         [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
         private static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int nIndex);
 
@@ -38,15 +41,26 @@ namespace SCtoolGui
         private static IntPtr HandleOf(Window window) => new WindowInteropHelper(window).Handle;
 
         /// <summary>画面キャプチャから除外する。非対応の OS では何もしない（写り込むだけで動作は続ける）。</summary>
-        public static void ExcludeFromCapture(Window window)
+        public static void ExcludeFromCapture(Window window) => ExcludeFromCapture(HandleOf(window));
+
+        /// <inheritdoc cref="ExcludeFromCapture(Window)"/>
+        public static void ExcludeFromCapture(IntPtr h)
         {
 #if SCTOOL_DEV
             // 開発版だけ：見た目をスクショで確認できるよう、環境変数で除外を止められる
             if (Environment.GetEnvironmentVariable("SCTOOL_DEV_NO_CAPTURE_EXCLUDE") == "1") return;
 #endif
-            IntPtr h = HandleOf(window);
             if (h == IntPtr.Zero) return;
             try { SetWindowDisplayAffinity(h, WDA_EXCLUDEFROMCAPTURE); } catch { }
+        }
+
+        /// <summary>画面キャプチャから除外済みのウィンドウか。</summary>
+        public static bool IsExcludedFromCapture(Window window)
+        {
+            IntPtr h = HandleOf(window);
+            return h != IntPtr.Zero
+                && GetWindowDisplayAffinity(h, out uint affinity)
+                && affinity == WDA_EXCLUDEFROMCAPTURE;
         }
 
         /// <summary>

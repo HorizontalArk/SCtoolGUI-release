@@ -12,6 +12,9 @@ namespace SCtoolGui
             // フォーカスが動くたびに背景の色味が変わらないよう、全ウィンドウで Mica を切って単色にする
             SolidBackdrop.Register();
 
+            // キャプチャから除外したウィンドウのメニューやツールチップも、撮影に写らないようにする
+            PopupCaptureExclusion.Register();
+
             try
             {
                 // 初回セットアップウィザードは、MainWindow の表示完了後（Loaded）に
