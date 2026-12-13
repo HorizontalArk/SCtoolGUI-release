@@ -102,6 +102,8 @@
 
     <!-- ルートは横モード（1列2行: 操作群→プレビュー）と縦モード（2列: 操作群｜プレビュー）を
          コードビハインドの ApplyPreviewOrientation で組み替える（spec 案2） -->
+    <!-- 外側の Grid は、レイアウト（RootLayoutGrid）と更新中の覆いを重ねるためだけの層 -->
+    <Grid>
     <Grid x:Name="RootLayoutGrid" Margin="16">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>  <!-- OperationsPanel -->
@@ -481,9 +483,13 @@
             </Grid>
         </Border>
 
+    </Grid>
+
         <!-- アップデート適用中の操作ロック用オーバーレイ。ボタン押下直後に即表示し、
-             DL〜再起動までメイン操作を覆って無効化する。既定は非表示。 -->
-        <Border x:Name="UpdateOverlay" Grid.Row="0" Grid.RowSpan="2" Visibility="Collapsed"
+             DL〜再起動までメイン操作を覆って無効化する。既定は非表示。
+             RootLayoutGrid の中に置くと、その余白(16px)と、向き・ポップアウトで変わる行・列の分だけ
+             覆いが欠けるため、外側の層に置いてウィンドウ全体を覆う。 -->
+        <Border x:Name="UpdateOverlay" Visibility="Collapsed"
                 Background="#B0000000" Panel.ZIndex="100">
             <Border Style="{StaticResource Card}" MaxWidth="360" VerticalAlignment="Center" HorizontalAlignment="Center">
                 <StackPanel Margin="8">
