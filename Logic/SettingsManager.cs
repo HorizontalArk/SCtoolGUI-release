@@ -58,7 +58,11 @@ namespace SCtoolGui
         /// <summary>スクショの保存形式。"Jpeg"（既定）/ "Png"（撮影日時は eXIf と XMP に書く）。</summary>
         public string SaveFormat { get; set; } = CaptureFormat.Jpeg;
 
-        /// <summary>ファイル名の並び順。"NameFirst"（既定: 保存名_時刻）/ "TimeFirst"（時刻_保存名）。</summary>
+        /// <summary>
+        /// ファイル名の並び順。"NameFirst"（保存名_時刻）/ "TimeFirst"（時刻_保存名）。
+        /// ここの初期値は「項目を持たない古い設定」を読んだときの値なので NameFirst のままにする。
+        /// 新規インストールの既定（TimeFirst）は <see cref="SettingsManager.CreateFreshSettings"/> で入れる。
+        /// </summary>
         public string FileNameOrder { get; set; } = CaptureFileNameOrder.NameFirst;
 
         public bool PlayShutterSound { get; set; } = true;
@@ -74,8 +78,14 @@ namespace SCtoolGui
         /// <summary>ユーザー指定のウィンドウアイコン画像パス。空なら埋め込み既定を使う。</summary>
         public string IconPath { get; set; } = "";
 
-        /// <summary>初回セットアップウィザードを完了したか。false の間は初回起動時に表示する。</summary>
+        /// <summary>
+        /// 初回セットアップウィザードを完了したか（版を持つ前の形式）。判定には <see cref="SetupVersion"/> を使う。
+        /// 古い版に戻したときに再表示されないよう、完了時は true も書く。
+        /// </summary>
         public bool SetupCompleted { get; set; } = false;
+
+        /// <summary>済ませたセットアップウィザードの版。0 は未実施。<see cref="SetupWizardPlan"/> 参照。</summary>
+        public int SetupVersion { get; set; } = 0;
 
         /// <summary>プレビューの向き。"Horizontal"（下部・全幅）/ "Vertical"（片側・縦長）。</summary>
         public string PreviewOrientation { get; set; } = "Horizontal";
@@ -189,23 +199,22 @@ namespace SCtoolGui
             return newPath;
         }
 
-        /// <summary>
-        /// 初回セットアップウィザードを表示すべきか。
-        /// 未完了かつ Velopack インストール済みのときのみ表示する
-        /// （ポータブル版・開発実行ではショートカット作成が無意味なため出さない）。
-        /// </summary>
-        public static bool ShouldShowSetupWizard(bool setupCompleted, bool isInstalled)
-            => !setupCompleted && isInstalled;
-
         public AppSettings Current { get; private set; }
 
         public SettingsManager()
         {
-            Current = new AppSettings
-            {
-                SaveDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "SCtool")
-            };
+            Current = CreateFreshSettings();
         }
+
+        /// <summary>
+        /// 設定ファイルが無いとき（新規インストール）に使う設定。
+        /// 既定を変えたいが既存ユーザーには影響させたくない項目は、AppSettings の初期値ではなくここで入れる。
+        /// </summary>
+        public static AppSettings CreateFreshSettings() => new AppSettings
+        {
+            SaveDirectory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "SCtool"),
+            FileNameOrder = CaptureFileNameOrder.TimeFirst,
+        };
 
         public void Load()
         {
@@ -234,6 +243,10 @@ namespace SCtoolGui
             if (settings == null) return;
 
             settings.Targets ??= new List<TargetInfo>();
+
+            // 版を持つ前にウィザードを済ませた人は、当時の区画（ショートカットと保存先）を済ませた扱いにする
+            if (settings.SetupCompleted && settings.SetupVersion < SetupWizardPlan.LegacyCompletedVersion)
+                settings.SetupVersion = SetupWizardPlan.LegacyCompletedVersion;
 
             if (settings.CutSettings != null)
             {

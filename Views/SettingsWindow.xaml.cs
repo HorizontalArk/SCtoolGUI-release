@@ -47,11 +47,7 @@ namespace SCtoolGui
             ChkAlt.IsChecked = (settings.HotkeyModifiers & 0x0001) != 0;
 
             // A〜Z ＋ 0〜9 ＋ F1〜F12 を選択肢にする
-            var keys = new List<string>();
-            for (char c = 'A'; c <= 'Z'; c++) keys.Add(c.ToString());
-            for (char c = '0'; c <= '9'; c++) keys.Add(c.ToString());
-            for (int i = 1; i <= 12; i++) keys.Add($"F{i}");
-            CmbKey.ItemsSource = keys;
+            CmbKey.ItemsSource = HotKeyDisplay.SelectableKeys;
 
             CmbKey.SelectedItem = HotKeyDisplay.KeyText(settings.HotkeyKey);
 
@@ -200,11 +196,7 @@ namespace SCtoolGui
             if (ChkAlt.IsChecked == true) modifiers |= 0x0001;
             _settings.HotkeyModifiers = modifiers;
 
-            string selectedKey = CmbKey.SelectedItem?.ToString() ?? "S";
-            // "F1"〜"F12" はファンクションキー、"F" 単体は通常のキーとして扱う
-            _settings.HotkeyKey = (selectedKey.Length > 1 && selectedKey[0] == 'F')
-                ? (uint)(0x70 + int.Parse(selectedKey.Substring(1)) - 1)
-                : (uint)selectedKey[0];
+            _settings.HotkeyKey = HotKeyDisplay.ParseKey(CmbKey.SelectedItem?.ToString());
 
             _settings.AppTopmost = ChkAppTopmost.IsChecked == true;
             _settings.SaveInWindowNameFolder = ChkSaveInWindowFolder.IsChecked == true;

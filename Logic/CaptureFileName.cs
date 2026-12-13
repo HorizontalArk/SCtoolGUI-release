@@ -16,10 +16,10 @@ namespace SCtoolGui
     /// <summary>ファイル名の並び順。設定(AppSettings.FileNameOrder)には文字列で保存する。</summary>
     public static class CaptureFileNameOrder
     {
-        /// <summary>{保存名}_{時刻}（既定・従来どおり）。</summary>
+        /// <summary>{保存名}_{時刻}（従来の既定。並び順を持たない古い設定もこれ）。</summary>
         public const string NameFirst = "NameFirst";
 
-        /// <summary>{時刻}_{保存名}。</summary>
+        /// <summary>{時刻}_{保存名}（新規インストールの既定。SettingsManager.CreateFreshSettings）。</summary>
         public const string TimeFirst = "TimeFirst";
 
         /// <summary>設定値が時刻先頭か。未知の値や空は従来どおり保存名先頭として扱う。</summary>
