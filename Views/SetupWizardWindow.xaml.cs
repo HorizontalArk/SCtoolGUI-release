@@ -41,6 +41,7 @@ namespace SCtoolGui
             SecHotkey.Visibility = VisibleIf(SetupSection.Hotkey);
             SecAppearance.Visibility = VisibleIf(SetupSection.Appearance);
             SecOverlay.Visibility = VisibleIf(SetupSection.Overlay);
+            SecPreviewToast.Visibility = VisibleIf(SetupSection.PreviewToast);
 
             _saveDirectory = current.SaveDirectory;
             TxtSaveDir.Text = current.SaveDirectory;
@@ -57,6 +58,13 @@ namespace SCtoolGui
 
             CmbTheme.SelectedIndex = current.Theme switch { "Light" => 1, "Dark" => 2, _ => 0 };
             CmbOrientation.SelectedIndex = current.PreviewOrientation == "Vertical" ? 1 : 0;
+
+            CmbToastMode.SelectedIndex = current.PreviewToastMode switch
+            {
+                PreviewToastMode.Off => 0,
+                PreviewToastMode.Always => 2,
+                _ => 1,
+            };
 
             CmbOverlayMode.SelectedIndex = current.OverlayMode switch
             {
@@ -103,6 +111,15 @@ namespace SCtoolGui
                     1 => OverlayMode.MinimizedOnly,
                     2 => OverlayMode.Always,
                     _ => OverlayMode.Off,
+                };
+            }
+            if (_sections.Contains(SetupSection.PreviewToast))
+            {
+                s.PreviewToastMode = CmbToastMode.SelectedIndex switch
+                {
+                    0 => PreviewToastMode.Off,
+                    2 => PreviewToastMode.Always,
+                    _ => PreviewToastMode.MinimizedOnly,
                 };
             }
         }

@@ -1,0 +1,210 @@
+using System;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+
+namespace SCtoolGui
+{
+    /// <summary>
+    /// 詳細設定の「撮影後のプレビュー通知」。並びと配置モードは、オーバーレイの設定と同じ様式にしている。
+    /// カスタム位置は配置モードで決め、決定したらその場で保存する（オーバーレイの配置モードと同じ）。
+    /// 配置モードの中で変えた大きさ・透明度・重なり方・詳細・出し方も、この画面の値に戻して一緒に保存する。
+    /// </summary>
+    public partial class SettingsWindow
+    {
+        /// <summary>撮影対象のウィンドウ（「撮影したウィンドウのモニター」の配置で使う）。本体が渡す。</summary>
+        public Func<IntPtr>? ToastTargetWindow;
+
+        /// <summary>配置モードの見本に使う画像（最後に撮った画像）。本体が渡す。</summary>
+        public string? ToastSamplePath;
+
+        /// <summary>そのモニターに出ているオーバーレイの丸ボタンの場所。本体が渡す。</summary>
+        public Func<MonitorEntry, ScreenArea?>? OverlayRectOn;
+
+        private string _toastCustomEdge = "Right";
+        private double? _toastCustomAlong;
+        private int _prevToastPositionIndex;
+        private bool _suppressToastEvents;
+
+        private static readonly int ToastCustomIndex = Array.IndexOf(PreviewToastPosition.Order, PreviewToastPosition.Custom);
+
+        private void LoadPreviewToast(AppSettings s)
+        {
+            _suppressToastEvents = true;
+            try
+            {
+                CmbToastMode.SelectedIndex = s.PreviewToastMode switch
+                {
+                    PreviewToastMode.Off => 0,
+                    PreviewToastMode.Always => 2,
+                    _ => 1,
+                };
+                ChkToastPopout.IsChecked = s.PreviewToastShowWhenPoppedOut;
+
+                // 先頭は「撮影したウィンドウのモニター」、あとはつながっているモニター
+                CmbToastMonitor.Items.Clear();
+                CmbToastMonitor.Items.Add(new ComboBoxItem { Content = "撮影したウィンドウのモニター", Tag = PreviewToastMonitor.Target });
+                foreach (var m in MonitorService.GetAll(this))
+                    CmbToastMonitor.Items.Add(new ComboBoxItem { Content = m.DisplayName, Tag = m.DeviceName });
+                var match = CmbToastMonitor.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == s.PreviewToastMonitor);
+                CmbToastMonitor.SelectedItem = match ?? CmbToastMonitor.Items[0];
+
+                _toastCustomEdge = s.PreviewToastCustomEdge;
+                _toastCustomAlong = s.PreviewToastCustomAlong;
+                string pos = PreviewToastLogic.EffectivePosition(s.PreviewToastPosition, _toastCustomAlong.HasValue);
+                CmbToastPosition.SelectedIndex = Array.IndexOf(PreviewToastPosition.Order, pos);
+                _prevToastPositionIndex = CmbToastPosition.SelectedIndex;
+
+                SldToastSize.Minimum = PreviewToastLogic.MinSizePercent;
+                SldToastSize.Maximum = PreviewToastLogic.MaxSizePercent;
+                SldToastSize.Value = PreviewToastLogic.ClampSize(s.PreviewToastSize);
+                SldToastTransparency.Maximum = OverlayAppearanceLogic.MaxTransparency;
+                SldToastTransparency.Value = OverlayAppearanceLogic.ClampTransparency(s.PreviewToastTransparency);
+                ChkToastDetails.IsChecked = s.PreviewToastShowDetails;
+                CmbToastOverlap.SelectedIndex = s.PreviewToastAvoidOverlay ? 0 : 1;
+                CmbToastAnimation.SelectedIndex = s.PreviewToastAnimation switch
+                {
+                    PreviewToastAnimation.Fade => 1,
+                    PreviewToastAnimation.None => 2,
+                    _ => 0,
+                };
+                SldToastDuration.Minimum = PreviewToastLogic.MinDurationSeconds;
+                SldToastDuration.Maximum = PreviewToastLogic.MaxDurationSeconds;
+                SldToastDuration.Value = PreviewToastLogic.ClampDuration(s.PreviewToastDuration);
+                CmbToastBurst.SelectedIndex = s.PreviewToastBurst == PreviewToastBurst.Stack ? 1 : 0;
+                CmbToastClick.SelectedIndex = s.PreviewToastClick switch
+                {
+                    PreviewToastClick.OpenFolder => 1,
+                    PreviewToastClick.None => 2,
+                    _ => 0,
+                };
+            }
+            finally { _suppressToastEvents = false; }
+        }
+
+        private string SelectedToastAnimation => CmbToastAnimation.SelectedIndex switch
+        {
+            1 => PreviewToastAnimation.Fade,
+            2 => PreviewToastAnimation.None,
+            _ => PreviewToastAnimation.Slide,
+        };
+
+        private string SelectedToastPosition
+        {
+            get
+            {
+                int i = CmbToastPosition.SelectedIndex;
+                string p = i >= 0 && i < PreviewToastPosition.Order.Length ? PreviewToastPosition.Order[i] : PreviewToastPosition.Default;
+                return PreviewToastLogic.EffectivePosition(p, _toastCustomAlong.HasValue);
+            }
+        }
+
+        private void SavePreviewToast()
+        {
+            _settings.PreviewToastMode = CmbToastMode.SelectedIndex switch
+            {
+                0 => PreviewToastMode.Off,
+                2 => PreviewToastMode.Always,
+                _ => PreviewToastMode.MinimizedOnly,
+            };
+            _settings.PreviewToastShowWhenPoppedOut = ChkToastPopout.IsChecked == true;
+            _settings.PreviewToastMonitor = (CmbToastMonitor.SelectedItem as ComboBoxItem)?.Tag as string ?? PreviewToastMonitor.Target;
+            _settings.PreviewToastPosition = SelectedToastPosition;
+            _settings.PreviewToastCustomEdge = _toastCustomEdge;
+            _settings.PreviewToastCustomAlong = _toastCustomAlong;
+            _settings.PreviewToastSize = (int)Math.Round(SldToastSize.Value);
+            _settings.PreviewToastTransparency = (int)Math.Round(SldToastTransparency.Value);
+            _settings.PreviewToastShowDetails = ChkToastDetails.IsChecked == true;
+            _settings.PreviewToastAvoidOverlay = CmbToastOverlap.SelectedIndex != 1;
+            _settings.PreviewToastAnimation = SelectedToastAnimation;
+            _settings.PreviewToastDuration = (int)Math.Round(SldToastDuration.Value);
+            _settings.PreviewToastBurst = CmbToastBurst.SelectedIndex == 1 ? PreviewToastBurst.Stack : PreviewToastBurst.Replace;
+            _settings.PreviewToastClick = CmbToastClick.SelectedIndex switch
+            {
+                1 => PreviewToastClick.OpenFolder,
+                2 => PreviewToastClick.None,
+                _ => PreviewToastClick.OpenImage,
+            };
+        }
+
+        /// <summary>「カスタム」を選んだのに置いた位置がまだ無ければ、その場で配置モードにする。取り消したら元に戻す。</summary>
+        private void CmbToastPosition_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (_suppressToastEvents) return;
+            if (CmbToastPosition.SelectedIndex == ToastCustomIndex && !_toastCustomAlong.HasValue)
+            {
+                int prev = _prevToastPositionIndex;
+                if (!StartToastPlacement())
+                {
+                    _suppressToastEvents = true;
+                    try { CmbToastPosition.SelectedIndex = prev; }
+                    finally { _suppressToastEvents = false; }
+                }
+                return;
+            }
+            _prevToastPositionIndex = CmbToastPosition.SelectedIndex;
+        }
+
+        private void BtnPlaceToast_Click(object sender, RoutedEventArgs e) => StartToastPlacement();
+
+        /// <summary>
+        /// 配置モード：選んだモニター（「撮影したウィンドウのモニター」なら撮影対象のあるモニター）を暗くし、
+        /// 通知の見本をドラッグで置く。決定したら位置を「カスタム」にして、その場で保存する。
+        /// </summary>
+        private bool StartToastPlacement()
+        {
+            string monitorName = (CmbToastMonitor.SelectedItem as ComboBoxItem)?.Tag as string ?? PreviewToastMonitor.Target;
+            var monitor = monitorName == PreviewToastMonitor.Target
+                ? MonitorService.FromWindow(ToastTargetWindow?.Invoke() ?? IntPtr.Zero, this)
+                : MonitorService.Find(monitorName, this);
+            if (monitor == null) return false;
+
+            var draft = new PreviewToastSettingsDraft(
+                CmbToastPosition.SelectedIndex >= 0 ? PreviewToastPosition.Order[CmbToastPosition.SelectedIndex] : PreviewToastPosition.Default,
+                _toastCustomEdge, _toastCustomAlong,
+                (int)Math.Round(SldToastSize.Value), (int)Math.Round(SldToastTransparency.Value),
+                ChkToastDetails.IsChecked == true, CmbToastOverlap.SelectedIndex != 1, SelectedToastAnimation);
+
+            double w = PreviewToastLogic.Width(PreviewToastLogic.MaxSizePercent, monitor.Bounds);
+            var sample = PreviewToastLayout.LoadImage(ToastSamplePath, w, VisualTreeHelper.GetDpi(this).DpiScaleX);
+            string sampleName = string.IsNullOrEmpty(ToastSamplePath) ? "（撮影した画像のファイル名）" : System.IO.Path.GetFileName(ToastSamplePath);
+
+            var placement = new PreviewToastPlacementWindow(monitor, draft, sample, sampleName, OverlayRectOn?.Invoke(monitor)) { Owner = this };
+            if (placement.ShowDialog() != true) return false;
+
+            _toastCustomEdge = placement.Edge.ToString();
+            _toastCustomAlong = placement.Along;
+            _suppressToastEvents = true;
+            try
+            {
+                CmbToastPosition.SelectedIndex = ToastCustomIndex;
+                SldToastSize.Value = placement.SizePercent;
+                SldToastTransparency.Value = placement.Transparency;
+                ChkToastDetails.IsChecked = placement.ShowDetails;
+                CmbToastOverlap.SelectedIndex = placement.AvoidOverlay ? 0 : 1;
+                CmbToastAnimation.SelectedIndex = placement.Animation switch
+                {
+                    PreviewToastAnimation.Fade => 1,
+                    PreviewToastAnimation.None => 2,
+                    _ => 0,
+                };
+            }
+            finally { _suppressToastEvents = false; }
+            _prevToastPositionIndex = ToastCustomIndex;
+
+            // 配置モードはそれ自体に決定／取り消しがあるので、決めた内容はその場で保存する
+            _settings.PreviewToastPosition = PreviewToastPosition.Custom;
+            _settings.PreviewToastCustomEdge = _toastCustomEdge;
+            _settings.PreviewToastCustomAlong = _toastCustomAlong;
+            _settings.PreviewToastSize = placement.SizePercent;
+            _settings.PreviewToastTransparency = placement.Transparency;
+            _settings.PreviewToastShowDetails = placement.ShowDetails;
+            _settings.PreviewToastAvoidOverlay = placement.AvoidOverlay;
+            _settings.PreviewToastAnimation = placement.Animation;
+            if (monitorName != PreviewToastMonitor.Target) _settings.PreviewToastMonitor = monitor.DeviceName;
+            OverlayPlacementCommitted?.Invoke();
+            return true;
+        }
+    }
+}

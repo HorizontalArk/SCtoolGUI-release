@@ -83,6 +83,7 @@ namespace SCtoolGui
             };
             LoadOverlayPlacement(settings);
             LoadOverlayAppearance(settings);
+            LoadPreviewToast(settings);
 
             ChkUseWindowTitleForFileName.IsChecked = settings.UseWindowTitleForFileName;
             CmbSaveFormat.SelectedIndex = CaptureFormat.IsPng(settings.SaveFormat) ? 1 : 0;
@@ -229,6 +230,7 @@ namespace SCtoolGui
             };
             SaveOverlayPlacement();
             SaveOverlayAppearance();
+            SavePreviewToast();
 
             _settings.UseWindowTitleForFileName = ChkUseWindowTitleForFileName.IsChecked == true;
             _settings.SaveFormat = CmbSaveFormat.SelectedIndex == 1 ? CaptureFormat.Png : CaptureFormat.Jpeg;

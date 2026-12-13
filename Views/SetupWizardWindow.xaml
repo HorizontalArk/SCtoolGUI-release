@@ -135,6 +135,18 @@
                         <ComboBoxItem Content="常に表示"/>
                     </ComboBox>
                 </StackPanel>
+
+                <StackPanel x:Name="SecPreviewToast" Style="{StaticResource Section}">
+                    <TextBlock Text="撮影後のプレビュー通知" Style="{StaticResource SectionTitle}"/>
+                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6" FontSize="12"
+                               Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                               Text="撮影したとき、撮った画像を画面の端に小さく出します。位置や大きさは設定で変えられます。"/>
+                    <ComboBox x:Name="CmbToastMode" HorizontalAlignment="Left" Width="220">
+                        <ComboBoxItem Content="表示しない"/>
+                        <ComboBoxItem Content="最小化したときだけ表示"/>
+                        <ComboBoxItem Content="常に表示"/>
+                    </ComboBox>
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
 
