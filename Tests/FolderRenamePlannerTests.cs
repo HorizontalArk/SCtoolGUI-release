@@ -54,5 +54,46 @@ namespace SCtoolGui.Tests
             var plan = FolderRenamePlanner.Plan(@"C:\base", "a/b", "a:b", perAppFolder: true, ExistsIn(old));
             Assert.Equal(FolderRenameAction.NoMove, plan.Action);
         }
+
+        private static readonly FolderRenamePlan MovePlan =
+            new(FolderRenameAction.Move, @"C:\base\旧", @"C:\base\新");
+
+        [Theory]
+        [InlineData(@"C:\base\旧\a.jpg", @"C:\base\新\a.jpg")]
+        [InlineData(@"C:\BASE\旧\a.jpg", @"C:\base\新\a.jpg")]
+        [InlineData(@"C:/base/旧/a.jpg", @"C:\base\新\a.jpg")]
+        [InlineData(@"C:\base\旧\sub\a.jpg", @"C:\base\新\sub\a.jpg")]
+        public void 移動済みなら移動先を指す(string file, string expected)
+        {
+            Assert.Equal(expected, FolderRenamePlanner.LocateAfterRename(file, MovePlan, ExistsIn(expected)));
+        }
+
+        [Fact]
+        public void 移動を断った場合や失敗した場合は元のパスのまま()
+        {
+            string file = @"C:\base\旧\a.jpg";
+            Assert.Equal(file, FolderRenamePlanner.LocateAfterRename(file, MovePlan, ExistsIn(file)));
+        }
+
+        [Theory]
+        [InlineData(FolderRenameAction.NoMove)]
+        [InlineData(FolderRenameAction.ConflictSkip)]
+        public void 移動しない計画なら元のパスのまま(FolderRenameAction action)
+        {
+            // 衝突した移動先に同名のファイルがあっても、別の画像なので指さない
+            string file = @"C:\base\旧\a.jpg";
+            var plan = new FolderRenamePlan(action, @"C:\base\旧", @"C:\base\新");
+            Assert.Equal(file, FolderRenamePlanner.LocateAfterRename(file, plan, ExistsIn(@"C:\base\新\a.jpg")));
+        }
+
+        [Theory]
+        [InlineData("")]
+        [InlineData(@"C:\base\旧2\a.jpg")] // 前方一致だけでは同じフォルダとみなさない
+        [InlineData(@"C:\base\別\a.jpg")]
+        [InlineData(@"C:\base\旧\消えた.jpg")]
+        public void 移動したフォルダの外や見つからない画像は元のパスのまま(string file)
+        {
+            Assert.Equal(file, FolderRenamePlanner.LocateAfterRename(file, MovePlan, ExistsIn(@"C:\base\新\a.jpg")));
+        }
     }
 }

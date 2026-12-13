@@ -437,6 +437,11 @@ namespace SCtoolGui
                 Log(LogLevel.Warning, LogMessages.FolderMoveSkippedConflict(LogFormatter.Target(newName)));
             }
 
+            // フォルダを移動したときだけ、最後に保存した画像（開く・コピー・削除の対象）を移動先に付け替える
+            _lastCapturedPath = FolderRenamePlanner.LocateAfterRename(_lastCapturedPath, plan, System.IO.File.Exists);
+            UpdateActionButtonsState();
+            UpdateToolTips();
+
             target.DisplayName = newName;
             SaveAndLog(LogMessages.TargetRenamed(LogFormatter.Target(oldName), LogFormatter.Target(target.DisplayName)));
 
