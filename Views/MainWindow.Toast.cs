@@ -16,8 +16,26 @@ namespace SCtoolGui
         /// <summary>出している通知。新しい順。</summary>
         private readonly List<PreviewToastWindow> _toasts = new();
 
-        /// <summary>撮影した直後に呼ぶ。設定と各ウィンドウの状態で、出さないこともある。</summary>
+        /// <summary>
+        /// 撮影したあと、通知を出すまで待つ時間。撮影のために対象を前面へ出したとき、対象が前面になりきる
+        /// （全画面のアプリが最前面を取り直すなど）より先に出すと、通知がいったん対象の後ろへ回ってちらつくため。
+        /// </summary>
+        private static readonly TimeSpan ToastShowDelay = TimeSpan.FromMilliseconds(150);
+
+        /// <summary>撮影した直後に呼ぶ。撮影の後始末と前面の切り替えが落ち着いてから出す。</summary>
         private void ShowPreviewToast(string imagePath, IntPtr targetWindow)
+        {
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = ToastShowDelay };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                ShowPreviewToastNow(imagePath, targetWindow);
+            };
+            timer.Start();
+        }
+
+        /// <summary>通知を出す。設定と各ウィンドウの状態で、出さないこともある。</summary>
+        private void ShowPreviewToastNow(string imagePath, IntPtr targetWindow)
         {
             if (_isShuttingDown) return;
             var s = _settingsManager.Current;

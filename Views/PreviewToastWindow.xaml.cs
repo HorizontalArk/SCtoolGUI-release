@@ -70,12 +70,18 @@ namespace SCtoolGui
             _edge = edge;
             _animation = animation ?? PreviewToastAnimation.Slide;
             Place(rect);
+
+            // 表示より先に動きの始まりの状態（端の外／透明）にしておく。
+            // 表示してから動かし始めると、最初の1コマだけ最終位置に描かれてちらつくため。
+            var (dx, dy) = PreviewToastLogic.SlideOffset(_edge, rect.Width, rect.Height);
+            if (_animation == PreviewToastAnimation.Slide) { Shift.X = dx; Shift.Y = dy; }
+            else if (_animation == PreviewToastAnimation.Fade) Surface.Opacity = 0;
+
             Show();
             OwnWindowHelper.ReassertTopmost(this);
 
             if (_animation == PreviewToastAnimation.Slide)
             {
-                var (dx, dy) = PreviewToastLogic.SlideOffset(_edge, rect.Width, rect.Height);
                 Shift.BeginAnimation(TranslateTransform.XProperty, Ease(dx, 0, InDuration, EasingMode.EaseOut));
                 Shift.BeginAnimation(TranslateTransform.YProperty, Ease(dy, 0, InDuration, EasingMode.EaseOut));
             }
