@@ -247,9 +247,28 @@
                             </ComboBox>
                         </StackPanel>
 
+                        <TextBlock Text="アイコン（空欄で既定）:" Margin="0,0,0,5"/>
+                        <Grid Margin="0,0,0,15">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="TxtIconPath" Grid.Column="0" VerticalContentAlignment="Center" Padding="5" IsReadOnly="True"/>
+                            <Button Grid.Column="1" Content="参照..." Margin="5,0,0,0" Padding="10,0" Click="BtnBrowseIcon_Click"/>
+                            <Button Grid.Column="2" Content="クリア" Margin="5,0,0,0" Padding="10,0" Click="BtnClearIcon_Click"/>
+                        </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ===== オーバーレイタブ ===== -->
+            <TabItem Header="オーバーレイ" Style="{StaticResource ThemedTab}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,8,8,4">
+                    <StackPanel>
                         <!-- オーバーレイ：画面の隅に出す小さなボタン。押すと SCtool を開き、乗せると撮影ボタンが出る -->
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="オーバーレイ:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock Text="表示:" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <ComboBox x:Name="CmbOverlayMode" Width="200" SelectionChanged="CmbOverlayMode_SelectionChanged"
                                       ToolTip="画面の隅に、SCtool を開くボタンと撮影ボタンを出します。&#x0a;撮影画像には写りませんが、画面共有や他のスクショツールにも写らなくなります。">
                                 <ComboBoxItem Content="表示しない"/>
@@ -260,7 +279,7 @@
 
                         <!-- まず出すモニターを選び、その中での位置を決める -->
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="オーバーレイのモニター:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock Text="モニター:" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <ComboBox x:Name="CmbOverlayMonitor" Width="250" DisplayMemberPath="DisplayName"
                                       SelectionChanged="CmbOverlayMonitor_SelectionChanged"
                                       ToolTip="オーバーレイを出すモニターです。つながっていない場合はメインモニターに出します。"/>
@@ -268,7 +287,7 @@
 
                         <!-- 窓幅(440)に収まるよう、「カスタム位置を設定」はアイコンだけのボタンにする -->
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,15" VerticalAlignment="Center">
-                            <TextBlock Text="オーバーレイの位置:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock Text="位置:" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <ComboBox x:Name="CmbOverlayPosition" Width="130"
                                       SelectionChanged="CmbOverlayPosition_SelectionChanged"
                                       ToolTip="選んだモニターの中での位置です">
@@ -289,7 +308,7 @@
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="オーバーレイの透明度:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock Text="透明度:" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <!-- 上限は OverlayAppearanceLogic.MaxTransparency（コードで設定する） -->
                             <Slider x:Name="SldOverlayTransparency" Width="140" Minimum="0" TickFrequency="5" IsSnapToTickEnabled="True"
                                     VerticalAlignment="Center" ValueChanged="SldOverlayTransparency_ValueChanged"
@@ -311,7 +330,7 @@
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
 
-                            <TextBlock Grid.Row="0" Text="オーバーレイの色:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock Grid.Row="0" Text="アイコンの色:" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <ComboBox x:Name="CmbOverlayIconColor" Grid.Row="0" Grid.Column="1" Width="170"
                                       ItemTemplate="{StaticResource ColorChoiceTemplate}"
                                       ToolTip="カメラのアイコンの丸の色です"/>
@@ -322,7 +341,7 @@
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Button>
 
-                            <TextBlock Grid.Row="2" Text="オーバーレイの背景:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock Grid.Row="2" Text="背景の色:" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <ComboBox x:Name="CmbOverlayBackColor" Grid.Row="2" Grid.Column="1" Width="170"
                                       ItemTemplate="{StaticResource ColorChoiceTemplate}"
                                       ToolTip="アイコンの外側の丸の色です"/>
@@ -333,10 +352,17 @@
                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Button>
                         </Grid>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
 
+            <!-- ===== プレビュー通知タブ ===== -->
+            <TabItem Header="プレビュー通知" Style="{StaticResource ThemedTab}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,8,8,4">
+                    <StackPanel>
                         <!-- 撮影後のプレビュー通知：撮った画像を画面の端に一時的に出す（Windows の通知のような小さなカード） -->
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="プレビュー通知:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock Text="表示:" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <ComboBox x:Name="CmbToastMode" Width="200"
                                       ToolTip="撮影したとき、撮った画像を画面の端に小さく出します。&#x0a;撮影画像には写りませんが、画面共有や他のスクショツールにも写らなくなります。">
                                 <ComboBoxItem Content="表示しない"/>
@@ -350,13 +376,13 @@
                                   ToolTip="オフなら、ポップアウトしたプレビューが見えている間は通知を出しません。"/>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="通知のモニター:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock Text="モニター:" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <ComboBox x:Name="CmbToastMonitor" Width="250"
                                       ToolTip="通知を出すモニターです。つながっていない場合はメインモニターに出します。"/>
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="通知の位置:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock Text="位置:" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <ComboBox x:Name="CmbToastPosition" Width="130" SelectionChanged="CmbToastPosition_SelectionChanged"
                                       ToolTip="選んだモニターの中での位置です。通知は画面の端にくっつきます">
                                 <ComboBoxItem Content="左上"/>
@@ -377,7 +403,7 @@
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="通知の大きさ:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock Text="大きさ:" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <Slider x:Name="SldToastSize" Width="140" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
                                     ToolTip="モニターの幅に対する割合です"/>
                             <TextBlock Text="{Binding ElementName=SldToastSize, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
@@ -385,7 +411,7 @@
                         </StackPanel>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="通知の透明度:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock Text="透明度:" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <Slider x:Name="SldToastTransparency" Width="140" Minimum="0" TickFrequency="5" IsSnapToTickEnabled="True" VerticalAlignment="Center"
                                     ToolTip="大きくするほど透けます。ポインタを乗せている間は透けさせずに表示します。"/>
                             <TextBlock Text="{Binding ElementName=SldToastTransparency, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
@@ -439,18 +465,6 @@
                                 <ComboBoxItem Content="何もしない"/>
                             </ComboBox>
                         </StackPanel>
-
-                        <TextBlock Text="アイコン（空欄で既定）:" Margin="0,0,0,5"/>
-                        <Grid Margin="0,0,0,15">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBox x:Name="TxtIconPath" Grid.Column="0" VerticalContentAlignment="Center" Padding="5" IsReadOnly="True"/>
-                            <Button Grid.Column="1" Content="参照..." Margin="5,0,0,0" Padding="10,0" Click="BtnBrowseIcon_Click"/>
-                            <Button Grid.Column="2" Content="クリア" Margin="5,0,0,0" Padding="10,0" Click="BtnClearIcon_Click"/>
-                        </Grid>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
