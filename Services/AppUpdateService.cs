@@ -75,11 +75,18 @@ namespace SCtoolGui
             return DownloadAndApply(info, onProgress);
         }
 
-        /// <summary>DL・適用の実処理。上の2つの公開メソッドで共有する。</summary>
+        /// <summary>
+        /// DL・適用の実処理。上の2つの公開メソッドで共有する。
+        /// ApplyUpdatesAndRestart は更新プログラムの進捗ダイアログを出し、その際に Windows の効果音が鳴るうえ、
+        /// 適用中でも押せる「OK」ボタンが見える。そのため silent で適用を頼み、こちらから終了する
+        /// （配布は self-contained なので、ダイアログで確認すべき追加ランタイムの導入は起きない）。
+        /// 更新プログラムは本プロセスの終了を最大60秒待ってから適用・再起動する。
+        /// </summary>
         private async Task DownloadAndApply(UpdateInfo info, Action<int>? onProgress)
         {
             await _mgr.DownloadUpdatesAsync(info, onProgress);
-            _mgr.ApplyUpdatesAndRestart(info);
+            _mgr.WaitExitThenApplyUpdates(info.TargetFullRelease, silent: true, restart: true);
+            Environment.Exit(0);
         }
     }
 }
