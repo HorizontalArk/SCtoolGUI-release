@@ -159,6 +159,9 @@ namespace SCtoolGui
                     // オーバーレイ表示中なら、プレビューを見なくても撮れたとわかるよう知らせる
                     NotifyCaptureOnOverlay();
 
+                    // 設定に応じて、撮った画像を画面の端に一時的に出す
+                    ShowPreviewToast(fullPath, selected.Handle);
+
                 } catch (Exception ex) { Log(LogLevel.Error, LogMessages.CaptureFailed(ex.Message)); }
                 finally
                 {

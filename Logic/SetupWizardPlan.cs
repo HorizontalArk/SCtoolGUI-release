@@ -18,6 +18,8 @@ namespace SCtoolGui
         Appearance,
         /// <summary>オーバーレイの表示のしかた。</summary>
         Overlay,
+        /// <summary>撮影後のプレビュー通知を出すか（いつ出すか）。</summary>
+        PreviewToast,
     }
 
     /// <summary>
@@ -28,7 +30,7 @@ namespace SCtoolGui
     public static class SetupWizardPlan
     {
         /// <summary>今のウィザードの版。区画を足したら上げる（上げ忘れはテストで検出する）。</summary>
-        public const int CurrentVersion = 2;
+        public const int CurrentVersion = 3;
 
         /// <summary>
         /// 旧形式（SetupCompleted=true だけを持つ設定）を読み替える版。
@@ -45,6 +47,7 @@ namespace SCtoolGui
             (SetupSection.Hotkey, 2),
             (SetupSection.Appearance, 2),
             (SetupSection.Overlay, 2),
+            (SetupSection.PreviewToast, 3),
         };
 
         /// <summary>

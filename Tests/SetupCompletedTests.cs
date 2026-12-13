@@ -101,6 +101,7 @@ namespace SCtoolGui.Tests
             "HotkeyModifiers", "HotkeyKey",                       // Hotkey
             "Theme", "PreviewOrientation",                        // Appearance
             "OverlayMode",                                        // Overlay
+            "PreviewToastMode",                                   // PreviewToast（版3）
         };
 
         /// <summary>ウィザードに入れないと判断した設定。</summary>
@@ -119,6 +120,11 @@ namespace SCtoolGui.Tests
             "UseWindowTitleForFileName", "CopySource", "AlwaysRunAsAdmin", "IconPath",
             "VerticalPreviewSide", "PreviewAutoSwitch",
             "OverlayMonitor", "OverlayPosition", "OverlayTransparency", "OverlayIconColor", "OverlayBackColor",
+            // プレビュー通知の細かい設定（設定画面と配置モードで決める）
+            "PreviewToastShowWhenPoppedOut", "PreviewToastMonitor", "PreviewToastPosition",
+            "PreviewToastCustomEdge", "PreviewToastCustomAlong", "PreviewToastSize", "PreviewToastTransparency",
+            "PreviewToastShowDetails", "PreviewToastAvoidOverlay", "PreviewToastAnimation", "PreviewToastDuration",
+            "PreviewToastBurst", "PreviewToastClick",
             // ユーザーの判断で外した（2026-12-13）
             "PlayShutterSound", "ShutterVolume",
             // 開発者向け

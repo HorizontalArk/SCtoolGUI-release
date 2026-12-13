@@ -1,0 +1,154 @@
+using SCtoolGui;
+
+namespace SCtoolGui.Tests
+{
+    public class PreviewToastLogicTests
+    {
+        private static readonly ScreenArea Area = new(0, 0, 1920, 1040);
+
+        [Theory]
+        [InlineData(PreviewToastMode.Off, false, true, true, false)]
+        [InlineData(PreviewToastMode.MinimizedOnly, false, false, true, true)]   // 最小化中 → 出す
+        [InlineData(PreviewToastMode.MinimizedOnly, false, false, false, false)] // 開いている → 出さない
+        [InlineData(PreviewToastMode.Always, false, false, false, true)]
+        [InlineData(PreviewToastMode.Always, true, false, true, false)]          // ポップアウト中で、出さない設定
+        [InlineData(PreviewToastMode.MinimizedOnly, true, true, true, true)]     // ポップアウト中も出す設定
+        [InlineData("unknown", false, true, true, false)]
+        public void 出すかどうか(string mode, bool poppedOut, bool showWhenPoppedOut, bool minimized, bool expected)
+        {
+            Assert.Equal(expected, PreviewToastLogic.ShouldShow(mode, poppedOut, showWhenPoppedOut, minimized));
+        }
+
+        [Fact]
+        public void 幅はモニターの幅に対する割合で範囲内に収める()
+        {
+            Assert.Equal(384, PreviewToastLogic.Width(20, Area));
+            Assert.Equal(PreviewToastLogic.Width(PreviewToastLogic.MaxSizePercent, Area), PreviewToastLogic.Width(99, Area));
+        }
+
+        [Fact]
+        public void 小さいときは詳細を出さない()
+        {
+            Assert.True(PreviewToastLogic.ShowsDetails(true, 300));
+            Assert.False(PreviewToastLogic.ShowsDetails(true, 150));
+            Assert.False(PreviewToastLogic.ShowsDetails(false, 300));
+            Assert.Equal(PreviewToastLogic.Height(320, false) + PreviewToastLogic.DetailsHeight, PreviewToastLogic.Height(320, true));
+        }
+
+        [Theory]
+        [InlineData(PreviewToastPosition.TopLeft, ScreenEdge.Left)]
+        [InlineData(PreviewToastPosition.BottomRight, ScreenEdge.Right)]
+        [InlineData(PreviewToastPosition.TopCenter, ScreenEdge.Top)]
+        [InlineData(PreviewToastPosition.BottomCenter, ScreenEdge.Bottom)]
+        public void プリセットのくっつく端(string position, ScreenEdge edge)
+        {
+            Assert.Equal(edge, PreviewToastLogic.EdgeOf(position, ScreenEdge.Top));
+        }
+
+        [Fact]
+        public void カスタムは置いた位置が無ければ既定()
+        {
+            Assert.Equal(PreviewToastPosition.Default, PreviewToastLogic.EffectivePosition(PreviewToastPosition.Custom, false));
+            Assert.Equal(PreviewToastPosition.Custom, PreviewToastLogic.EffectivePosition(PreviewToastPosition.Custom, true));
+            Assert.Equal(PreviewToastPosition.Default, PreviewToastLogic.EffectivePosition("Nowhere", true));
+        }
+
+        [Fact]
+        public void 端に沿って置き画面からはみ出さない()
+        {
+            var r = PreviewToastLogic.PlaceOnEdge(ScreenEdge.Right, 1.0, Area, 300, 200);
+            Assert.Equal(Area.Right - 300 - PreviewToastLogic.Margin, r.Left);
+            Assert.Equal(Area.Bottom - 200 - PreviewToastLogic.Margin, r.Top);
+
+            var t = PreviewToastLogic.PlaceOnEdge(ScreenEdge.Top, 0.5, Area, 300, 200);
+            Assert.Equal(PreviewToastLogic.Margin, t.Top);
+            Assert.Equal((1920 - 300) / 2.0, t.Left);
+        }
+
+        [Fact]
+        public void ドラッグは一番近い端にくっつく()
+        {
+            Assert.Equal(ScreenEdge.Right, PreviewToastLogic.SnapToEdge(1900, 500, Area).edge);
+            Assert.Equal(ScreenEdge.Bottom, PreviewToastLogic.SnapToEdge(960, 1030, Area).edge);
+            var (edge, along) = PreviewToastLogic.SnapToEdge(10, 260, Area);
+            Assert.Equal(ScreenEdge.Left, edge);
+            Assert.Equal(0.25, along, 3);
+        }
+
+        [Fact]
+        public void 左右の端ではオーバーレイから縦に離れる()
+        {
+            // 右下の通知と右下のオーバーレイ → 上へずらす
+            var toast = new ScreenArea(1600, 800, 300, 220);
+            var overlay = new ScreenArea(1860, 990, 42, 42);
+            var moved = PreviewToastLogic.AvoidOverlay(toast, ScreenEdge.Right, overlay, Area);
+            Assert.Equal(overlay.Top - PreviewToastLogic.Gap - toast.Height, moved.Top);
+            Assert.Equal(toast.Left, moved.Left);
+        }
+
+        [Fact]
+        public void 上下の端ではオーバーレイから横に離れる()
+        {
+            // 上中央の通知と上中央のオーバーレイ → オーバーレイの中心より右にある通知は右へ
+            var toast = new ScreenArea(900, 12, 300, 200);
+            var overlay = new ScreenArea(939, 14, 42, 42);
+            var moved = PreviewToastLogic.AvoidOverlay(toast, ScreenEdge.Top, overlay, Area);
+            Assert.Equal(overlay.Right + PreviewToastLogic.Gap, moved.Left);
+            Assert.Equal(toast.Top, moved.Top);
+        }
+
+        [Fact]
+        public void ずらす先が入らなければ反対側へ回す()
+        {
+            // 右上の通知、オーバーレイがその下にある → 上へずらしたいが入らないので下へ
+            var toast = new ScreenArea(1600, 12, 300, 220);
+            var overlay = new ScreenArea(1860, 100, 42, 42);
+            var moved = PreviewToastLogic.AvoidOverlay(toast, ScreenEdge.Right, overlay, Area);
+            Assert.Equal(overlay.Bottom + PreviewToastLogic.Gap, moved.Top);
+        }
+
+        [Fact]
+        public void 重なっていなければ動かさない()
+        {
+            var toast = new ScreenArea(12, 12, 300, 200);
+            Assert.Equal(toast, PreviewToastLogic.AvoidOverlay(toast, ScreenEdge.Left, new ScreenArea(1800, 900, 42, 42), Area));
+        }
+
+        [Fact]
+        public void 積み重ねは画面の中央か端から離れる向き()
+        {
+            var bottomRight = PreviewToastLogic.PlacePreset(PreviewToastPosition.BottomRight, Area, 300, 200);
+            Assert.True(PreviewToastLogic.StacksUpward(ScreenEdge.Right, bottomRight, Area));
+            var topLeft = PreviewToastLogic.PlacePreset(PreviewToastPosition.TopLeft, Area, 300, 200);
+            Assert.False(PreviewToastLogic.StacksUpward(ScreenEdge.Left, topLeft, Area));
+            Assert.True(PreviewToastLogic.StacksUpward(ScreenEdge.Bottom, topLeft, Area));
+
+            var list = PreviewToastLogic.Stack(bottomRight, 3, upward: true);
+            Assert.Equal(bottomRight.Top - 2 * (200 + PreviewToastLogic.Gap), list[2].Top);
+        }
+
+        [Fact]
+        public void 積み重ねは画面に入る枚数まで()
+        {
+            Assert.Equal(PreviewToastBurst.MaxStack, PreviewToastLogic.StackCapacity(200, Area));
+            Assert.Equal(1, PreviewToastLogic.StackCapacity(700, Area));
+        }
+
+        [Fact]
+        public void スライドインはくっついている端の外から()
+        {
+            Assert.True(PreviewToastLogic.SlideOffset(ScreenEdge.Right, 300, 200).dx > 0);
+            Assert.True(PreviewToastLogic.SlideOffset(ScreenEdge.Left, 300, 200).dx < 0);
+            Assert.True(PreviewToastLogic.SlideOffset(ScreenEdge.Top, 300, 200).dy < 0);
+            Assert.True(PreviewToastLogic.SlideOffset(ScreenEdge.Bottom, 300, 200).dy > 0);
+        }
+
+        [Fact]
+        public void 端の保存値を読む()
+        {
+            Assert.Equal(ScreenEdge.Left, PreviewToastLogic.ParseEdge("Left"));
+            Assert.Equal(ScreenEdge.Right, PreviewToastLogic.ParseEdge("bogus"));
+            Assert.Equal(ScreenEdge.Right, PreviewToastLogic.ParseEdge(null));
+        }
+    }
+}

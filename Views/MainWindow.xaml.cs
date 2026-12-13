@@ -583,6 +583,11 @@ namespace SCtoolGui
             // 配置モードで決定したカスタム位置は、詳細設定の保存を待たずにその場で保存する
             settingsWin.OverlayPlacementCommitted = () => _settingsManager.Save();
 
+            // プレビュー通知の配置モードで使う：撮影対象のモニター・見本の画像・出ているオーバーレイ
+            settingsWin.ToastTargetWindow = () => (CmbWindows.SelectedItem as WindowItem)?.Handle ?? IntPtr.Zero;
+            settingsWin.ToastSamplePath = HasLastCapture ? _lastCapturedPath : null;
+            settingsWin.OverlayRectOn = CurrentOverlayRectOn;
+
             bool saved = settingsWin.ShowDialog() == true;
 
             // 仮表示を終える。取り消した場合は保存済みの設定でオーバーレイを置き直す

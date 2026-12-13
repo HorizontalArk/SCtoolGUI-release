@@ -114,6 +114,24 @@ namespace SCtoolGui
                 ?? all.FirstOrDefault();
         }
 
+        [DllImport("user32.dll")]
+        private static extern IntPtr MonitorFromWindow(IntPtr hwnd, uint flags);
+
+        private const uint MONITOR_DEFAULTTONEAREST = 2;
+
+        /// <summary>ウィンドウが一番多く重なっているモニター。取れなければメインモニター。</summary>
+        public static MonitorEntry? FromWindow(IntPtr hwnd, Visual? dpiSource = null)
+        {
+            string device = "";
+            if (hwnd != IntPtr.Zero)
+            {
+                IntPtr h = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+                var info = new MONITORINFOEX { cbSize = Marshal.SizeOf<MONITORINFOEX>() };
+                if (h != IntPtr.Zero && GetMonitorInfo(h, ref info)) device = info.szDevice ?? "";
+            }
+            return Find(device, dpiSource);
+        }
+
         private static ScreenArea ToArea(RECT r, double sx, double sy)
             => new(r.Left / sx, r.Top / sy, (r.Right - r.Left) / sx, (r.Bottom - r.Top) / sy);
     }

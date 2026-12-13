@@ -334,6 +334,112 @@
                             </Button>
                         </Grid>
 
+                        <!-- 撮影後のプレビュー通知：撮った画像を画面の端に一時的に出す（Windows の通知のような小さなカード） -->
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                            <TextBlock Text="プレビュー通知:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="CmbToastMode" Width="200"
+                                      ToolTip="撮影したとき、撮った画像を画面の端に小さく出します。&#x0a;撮影画像には写りませんが、画面共有や他のスクショツールにも写らなくなります。">
+                                <ComboBoxItem Content="表示しない"/>
+                                <ComboBoxItem Content="最小化したときだけ表示"/>
+                                <ComboBoxItem Content="常に表示"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <CheckBox x:Name="ChkToastPopout" Style="{StaticResource ToggleSwitch}" Margin="0,0,0,10"
+                                  Content="プレビューをポップアウトしているときも表示する"
+                                  ToolTip="オフなら、ポップアウトしたプレビューが見えている間は通知を出しません。"/>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                            <TextBlock Text="通知のモニター:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="CmbToastMonitor" Width="250"
+                                      ToolTip="通知を出すモニターです。つながっていない場合はメインモニターに出します。"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                            <TextBlock Text="通知の位置:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="CmbToastPosition" Width="130" SelectionChanged="CmbToastPosition_SelectionChanged"
+                                      ToolTip="選んだモニターの中での位置です。通知は画面の端にくっつきます">
+                                <ComboBoxItem Content="左上"/>
+                                <ComboBoxItem Content="上中央"/>
+                                <ComboBoxItem Content="右上"/>
+                                <ComboBoxItem Content="左下"/>
+                                <ComboBoxItem Content="下中央"/>
+                                <ComboBoxItem Content="右下（既定）"/>
+                                <ComboBoxItem Content="カスタム"/>
+                            </ComboBox>
+                            <Button x:Name="BtnPlaceToast" Margin="6,0,0,0" Width="36"
+                                    Height="{Binding ActualHeight, ElementName=CmbToastPosition}" Padding="0"
+                                    Click="BtnPlaceToast_Click" AutomationProperties.Name="通知の配置を設定"
+                                    ToolTip="配置を設定&#x0a;選んだモニターを暗くして、通知をドラッグで置きます。&#x0a;大きさ・透明度・重なり方もその場で変えられます">
+                                <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE7C2;" FontSize="14"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Button>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                            <TextBlock Text="通知の大きさ:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <Slider x:Name="SldToastSize" Width="140" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                                    ToolTip="モニターの幅に対する割合です"/>
+                            <TextBlock Text="{Binding ElementName=SldToastSize, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
+                            <TextBlock Text="%" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                            <TextBlock Text="通知の透明度:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <Slider x:Name="SldToastTransparency" Width="140" Minimum="0" TickFrequency="5" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                                    ToolTip="大きくするほど透けます。ポインタを乗せている間は透けさせずに表示します。"/>
+                            <TextBlock Text="{Binding ElementName=SldToastTransparency, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
+                            <TextBlock Text="%" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <CheckBox x:Name="ChkToastDetails" Style="{StaticResource ToggleSwitch}" Margin="0,0,0,10"
+                                  Content="詳細（「保存しました」とファイル名）を表示する"
+                                  ToolTip="通知が小さいときは、オンでも文字を出さずに画像だけにします。"/>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                            <TextBlock Text="重なったとき:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="CmbToastOverlap" Width="220"
+                                      ToolTip="オーバーレイと重なったときの動きです。ずらすときは、くっついている端に沿ってオーバーレイから離します。">
+                                <ComboBoxItem Content="オーバーレイを避けてずらす"/>
+                                <ComboBoxItem Content="重ねて出す"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                            <TextBlock Text="表示のしかた:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="CmbToastAnimation" Width="160"
+                                      ToolTip="スライドインは、くっついている端から入ってきます。">
+                                <ComboBoxItem Content="スライドイン"/>
+                                <ComboBoxItem Content="フェードイン"/>
+                                <ComboBoxItem Content="なし"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                            <TextBlock Text="表示する時間:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <Slider x:Name="SldToastDuration" Width="140" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                                    ToolTip="ポインタを乗せている間は消えません。"/>
+                            <TextBlock Text="{Binding ElementName=SldToastDuration, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
+                            <TextBlock Text="秒" VerticalAlignment="Center"/>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                            <TextBlock Text="続けて撮ったとき:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="CmbToastBurst" Width="200">
+                                <ComboBoxItem Content="差し替える"/>
+                                <ComboBoxItem Content="積み重ねる（3枚まで）"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,15" VerticalAlignment="Center">
+                            <TextBlock Text="クリックしたとき:" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox x:Name="CmbToastClick" Width="160">
+                                <ComboBoxItem Content="画像を開く"/>
+                                <ComboBoxItem Content="フォルダを開く"/>
+                                <ComboBoxItem Content="何もしない"/>
+                            </ComboBox>
+                        </StackPanel>
+
                         <TextBlock Text="アイコン（空欄で既定）:" Margin="0,0,0,5"/>
                         <Grid Margin="0,0,0,15">
                             <Grid.ColumnDefinitions>

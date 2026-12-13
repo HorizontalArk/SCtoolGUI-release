@@ -147,6 +147,50 @@ namespace SCtoolGui
         /// <summary>オーバーレイの外側の丸（背景）の色（"#RRGGBB"）。空なら既定（黒）。</summary>
         public string OverlayBackColor { get; set; } = "";
 
+        // ===== 撮影後のプレビュー通知（PreviewToastLogic） =====
+
+        /// <summary>プレビュー通知の表示。"Off" / "MinimizedOnly" / "Always"（PreviewToastMode）。</summary>
+        public string PreviewToastMode { get; set; } = SCtoolGui.PreviewToastMode.MinimizedOnly;
+
+        /// <summary>プレビューをポップアウトしているときも通知を出すか。既定はオフ（プレビューが見えているため）。</summary>
+        public bool PreviewToastShowWhenPoppedOut { get; set; } = false;
+
+        /// <summary>通知を出すモニター。空ならメイン、"Target" なら撮影したウィンドウのモニター、ほかはデバイス名。</summary>
+        public string PreviewToastMonitor { get; set; } = SCtoolGui.PreviewToastMonitor.Target;
+
+        /// <summary>通知の位置（PreviewToastPosition）。プリセットか "Custom"。</summary>
+        public string PreviewToastPosition { get; set; } = SCtoolGui.PreviewToastPosition.Default;
+
+        /// <summary>カスタム位置でくっつける端（"Left" / "Top" / "Right" / "Bottom"）。</summary>
+        public string PreviewToastCustomEdge { get; set; } = "Right";
+
+        /// <summary>カスタム位置の、端に沿った中心の割合（0〜1）。未設定なら null。</summary>
+        public double? PreviewToastCustomAlong { get; set; } = null;
+
+        /// <summary>通知の大きさ。モニターの幅に対する割合（%）。</summary>
+        public int PreviewToastSize { get; set; } = PreviewToastLogic.DefaultSizePercent;
+
+        /// <summary>通知の透明度（%）。ポインタを乗せている間は透けさせない。</summary>
+        public int PreviewToastTransparency { get; set; } = 0;
+
+        /// <summary>「保存しました」とファイル名を出すか。</summary>
+        public bool PreviewToastShowDetails { get; set; } = true;
+
+        /// <summary>オーバーレイと重なったとき、端に沿ってずらすか（false なら重ねて出す）。</summary>
+        public bool PreviewToastAvoidOverlay { get; set; } = true;
+
+        /// <summary>出し方（PreviewToastAnimation）。</summary>
+        public string PreviewToastAnimation { get; set; } = SCtoolGui.PreviewToastAnimation.Slide;
+
+        /// <summary>表示する時間（秒）。</summary>
+        public int PreviewToastDuration { get; set; } = 4;
+
+        /// <summary>続けて撮ったとき（PreviewToastBurst）。</summary>
+        public string PreviewToastBurst { get; set; } = SCtoolGui.PreviewToastBurst.Replace;
+
+        /// <summary>通知をクリックしたとき（PreviewToastClick）。</summary>
+        public string PreviewToastClick { get; set; } = SCtoolGui.PreviewToastClick.OpenImage;
+
         /// <summary>開発者モードトグルの状態。マーカー解錠時のみ UI から変更でき、通常は false。</summary>
         public bool DeveloperModeEnabled { get; set; } = false;
 
