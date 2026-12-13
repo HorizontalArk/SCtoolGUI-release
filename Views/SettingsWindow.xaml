@@ -166,8 +166,8 @@
                             <TextBlock Text="ファイル名の形式:" VerticalAlignment="Center" Margin="0,0,10,0"/>
                             <ComboBox x:Name="CmbFileNameOrder" Width="240"
                                       ToolTip="保存するファイル名の並び順です。日時を先にすると、ファイル名順で撮影順に並びます。">
-                                <ComboBoxItem Content="{}{保存名}_{yyyyMMdd_hhmmss}（既定）"/>
-                                <ComboBoxItem Content="{}{yyyyMMdd_hhmmss}_{保存名}"/>
+                                <ComboBoxItem Content="{}{保存名}_{yyyyMMdd_hhmmss}"/>
+                                <ComboBoxItem Content="{}{yyyyMMdd_hhmmss}_{保存名}（既定）"/>
                             </ComboBox>
                         </StackPanel>
 

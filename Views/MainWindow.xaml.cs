@@ -109,8 +109,9 @@ namespace SCtoolGui
         }
 
         /// <summary>
-        /// 未完了かつインストール版のときだけ、初回セットアップウィザードをメインの前面に
-        /// モーダル表示する。完了時は（メイン自身の設定に）保存し、選択に従ってショートカットを作成する。
+        /// 済ませた版が古く、かつインストール版のときだけ、初回セットアップウィザードをメインの前面に
+        /// モーダル表示する（済ませた人には増えた区画だけ）。完了時は（メイン自身の設定に）保存して反映し、
+        /// ショートカット区画を見せた場合は選択に従ってショートカットを作成する。
         /// 表示したら true。設定は MainWindow 自身の <see cref="_settingsManager"/> を使うため、
         /// 保存内容はこの起動セッションのメインにも即反映される。
         /// </summary>
@@ -119,36 +120,54 @@ namespace SCtoolGui
             try
             {
                 bool isInstalled = _updateService.IsInstalled;
-                if (!SettingsManager.ShouldShowSetupWizard(_settingsManager.Current.SetupCompleted, isInstalled))
+                var s = _settingsManager.Current;
+                if (!SetupWizardPlan.ShouldShow(s.SetupVersion, isInstalled))
                     return false;
 
-                var wizard = new SetupWizardWindow(
-                    _settingsManager.Current.SaveDirectory,
-                    _settingsManager.Current.SaveInWindowNameFolder)
+                var wizard = new SetupWizardWindow(s, s.SetupVersion)
                 {
                     Owner = this,
                 };
 
                 if (wizard.ShowDialog() == true)
                 {
-                    _settingsManager.Current.SaveDirectory = wizard.SelectedSaveDirectory;
-                    _settingsManager.Current.SaveInWindowNameFolder = wizard.SaveInWindowNameFolder;
-                    _settingsManager.Current.SetupCompleted = true;
+                    PreviewMode oldMode = CurrentPreviewMode;
+                    string oldOverlayMode = s.OverlayMode;
+
+                    wizard.ApplyTo(s);
+                    s.SetupVersion = SetupWizardPlan.CurrentVersion;
+                    s.SetupCompleted = true; // 古い版に戻したときに再表示しないため
                     _settingsManager.Save();
 
-                    // 保存先表示など、変更が UI に効く箇所を更新しておく。
+                    // 詳細設定を保存したときと同じく、変更が UI に効く箇所へ反映する。
+                    ThemeManager.Apply(s.Theme);
+                    RegisterHotKey();
+                    UpdateButtonText();
                     UpdateCurrentSavePathDisplay();
                     UpdateFolderButton();
+                    if (s.OverlayMode != oldOverlayMode) _overlayHiddenByUser = false;
+                    UpdateOverlayToggle();
 
-                    var choice = ShortcutLocationResolver.Resolve(
-                        wizard.CreateDesktopShortcut, wizard.CreateStartMenuShortcut);
-                    ShortcutInstaller.Create(choice, isInstalled);
+                    // 向きの切替はサイズ保存を伴うため、いったん元の向きに戻してから切替処理に任せる。
+                    PreviewMode newMode = CurrentPreviewMode;
+                    if (newMode != oldMode)
+                    {
+                        s.PreviewOrientation = oldMode == PreviewMode.Vertical ? "Vertical" : "Horizontal";
+                        SwitchOrientationTo(newMode);
+                    }
 
-                    // ShortcutInstaller は exe 埋め込みアイコンで .lnk を作るため、既にユーザー
-                    // アイコンが設定済みなら、今作った .lnk にもそれを反映しておく（未設定なら何もしない）。
-                    ApplyIconToShortcuts();
+                    if (wizard.ShowsShortcuts)
+                    {
+                        var choice = ShortcutLocationResolver.Resolve(
+                            wizard.CreateDesktopShortcut, wizard.CreateStartMenuShortcut);
+                        ShortcutInstaller.Create(choice, isInstalled);
+
+                        // ShortcutInstaller は exe 埋め込みアイコンで .lnk を作るため、既にユーザー
+                        // アイコンが設定済みなら、今作った .lnk にもそれを反映しておく（未設定なら何もしない）。
+                        ApplyIconToShortcuts();
+                    }
                 }
-                // キャンセル/閉じるは SetupCompleted=false のまま（次回再表示）
+                // キャンセル/閉じるは SetupVersion を上げない（次回再表示）
                 return true;
             }
             catch { return false; }

@@ -33,6 +33,7 @@
     <Compile Include="..\Logic\WindowItem.cs" Link="Source\WindowItem.cs" />
     <Compile Include="..\Logic\TargetInfo.cs" Link="Source\TargetInfo.cs" />
     <Compile Include="..\Logic\SettingsManager.cs" Link="Source\SettingsManager.cs" />
+    <Compile Include="..\Logic\SetupWizardPlan.cs" Link="Source\SetupWizardPlan.cs" />
     <Compile Include="..\Logic\ProcessElevation.cs" Link="Source\ProcessElevation.cs" />
     <Compile Include="..\Logic\FileNameUtil.cs" Link="Source\FileNameUtil.cs" />
     <Compile Include="..\Logic\ShortcutLocationResolver.cs" Link="Source\ShortcutLocationResolver.cs" />
