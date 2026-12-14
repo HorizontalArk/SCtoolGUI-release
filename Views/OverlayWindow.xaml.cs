@@ -28,6 +28,12 @@ namespace SCtoolGui
         public event Action<string>? PositionRequested;
         public event Action? PlaceCustomRequested;
 
+        /// <summary>「プレビュー通知」→「カスタム位置を設定...」。通知の配置モードを開く。</summary>
+        public event Action? PlaceToastRequested;
+
+        /// <summary>「プレビュー通知」→「表示する」。true で表示に戻す、false で一時的に止める。</summary>
+        public event Action<bool>? ToastVisibleRequested;
+
         [DllImport("user32.dll")]
         private static extern uint GetDoubleClickTime();
 
@@ -112,12 +118,20 @@ namespace SCtoolGui
         /// <param name="copyEnabled">コピーできるか（既定のコピー対象しだい）。</param>
         /// <param name="position">いまの位置（チェックを付ける）。</param>
         /// <param name="positionEditable">位置を変えられるか（詳細設定を開いている間は変えない）。</param>
-        public void SetMenuState(bool hasImage, bool copyEnabled, string position, bool positionEditable)
+        /// <param name="toastToggleable">通知の表示を切り替えられるか（通知を使う設定のときだけ）。</param>
+        /// <param name="toastShown">通知を出しているか（一時的に止めていないか）。</param>
+        public void SetMenuState(bool hasImage, bool copyEnabled, string position, bool positionEditable,
+            bool toastToggleable, bool toastShown)
         {
             MenuOpenImage.IsEnabled = hasImage;
             MenuDelete.IsEnabled = hasImage;
             MenuCopy.IsEnabled = copyEnabled;
             MenuPosition.IsEnabled = positionEditable;
+            MenuToast.IsEnabled = positionEditable;
+            MenuToastVisible.IsEnabled = toastToggleable;
+            MenuToastVisible.IsChecked = toastToggleable && toastShown;
+            MenuToastVisible.ToolTip = toastToggleable ? null : "詳細設定でプレビュー通知を「表示しない」にしています";
+            ToolTipService.SetShowOnDisabled(MenuToastVisible, true);
             foreach (var item in MenuPosition.Items)
             {
                 if (item is MenuItem mi && mi.Tag is string tag)
@@ -146,6 +160,8 @@ namespace SCtoolGui
         private void MenuCopy_Click(object sender, RoutedEventArgs e) => CopyRequested?.Invoke();
         private void MenuDelete_Click(object sender, RoutedEventArgs e) => DeleteRequested?.Invoke();
         private void MenuPlaceCustom_Click(object sender, RoutedEventArgs e) => PlaceCustomRequested?.Invoke();
+        private void MenuPlaceToast_Click(object sender, RoutedEventArgs e) => PlaceToastRequested?.Invoke();
+        private void MenuToastVisible_Click(object sender, RoutedEventArgs e) => ToastVisibleRequested?.Invoke(MenuToastVisible.IsChecked);
 
         private void MenuPosition_Click(object sender, RoutedEventArgs e)
         {

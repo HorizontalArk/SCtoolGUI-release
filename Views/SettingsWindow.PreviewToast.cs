@@ -202,13 +202,9 @@ namespace SCtoolGui
                 ChkToastBorder.IsChecked == true, (int)Math.Round(SldToastBorderWidth.Value),
                 CmbToastOverlap.SelectedIndex != 1, SelectedToastAnimation);
 
-            double w = PreviewToastLogic.Width(PreviewToastLogic.MaxSizePercent, monitor.Bounds);
-            var sample = PreviewToastLayout.LoadImage(ToastSamplePath, w, VisualTreeHelper.GetDpi(this).DpiScaleX);
-            string sampleName = string.IsNullOrEmpty(ToastSamplePath) || ToastSampleIsTemp
-                ? "（撮影した画像のファイル名）"
-                : System.IO.Path.GetFileName(ToastSamplePath);
-
-            var placement = new PreviewToastPlacementWindow(monitor, draft, sample, sampleName, OverlayRectOn?.Invoke(monitor)) { Owner = this };
+            var placement = PreviewToastPlacementWindow.Create(monitor, draft, ToastSamplePath, ToastSampleIsTemp,
+                OverlayRectOn?.Invoke(monitor), VisualTreeHelper.GetDpi(this).DpiScaleX);
+            placement.Owner = this;
             if (placement.ShowDialog() != true) return false;
 
             _toastCustomEdge = placement.Edge.ToString();
@@ -234,17 +230,7 @@ namespace SCtoolGui
             _prevToastPositionIndex = ToastCustomIndex;
 
             // 配置モードはそれ自体に決定／取り消しがあるので、決めた内容はその場で保存する
-            _settings.PreviewToastPosition = PreviewToastPosition.Custom;
-            _settings.PreviewToastCustomEdge = _toastCustomEdge;
-            _settings.PreviewToastCustomAlong = _toastCustomAlong;
-            _settings.PreviewToastSize = placement.SizePercent;
-            _settings.PreviewToastTransparency = placement.Transparency;
-            _settings.PreviewToastShowDetails = placement.ShowDetails;
-            _settings.PreviewToastShowBorder = placement.ShowBorder;
-            _settings.PreviewToastBorderWidth = placement.BorderWidth;
-            _settings.PreviewToastAvoidOverlay = placement.AvoidOverlay;
-            _settings.PreviewToastAnimation = placement.Animation;
-            if (monitorName != PreviewToastMonitor.Target) _settings.PreviewToastMonitor = monitor.DeviceName;
+            placement.ApplyTo(_settings, fixedMonitor: monitorName != PreviewToastMonitor.Target);
             OverlayPlacementCommitted?.Invoke();
             return true;
         }

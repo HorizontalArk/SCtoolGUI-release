@@ -19,6 +19,16 @@ namespace SCtoolGui.Tests
             Assert.Equal(expected, PreviewToastLogic.ShouldShow(mode, poppedOut, showWhenPoppedOut, minimized));
         }
 
+        [Theory]
+        [InlineData(PreviewToastMode.Off, false)]
+        [InlineData(PreviewToastMode.MinimizedOnly, true)]
+        [InlineData(PreviewToastMode.Always, true)]
+        [InlineData("unknown", false)]
+        public void 表示の切り替えは通知を使う設定のときだけ出す(string mode, bool expected)
+        {
+            Assert.Equal(expected, PreviewToastLogic.ShouldShowToggle(mode));
+        }
+
         [Fact]
         public void 幅はモニターの幅に対する割合で範囲内に収める()
         {
@@ -158,15 +168,58 @@ namespace SCtoolGui.Tests
             Assert.False(PreviewToastLogic.StacksUpward(ScreenEdge.Left, topLeft, Area));
             Assert.True(PreviewToastLogic.StacksUpward(ScreenEdge.Bottom, topLeft, Area));
 
-            var list = PreviewToastLogic.Stack(bottomRight, 3, upward: true);
+            var list = PreviewToastLogic.Stack(bottomRight, new double[] { 200, 200, 200 }, upward: true);
             Assert.Equal(bottomRight.Top - 2 * (200 + PreviewToastLogic.Gap), list[2].Top);
+        }
+
+        [Fact]
+        public void 高さの違う通知もそれぞれの高さで重ならずに積む()
+        {
+            var first = new ScreenArea(100, 500, 300, 200);
+            var gap = PreviewToastLogic.Gap;
+
+            var up = PreviewToastLogic.Stack(first, new double[] { 200, 100, 300 }, upward: true);
+            Assert.Equal(500 - gap - 100, up[1].Top);
+            Assert.Equal(100, up[1].Height);
+            Assert.Equal(up[1].Top - gap - 300, up[2].Top);
+            Assert.Equal(300, up[2].Height);
+
+            var down = PreviewToastLogic.Stack(first, new double[] { 200, 100, 300 }, upward: false);
+            Assert.Equal(500 + 200 + gap, down[1].Top);
+            Assert.Equal(down[1].Top + 100 + gap, down[2].Top);
         }
 
         [Fact]
         public void 積み重ねは画面に入る枚数まで()
         {
-            Assert.Equal(PreviewToastBurst.MaxStack, PreviewToastLogic.StackCapacity(200, Area));
-            Assert.Equal(1, PreviewToastLogic.StackCapacity(700, Area));
+            Assert.Equal(PreviewToastBurst.MaxStack, PreviewToastLogic.StackCapacity(new double[] { 200, 200, 200, 200 }, Area));
+            Assert.Equal(1, PreviewToastLogic.StackCapacity(new double[] { 700, 700 }, Area));
+            // 実際の高さを足して決める（2枚目が高いと入らない）
+            Assert.Equal(1, PreviewToastLogic.StackCapacity(new double[] { 300, 900 }, Area));
+            Assert.Equal(2, PreviewToastLogic.StackCapacity(new double[] { 300, 600, 300 }, Area));
+        }
+
+        [Fact]
+        public void 画像の枠は縁の内側で画像と同じ縦横比にする()
+        {
+            // 縁 6px・幅 192px でも、縁の内側がちょうど 16:9 になる
+            double h = PreviewToastLogic.Height(192, false, 16.0 / 9.0, border: 6);
+            Assert.Equal(Math.Round((192 - 12) * 9.0 / 16.0) + 12, h);
+            // 4:3 の画像なら枠も 4:3
+            Assert.Equal(300 * 3.0 / 4.0, PreviewToastLogic.Height(300, false, 4.0 / 3.0));
+            // 詳細の分だけ高くなる
+            Assert.Equal(PreviewToastLogic.Height(300, false, 4.0 / 3.0, 2) + PreviewToastLogic.DetailsHeight,
+                PreviewToastLogic.Height(300, true, 4.0 / 3.0, 2));
+        }
+
+        [Fact]
+        public void 極端な縦横比は範囲内に収め分からなければ16対9()
+        {
+            Assert.Equal(PreviewToastLogic.MinThumbnailAspect, PreviewToastLogic.ClampAspect(9.0 / 16.0));
+            Assert.Equal(PreviewToastLogic.MaxThumbnailAspect, PreviewToastLogic.ClampAspect(10));
+            Assert.Equal(PreviewToastLogic.ThumbnailAspect, PreviewToastLogic.ClampAspect(double.NaN));
+            Assert.Equal(PreviewToastLogic.ThumbnailAspect, PreviewToastLogic.ClampAspect(0));
+            Assert.Equal(1.5, PreviewToastLogic.ClampAspect(1.5));
         }
 
         [Fact]

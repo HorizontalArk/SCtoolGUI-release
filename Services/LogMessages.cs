@@ -77,6 +77,10 @@ namespace SCtoolGui
         public static string OverlayHidden => Get(nameof(OverlayHidden));
         public static string OverlayShown => Get(nameof(OverlayShown));
 
+        // プレビュー通知
+        public static string ToastHidden => Get(nameof(ToastHidden));
+        public static string ToastShown => Get(nameof(ToastShown));
+
         // アップデート
         public static string UpdateSkippedNotInstalled => Get(nameof(UpdateSkippedNotInstalled));
         public static string UpdateChecking => Get(nameof(UpdateChecking));
