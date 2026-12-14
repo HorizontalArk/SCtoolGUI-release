@@ -31,6 +31,9 @@ namespace SCtoolGui
         /// <summary>消え終わった（ウィンドウを閉じた）。</summary>
         public event Action<PreviewToastWindow>? Dismissed;
 
+        /// <summary>この通知の大きさと置き場所（積み重ねで並べ直すときに使う）。</summary>
+        public PreviewToastLayout? Layout { get; init; }
+
         /// <summary>通知に出している画像のパス。</summary>
         public string ImagePath { get; }
 

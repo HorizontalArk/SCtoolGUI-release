@@ -51,36 +51,49 @@ namespace SCtoolGui
                     : MonitorService.Find(s.PreviewToastMonitor, this);
                 if (monitor == null) return;
 
-                var layout = PreviewToastLayout.Compute(s, monitor, CurrentOverlayRectOn(monitor));
-                var image = LoadToastImage(imagePath, layout.Width);
+                // 幅は大きさの設定で決まる。高さは画像の縦横比に合わせるので、先に画像を読む
+                var image = LoadToastImage(imagePath, PreviewToastLogic.Width(s.PreviewToastSize, monitor.Bounds));
+                double aspect = image is BitmapSource bmp && bmp.PixelHeight > 0
+                    ? (double)bmp.PixelWidth / bmp.PixelHeight
+                    : PreviewToastLogic.ThumbnailAspect;
+                var layout = PreviewToastLayout.Compute(s, monitor, CurrentOverlayRectOn(monitor), aspect);
 
                 if (s.PreviewToastBurst != PreviewToastBurst.Stack) CloseAllToasts();
 
-                var toast = new PreviewToastWindow(imagePath, image, layout.ShowsDetails,
-                    PreviewToastLogic.BorderThickness(s.PreviewToastShowBorder, s.PreviewToastBorderWidth),
-                    s.PreviewToastTransparency, TimeSpan.FromSeconds(PreviewToastLogic.ClampDuration(s.PreviewToastDuration)));
+                var toast = new PreviewToastWindow(imagePath, image, layout.ShowsDetails, layout.Border,
+                    s.PreviewToastTransparency, TimeSpan.FromSeconds(PreviewToastLogic.ClampDuration(s.PreviewToastDuration)))
+                {
+                    Layout = layout,
+                };
                 toast.Clicked += () => OnToastClicked(toast);
                 toast.Dismissed += t =>
                 {
                     _toasts.Remove(t);
-                    LayoutToasts(layout);
+                    LayoutToasts();
                 };
 
                 _toasts.Insert(0, toast);
                 // 画面に入らない古いものは閉じる（閉じると Dismissed で一覧から外れる）
-                int capacity = PreviewToastLogic.StackCapacity(layout.Height, layout.Area);
+                int capacity = PreviewToastLogic.StackCapacity(ToastHeights(), layout.Area);
                 while (_toasts.Count > capacity) _toasts[^1].CloseNow();
 
-                LayoutToasts(layout, skipNewest: true);
+                LayoutToasts(skipNewest: true);
                 toast.ShowAt(layout.First, layout.Edge, s.PreviewToastAnimation);
             }
             catch { /* 通知は補助。失敗しても撮影は成功している */ }
         }
 
-        /// <summary>積み重ねている通知を並べ直す。0 番目（新しいもの）が設定の位置。</summary>
-        private void LayoutToasts(PreviewToastLayout layout, bool skipNewest = false)
+        /// <summary>出している通知の高さ（新しい順）。画像の縦横比で通知ごとに違う。</summary>
+        private List<double> ToastHeights() => _toasts.ConvertAll(t => t.Layout?.Height ?? 0);
+
+        /// <summary>
+        /// 積み重ねている通知を並べ直す。0 番目（新しいもの）がその通知の大きさで決めた設定の位置で、
+        /// あとはそれぞれの高さで積み重ねる。
+        /// </summary>
+        private void LayoutToasts(bool skipNewest = false)
         {
-            var rects = PreviewToastLogic.Stack(layout.First, _toasts.Count, layout.StacksUpward);
+            if (_toasts.Count == 0 || _toasts[0].Layout is not PreviewToastLayout newest) return;
+            var rects = PreviewToastLogic.Stack(newest.First, ToastHeights(), newest.StacksUpward);
             for (int i = skipNewest ? 1 : 0; i < _toasts.Count; i++) _toasts[i].MoveTo(rects[i]);
         }
 
@@ -130,20 +143,22 @@ namespace SCtoolGui
         int SizePercent, int Transparency, bool ShowDetails, bool ShowBorder, int BorderWidth, bool AvoidOverlay, string Animation)
     {
         /// <summary>この内容で出したときの置き場所（オーバーレイは考えない）。</summary>
-        public PreviewToastLayout Layout(MonitorEntry monitor) => PreviewToastLayout.Compute(new AppSettings
+        public PreviewToastLayout Layout(MonitorEntry monitor, double aspect = PreviewToastLogic.ThumbnailAspect) => PreviewToastLayout.Compute(new AppSettings
         {
             PreviewToastPosition = Position,
             PreviewToastCustomEdge = CustomEdge,
             PreviewToastCustomAlong = CustomAlong,
             PreviewToastSize = SizePercent,
             PreviewToastShowDetails = ShowDetails,
+            PreviewToastShowBorder = ShowBorder,
+            PreviewToastBorderWidth = BorderWidth,
             PreviewToastAvoidOverlay = false,
-        }, monitor, null);
+        }, monitor, null, aspect);
     }
 
     /// <summary>設定とモニターから決めた、通知の大きさと置き場所。</summary>
     public sealed record PreviewToastLayout(
-        ScreenArea Area, ScreenEdge Edge, double Width, double Height, bool ShowsDetails, ScreenArea First, bool StacksUpward)
+        ScreenArea Area, ScreenEdge Edge, double Width, double Height, bool ShowsDetails, double Border, ScreenArea First, bool StacksUpward)
     {
         /// <summary>オーバーレイのウィンドウ左上から、丸ボタン（42px、まわりに 14px の余白）の場所。</summary>
         public static ScreenArea OverlayPill(double windowLeft, double windowTop)
@@ -176,13 +191,15 @@ namespace SCtoolGui
         /// 通知の置き場所を決める。モニターの作業領域（タスクバーを除く）の端にくっつけ、
         /// オーバーレイを避ける設定なら重ならないようずらす。
         /// </summary>
+        /// <param name="aspect">画像の縦横比（幅÷高さ）。通知の画像の枠をこれに合わせる。</param>
         public static PreviewToastLayout Compute(AppSettings s, MonitorEntry monitor, ScreenArea? overlay,
-            int? sizeOverride = null, bool? detailsOverride = null)
+            double aspect = PreviewToastLogic.ThumbnailAspect)
         {
             var area = monitor.WorkArea;
-            double w = PreviewToastLogic.Width(sizeOverride ?? s.PreviewToastSize, monitor.Bounds);
-            bool details = PreviewToastLogic.ShowsDetails(detailsOverride ?? s.PreviewToastShowDetails, w);
-            double h = PreviewToastLogic.Height(w, details);
+            double w = PreviewToastLogic.Width(s.PreviewToastSize, monitor.Bounds);
+            bool details = PreviewToastLogic.ShowsDetails(s.PreviewToastShowDetails, w);
+            double border = PreviewToastLogic.BorderThickness(s.PreviewToastShowBorder, s.PreviewToastBorderWidth);
+            double h = PreviewToastLogic.Height(w, details, aspect, border);
 
             string position = PreviewToastLogic.EffectivePosition(s.PreviewToastPosition, s.PreviewToastCustomAlong.HasValue);
             var customEdge = PreviewToastLogic.ParseEdge(s.PreviewToastCustomEdge);
@@ -194,7 +211,7 @@ namespace SCtoolGui
             if (s.PreviewToastAvoidOverlay && overlay is ScreenArea o)
                 rect = PreviewToastLogic.AvoidOverlay(rect, edge, o, area);
 
-            return new PreviewToastLayout(area, edge, w, h, details, rect, PreviewToastLogic.StacksUpward(edge, rect, area));
+            return new PreviewToastLayout(area, edge, w, h, details, border, rect, PreviewToastLogic.StacksUpward(edge, rect, area));
         }
     }
 }

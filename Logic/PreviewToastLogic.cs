@@ -144,9 +144,21 @@ namespace SCtoolGui
                 : "このモニターでは小さすぎて詳細を出せません";
         }
 
-        /// <summary>通知の高さ（サムネイル＋詳細）。</summary>
-        public static double Height(double width, bool showsDetails)
-            => Math.Round(width / ThumbnailAspect) + (showsDetails ? DetailsHeight : 0);
+        /// <summary>画像の枠をここまで縦長にする（幅÷高さ）。これより縦長の画像は左右に余白を付けて収める。</summary>
+        public const double MinThumbnailAspect = 3.0 / 4.0;
+
+        /// <summary>画像の枠をここまで横長にする（幅÷高さ）。これより横長の画像は上下に余白を付けて収める。</summary>
+        public const double MaxThumbnailAspect = 4.0;
+
+        /// <summary>画像の枠の縦横比。画像に合わせ、極端なものは範囲内に収める。分からなければ 16:9。</summary>
+        public static double ClampAspect(double aspect)
+            => double.IsFinite(aspect) && aspect > 0 ? Math.Clamp(aspect, MinThumbnailAspect, MaxThumbnailAspect) : ThumbnailAspect;
+
+        /// <summary>
+        /// 通知の高さ（縁＋画像の枠＋詳細）。幅は大きさの設定で決まり、画像の枠は縁の内側で画像と同じ縦横比にする。
+        /// </summary>
+        public static double Height(double width, bool showsDetails, double aspect = ThumbnailAspect, double border = 0)
+            => Math.Round(Math.Max(0, width - 2 * border) / ClampAspect(aspect)) + 2 * border + (showsDetails ? DetailsHeight : 0);
 
         /// <summary>
         /// くっつく端。プリセットの隅は左右の端、上中央・下中央は上下の端として扱う
@@ -262,18 +274,39 @@ namespace SCtoolGui
             _ => first.Top + first.Height / 2 > area.Top + area.Height / 2,
         };
 
-        /// <summary>画面に入る枚数（最低1、上限 <see cref="PreviewToastBurst.MaxStack"/>）。</summary>
-        public static int StackCapacity(double height, ScreenArea area)
-            => Math.Clamp((int)Math.Floor((area.Height - 2 * Margin + Gap) / (height + Gap)), 1, PreviewToastBurst.MaxStack);
-
-        /// <summary>新しい順に並べた通知の矩形。0 番目が base の位置で、あとは積み重ねる向きへ並べる。</summary>
-        public static IReadOnlyList<ScreenArea> Stack(ScreenArea first, int count, bool upward)
+        /// <summary>
+        /// 新しい順に並べた通知の高さのうち、画面に入る枚数（最低1、上限 <see cref="PreviewToastBurst.MaxStack"/>）。
+        /// 通知の高さは画像の縦横比で変わるので、実際の高さを足して確かめる。
+        /// </summary>
+        public static int StackCapacity(IReadOnlyList<double> heights, ScreenArea area)
         {
-            var list = new List<ScreenArea>(count);
-            for (int i = 0; i < count; i++)
+            double room = area.Height - 2 * Margin;
+            double used = 0;
+            int n = 0;
+            while (n < heights.Count && n < PreviewToastBurst.MaxStack)
             {
-                double dy = i * (first.Height + Gap);
-                list.Add(first with { Top = upward ? first.Top - dy : first.Top + dy });
+                used += heights[n] + (n > 0 ? Gap : 0);
+                if (used > room) break;
+                n++;
+            }
+            return Math.Max(1, n);
+        }
+
+        /// <summary>
+        /// 新しい順に並べた通知の矩形。0 番目が first の位置で、あとはそれぞれの高さで積み重ねる向きへ並べる
+        /// （幅は大きさの設定で決まるので、どの通知も同じ）。
+        /// </summary>
+        public static IReadOnlyList<ScreenArea> Stack(ScreenArea first, IReadOnlyList<double> heights, bool upward)
+        {
+            var list = new List<ScreenArea>(heights.Count);
+            if (heights.Count == 0) return list;
+            var prev = first with { Height = heights[0] };
+            list.Add(prev);
+            for (int i = 1; i < heights.Count; i++)
+            {
+                double top = upward ? prev.Top - Gap - heights[i] : prev.Top + prev.Height + Gap;
+                prev = first with { Top = top, Height = heights[i] };
+                list.Add(prev);
             }
             return list;
         }
