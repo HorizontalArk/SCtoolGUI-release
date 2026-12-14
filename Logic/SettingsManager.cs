@@ -176,6 +176,12 @@ namespace SCtoolGui
         /// <summary>「保存しました」とファイル名を出すか。</summary>
         public bool PreviewToastShowDetails { get; set; } = true;
 
+        /// <summary>通知のまわりに縁を付けるか。</summary>
+        public bool PreviewToastShowBorder { get; set; } = true;
+
+        /// <summary>縁の太さ（px）。縁を付けるときだけ使う。</summary>
+        public int PreviewToastBorderWidth { get; set; } = PreviewToastLogic.DefaultBorderWidth;
+
         /// <summary>オーバーレイと重なったとき、端に沿ってずらすか（false なら重ねて出す）。</summary>
         public bool PreviewToastAvoidOverlay { get; set; } = true;
 

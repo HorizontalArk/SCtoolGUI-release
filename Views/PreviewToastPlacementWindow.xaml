@@ -6,7 +6,7 @@
         Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize" WindowStartupLocation="Manual"
         PreviewKeyDown="Window_PreviewKeyDown">
     <!-- 選んだモニターだけを暗くして、通知の見本をドラッグで置く。見本は一番近い画面の端にくっつく。
-         大きさ・透明度・重なり方・詳細・出し方は、中央のパネルでその場で変えられる。 -->
+         大きさ・透明度・重なり方・詳細・縁・出し方は、中央のパネルでその場で変えられる。 -->
     <Canvas x:Name="Surface" Background="Transparent">
         <!-- いまくっついている端 -->
         <Rectangle x:Name="EdgeLine" Fill="#FF60A5FA" IsHitTestVisible="False"/>
@@ -92,6 +92,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Text="大きさ" VerticalAlignment="Center" Margin="0,0,12,6"/>
@@ -119,13 +120,20 @@
                 <TextBlock x:Name="TxtDetailsNote" Grid.Row="5" Grid.ColumnSpan="3" FontSize="12" Foreground="#FFFDE68A"
                            TextWrapping="Wrap" Margin="20,-2,0,8" Visibility="Collapsed"/>
 
-                <TextBlock Grid.Row="6" Text="表示のしかた" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                <ComboBox x:Name="CmbAnimation" Grid.Row="6" Grid.Column="1" SelectionChanged="Panel_Changed">
+                <CheckBox x:Name="ChkBorder" Grid.Row="6" Content="縁" Foreground="White" VerticalAlignment="Center" Margin="0,0,12,6"
+                          Checked="Panel_Changed" Unchecked="Panel_Changed"/>
+                <Slider x:Name="SldBorder" Grid.Row="6" Grid.Column="1" TickFrequency="1" IsSnapToTickEnabled="True"
+                        IsEnabled="{Binding IsChecked, ElementName=ChkBorder}"
+                        VerticalAlignment="Center" Margin="0,0,0,6" ValueChanged="Panel_Changed"/>
+                <TextBlock x:Name="TxtBorder" Grid.Row="6" Grid.Column="2" Width="44" TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,0,6"/>
+
+                <TextBlock Grid.Row="7" Text="表示のしかた" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <ComboBox x:Name="CmbAnimation" Grid.Row="7" Grid.Column="1" SelectionChanged="Panel_Changed">
                     <ComboBoxItem Content="スライドイン"/>
                     <ComboBoxItem Content="フェードイン"/>
                     <ComboBoxItem Content="なし"/>
                 </ComboBox>
-                <Button Grid.Row="6" Grid.Column="2" Content="試しに出す" Margin="8,0,0,0" Padding="10,4" Click="BtnTry_Click"/>
+                <Button Grid.Row="7" Grid.Column="2" Content="試しに出す" Margin="8,0,0,0" Padding="10,4" Click="BtnTry_Click"/>
             </Grid>
         </Border>
     </Canvas>

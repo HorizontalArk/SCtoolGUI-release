@@ -9,7 +9,7 @@ namespace SCtoolGui
     /// <summary>
     /// 詳細設定の「撮影後のプレビュー通知」。並びと配置モードは、オーバーレイの設定と同じ様式にしている。
     /// カスタム位置は配置モードで決め、決定したらその場で保存する（オーバーレイの配置モードと同じ）。
-    /// 配置モードの中で変えた大きさ・透明度・重なり方・詳細・出し方も、この画面の値に戻して一緒に保存する。
+    /// 配置モードの中で変えた大きさ・透明度・重なり方・詳細・縁・出し方も、この画面の値に戻して一緒に保存する。
     /// </summary>
     public partial class SettingsWindow
     {
@@ -62,6 +62,10 @@ namespace SCtoolGui
                 SldToastTransparency.Maximum = OverlayAppearanceLogic.MaxTransparency;
                 SldToastTransparency.Value = OverlayAppearanceLogic.ClampTransparency(s.PreviewToastTransparency);
                 ChkToastDetails.IsChecked = s.PreviewToastShowDetails;
+                ChkToastBorder.IsChecked = s.PreviewToastShowBorder;
+                SldToastBorderWidth.Minimum = PreviewToastLogic.MinBorderWidth;
+                SldToastBorderWidth.Maximum = PreviewToastLogic.MaxBorderWidth;
+                SldToastBorderWidth.Value = PreviewToastLogic.ClampBorderWidth(s.PreviewToastBorderWidth);
                 CmbToastOverlap.SelectedIndex = s.PreviewToastAvoidOverlay ? 0 : 1;
                 CmbToastAnimation.SelectedIndex = s.PreviewToastAnimation switch
                 {
@@ -118,6 +122,8 @@ namespace SCtoolGui
             _settings.PreviewToastSize = (int)Math.Round(SldToastSize.Value);
             _settings.PreviewToastTransparency = (int)Math.Round(SldToastTransparency.Value);
             _settings.PreviewToastShowDetails = ChkToastDetails.IsChecked == true;
+            _settings.PreviewToastShowBorder = ChkToastBorder.IsChecked == true;
+            _settings.PreviewToastBorderWidth = (int)Math.Round(SldToastBorderWidth.Value);
             _settings.PreviewToastAvoidOverlay = CmbToastOverlap.SelectedIndex != 1;
             _settings.PreviewToastAnimation = SelectedToastAnimation;
             _settings.PreviewToastDuration = (int)Math.Round(SldToastDuration.Value);
@@ -189,7 +195,9 @@ namespace SCtoolGui
                 CmbToastPosition.SelectedIndex >= 0 ? PreviewToastPosition.Order[CmbToastPosition.SelectedIndex] : PreviewToastPosition.Default,
                 _toastCustomEdge, _toastCustomAlong,
                 (int)Math.Round(SldToastSize.Value), (int)Math.Round(SldToastTransparency.Value),
-                ChkToastDetails.IsChecked == true, CmbToastOverlap.SelectedIndex != 1, SelectedToastAnimation);
+                ChkToastDetails.IsChecked == true,
+                ChkToastBorder.IsChecked == true, (int)Math.Round(SldToastBorderWidth.Value),
+                CmbToastOverlap.SelectedIndex != 1, SelectedToastAnimation);
 
             double w = PreviewToastLogic.Width(PreviewToastLogic.MaxSizePercent, monitor.Bounds);
             var sample = PreviewToastLayout.LoadImage(ToastSamplePath, w, VisualTreeHelper.GetDpi(this).DpiScaleX);
@@ -207,6 +215,8 @@ namespace SCtoolGui
                 SldToastSize.Value = placement.SizePercent;
                 SldToastTransparency.Value = placement.Transparency;
                 ChkToastDetails.IsChecked = placement.ShowDetails;
+                ChkToastBorder.IsChecked = placement.ShowBorder;
+                SldToastBorderWidth.Value = placement.BorderWidth;
                 CmbToastOverlap.SelectedIndex = placement.AvoidOverlay ? 0 : 1;
                 CmbToastAnimation.SelectedIndex = placement.Animation switch
                 {
@@ -225,6 +235,8 @@ namespace SCtoolGui
             _settings.PreviewToastSize = placement.SizePercent;
             _settings.PreviewToastTransparency = placement.Transparency;
             _settings.PreviewToastShowDetails = placement.ShowDetails;
+            _settings.PreviewToastShowBorder = placement.ShowBorder;
+            _settings.PreviewToastBorderWidth = placement.BorderWidth;
             _settings.PreviewToastAvoidOverlay = placement.AvoidOverlay;
             _settings.PreviewToastAnimation = placement.Animation;
             if (monitorName != PreviewToastMonitor.Target) _settings.PreviewToastMonitor = monitor.DeviceName;
