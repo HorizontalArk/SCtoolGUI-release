@@ -52,6 +52,8 @@ namespace SCtoolGui
             Left = b.Left; Top = b.Top; Width = b.Width; Height = b.Height;
             TxtMonitor.Text = $"{monitor.DisplayName} に置きます";
             Thumb.Source = sample;
+            // 大きさを変えて枠の大きさが変わったら、切り抜きも合わせ直す
+            ThumbClip.SizeChanged += (_, _) => RoundedClip.Apply(ThumbClip, ThumbBox.CornerRadius);
             if (sample == null)
             {
                 // 画像が無いときは枠を明るめにして、暗くした画面の上でも見本の場所が分かるようにする
@@ -121,6 +123,7 @@ namespace SCtoolGui
             double inner = PreviewToastLogic.InnerCornerRadius(border);
             Card.BorderThickness = new Thickness(border);
             ThumbBox.CornerRadius = details ? new CornerRadius(inner, inner, 0, 0) : new CornerRadius(inner);
+            RoundedClip.Apply(ThumbClip, ThumbBox.CornerRadius);
             TxtBorder.Text = $"{BorderWidth}px";
             string? note = PreviewToastLogic.DetailsHiddenNote(ShowDetails, SizePercent, _monitor.Bounds);
             TxtDetailsNote.Text = note ?? "";

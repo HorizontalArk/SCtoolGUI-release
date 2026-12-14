@@ -43,7 +43,8 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <Border x:Name="ThumbBox" Background="#FF101218" CornerRadius="9,9,0,0">
-                        <Grid>
+                        <!-- Border の角丸は中身を切り抜かないので、画像はこの Grid ごと枠の角丸で切り抜く -->
+                        <Grid x:Name="ThumbClip">
                             <!-- 見本の画像が無いとき（何も撮っていない）の代わり。暗い画面の上でも場所が分かるようにする -->
                             <Grid x:Name="ThumbPlaceholder" Visibility="Collapsed">
                                 <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE91B;" Foreground="#B3FFFFFF"

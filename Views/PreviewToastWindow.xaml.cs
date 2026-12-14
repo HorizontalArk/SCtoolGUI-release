@@ -46,6 +46,8 @@ namespace SCtoolGui
             Card.BorderThickness = new Thickness(borderThickness);
             double inner = PreviewToastLogic.InnerCornerRadius(borderThickness);
             ThumbBox.CornerRadius = showDetails ? new CornerRadius(inner, inner, 0, 0) : new CornerRadius(inner);
+            // 画像の角が枠の角丸からはみ出さないよう切り抜く
+            ThumbClip.SizeChanged += (_, _) => RoundedClip.Apply(ThumbClip, ThumbBox.CornerRadius);
 
             _normalOpacity = 1 - Math.Clamp(transparency, 0, OverlayAppearanceLogic.MaxTransparency) / 100.0;
             Card.Opacity = _normalOpacity;

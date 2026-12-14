@@ -20,7 +20,10 @@
                 </Grid.RowDefinitions>
                 <!-- サムネイルは 16:9 の枠に収める（PreviewToastLogic.ThumbnailAspect） -->
                 <Border x:Name="ThumbBox" Background="#FF101218" CornerRadius="9,9,0,0">
-                    <Image x:Name="Thumb" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <!-- Border の角丸は中身を切り抜かないので、画像はこの Grid ごと枠の角丸で切り抜く -->
+                    <Grid x:Name="ThumbClip">
+                        <Image x:Name="Thumb" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Grid>
                 </Border>
                 <!-- 高さは PreviewToastLogic.DetailsHeight と一致させる -->
                 <StackPanel x:Name="Details" Grid.Row="1" Height="44" Margin="10,0" VerticalAlignment="Center">
