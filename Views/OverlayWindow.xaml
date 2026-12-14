@@ -39,6 +39,7 @@
                         <Separator/>
                         <MenuItem Header="カスタム位置を設定..." Click="MenuPlaceCustom_Click"/>
                     </MenuItem>
+                    <MenuItem x:Name="MenuPlaceToast" Header="プレビュー通知の位置を設定..." Click="MenuPlaceToast_Click"/>
                 </ContextMenu>
             </Border.ContextMenu>
             <Border x:Name="IconBadge" Width="30" Height="30" CornerRadius="15">

@@ -28,6 +28,9 @@ namespace SCtoolGui
         public event Action<string>? PositionRequested;
         public event Action? PlaceCustomRequested;
 
+        /// <summary>「プレビュー通知の位置を設定...」。通知の配置モードを開く。</summary>
+        public event Action? PlaceToastRequested;
+
         [DllImport("user32.dll")]
         private static extern uint GetDoubleClickTime();
 
@@ -118,6 +121,7 @@ namespace SCtoolGui
             MenuDelete.IsEnabled = hasImage;
             MenuCopy.IsEnabled = copyEnabled;
             MenuPosition.IsEnabled = positionEditable;
+            MenuPlaceToast.IsEnabled = positionEditable;
             foreach (var item in MenuPosition.Items)
             {
                 if (item is MenuItem mi && mi.Tag is string tag)
@@ -146,6 +150,7 @@ namespace SCtoolGui
         private void MenuCopy_Click(object sender, RoutedEventArgs e) => CopyRequested?.Invoke();
         private void MenuDelete_Click(object sender, RoutedEventArgs e) => DeleteRequested?.Invoke();
         private void MenuPlaceCustom_Click(object sender, RoutedEventArgs e) => PlaceCustomRequested?.Invoke();
+        private void MenuPlaceToast_Click(object sender, RoutedEventArgs e) => PlaceToastRequested?.Invoke();
 
         private void MenuPosition_Click(object sender, RoutedEventArgs e)
         {

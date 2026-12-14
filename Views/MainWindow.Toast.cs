@@ -131,6 +131,38 @@ namespace SCtoolGui
             return PreviewToastLayout.OverlayPill(_appOverlay.Left, _appOverlay.Top);
         }
 
+        /// <summary>
+        /// 配置モードの見本に使う画像。いまプレビューに出ているもの（一時プレビューならそれ、無ければ最後に撮った画像）。
+        /// </summary>
+        private (string? Path, bool IsTemp) ToastSample()
+        {
+            if (_isTempPreviewMode && File.Exists(TempPreviewPath)) return (TempPreviewPath, true);
+            return (HasLastCapture ? _lastCapturedPath : null, false);
+        }
+
+        /// <summary>
+        /// オーバーレイの右クリックメニューの「プレビュー通知の位置を設定...」。
+        /// 通知を出すモニター（「撮影したウィンドウのモニター」なら撮影対象のあるモニター）を暗くしてドラッグで置き、
+        /// 決定したら位置をカスタムにしてその場で保存する。
+        /// </summary>
+        private void PlaceToastCustomFromMenu()
+        {
+            var s = _settingsManager.Current;
+            bool fixedMonitor = s.PreviewToastMonitor != PreviewToastMonitor.Target;
+            var monitor = fixedMonitor
+                ? MonitorService.Find(s.PreviewToastMonitor, this)
+                : MonitorService.FromWindow((CmbWindows.SelectedItem as WindowItem)?.Handle ?? IntPtr.Zero, this);
+            if (monitor == null) return;
+
+            var (samplePath, sampleIsTemp) = ToastSample();
+            var placement = PreviewToastPlacementWindow.Create(monitor, PreviewToastSettingsDraft.From(s),
+                samplePath, sampleIsTemp, CurrentOverlayRectOn(monitor), VisualTreeHelper.GetDpi(this).DpiScaleX);
+            if (placement.ShowDialog() != true) return;
+
+            placement.ApplyTo(s, fixedMonitor);
+            _settingsManager.Save();
+        }
+
         private ImageSource? LoadToastImage(string path, double width)
             => PreviewToastLayout.LoadImage(path, width, VisualTreeHelper.GetDpi(this).DpiScaleX);
     }
@@ -142,6 +174,12 @@ namespace SCtoolGui
         string Position, string CustomEdge, double? CustomAlong,
         int SizePercent, int Transparency, bool ShowDetails, bool ShowBorder, int BorderWidth, bool AvoidOverlay, string Animation)
     {
+        /// <summary>保存済みの設定から作る（オーバーレイの右クリックメニューから配置モードを開くとき）。</summary>
+        public static PreviewToastSettingsDraft From(AppSettings s) => new(
+            s.PreviewToastPosition, s.PreviewToastCustomEdge, s.PreviewToastCustomAlong,
+            s.PreviewToastSize, s.PreviewToastTransparency, s.PreviewToastShowDetails,
+            s.PreviewToastShowBorder, s.PreviewToastBorderWidth, s.PreviewToastAvoidOverlay, s.PreviewToastAnimation);
+
         /// <summary>この内容で出したときの置き場所（オーバーレイは考えない）。</summary>
         public PreviewToastLayout Layout(MonitorEntry monitor, double aspect = PreviewToastLogic.ThumbnailAspect) => PreviewToastLayout.Compute(new AppSettings
         {

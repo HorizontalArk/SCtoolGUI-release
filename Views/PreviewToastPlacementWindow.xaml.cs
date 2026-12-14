@@ -40,6 +40,41 @@ namespace SCtoolGui
             _ => PreviewToastAnimation.Slide,
         };
 
+        /// <summary>
+        /// 見本の画像を読み込んで配置モードを作る。詳細設定と、オーバーレイの右クリックメニューの両方から使う。
+        /// </summary>
+        /// <param name="samplePath">見本の画像（いまプレビューに出ている画像。無ければ null）。</param>
+        /// <param name="sampleIsTemp">見本が一時プレビューか（ファイル名に意味が無いので出さない）。</param>
+        public static PreviewToastPlacementWindow Create(MonitorEntry monitor, PreviewToastSettingsDraft initial,
+            string? samplePath, bool sampleIsTemp, ScreenArea? overlay, double dpiScale)
+        {
+            double w = PreviewToastLogic.Width(PreviewToastLogic.MaxSizePercent, monitor.Bounds);
+            var sample = PreviewToastLayout.LoadImage(samplePath, w, dpiScale);
+            string sampleName = string.IsNullOrEmpty(samplePath) || sampleIsTemp
+                ? "（撮影した画像のファイル名）"
+                : System.IO.Path.GetFileName(samplePath);
+            return new PreviewToastPlacementWindow(monitor, initial, sample, sampleName, overlay);
+        }
+
+        /// <summary>
+        /// 決定した位置と見た目を設定に書き込む（位置はカスタムにする）。
+        /// 選んだモニターが「撮影したウィンドウのモニター」でなければ、置いたモニターも書き込む。
+        /// </summary>
+        public void ApplyTo(AppSettings s, bool fixedMonitor)
+        {
+            s.PreviewToastPosition = PreviewToastPosition.Custom;
+            s.PreviewToastCustomEdge = Edge.ToString();
+            s.PreviewToastCustomAlong = Along;
+            s.PreviewToastSize = SizePercent;
+            s.PreviewToastTransparency = Transparency;
+            s.PreviewToastShowDetails = ShowDetails;
+            s.PreviewToastShowBorder = ShowBorder;
+            s.PreviewToastBorderWidth = BorderWidth;
+            s.PreviewToastAvoidOverlay = AvoidOverlay;
+            s.PreviewToastAnimation = Animation;
+            if (fixedMonitor) s.PreviewToastMonitor = _monitor.DeviceName;
+        }
+
         /// <param name="monitor">置くモニター。</param>
         /// <param name="initial">はじめの設定（位置・見た目）。ここでは書き換えない。</param>
         /// <param name="sample">見本に出す画像（最後に撮った画像。無ければ null）。</param>

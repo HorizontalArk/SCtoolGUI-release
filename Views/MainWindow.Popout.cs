@@ -247,6 +247,7 @@ namespace SCtoolGui
                 _appOverlay.DeleteRequested += () => { if (_appOverlay != null) DeleteLastCapture(_appOverlay); };
                 _appOverlay.PositionRequested += SetOverlayPositionFromMenu;
                 _appOverlay.PlaceCustomRequested += () => PlaceOverlayCustomFromMenu();
+                _appOverlay.PlaceToastRequested += PlaceToastCustomFromMenu;
             }
             // 選んだモニターの中で置く。カスタム位置は、縦横比が同じモニターのときだけ使う
             // （違えば右下。保存値は残すので、比が戻れば元の位置に戻る）。
