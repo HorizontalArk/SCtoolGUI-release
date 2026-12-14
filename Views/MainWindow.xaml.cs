@@ -585,7 +585,13 @@ namespace SCtoolGui
 
             // プレビュー通知の配置モードで使う：撮影対象のモニター・見本の画像・出ているオーバーレイ
             settingsWin.ToastTargetWindow = () => (CmbWindows.SelectedItem as WindowItem)?.Handle ?? IntPtr.Zero;
-            settingsWin.ToastSamplePath = HasLastCapture ? _lastCapturedPath : null;
+            // 見本の画像は、いまプレビューに出ているもの（一時プレビューならそれ、無ければ最後に撮った画像）
+            if (_isTempPreviewMode && File.Exists(TempPreviewPath))
+            {
+                settingsWin.ToastSamplePath = TempPreviewPath;
+                settingsWin.ToastSampleIsTemp = true;
+            }
+            else settingsWin.ToastSamplePath = HasLastCapture ? _lastCapturedPath : null;
             settingsWin.OverlayRectOn = CurrentOverlayRectOn;
 
             bool saved = settingsWin.ShowDialog() == true;

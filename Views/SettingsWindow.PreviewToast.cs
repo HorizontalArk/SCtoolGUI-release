@@ -16,8 +16,11 @@ namespace SCtoolGui
         /// <summary>撮影対象のウィンドウ（「撮影したウィンドウのモニター」の配置で使う）。本体が渡す。</summary>
         public Func<IntPtr>? ToastTargetWindow;
 
-        /// <summary>配置モードの見本に使う画像（最後に撮った画像）。本体が渡す。</summary>
+        /// <summary>配置モードの見本に使う画像（いまプレビューに出ている画像）。本体が渡す。</summary>
         public string? ToastSamplePath;
+
+        /// <summary>見本の画像が一時プレビューか（ファイル名に意味が無いので、見本のファイル名は出さない）。</summary>
+        public bool ToastSampleIsTemp;
 
         /// <summary>そのモニターに出ているオーバーレイの丸ボタンの場所。本体が渡す。</summary>
         public Func<MonitorEntry, ScreenArea?>? OverlayRectOn;
@@ -201,7 +204,9 @@ namespace SCtoolGui
 
             double w = PreviewToastLogic.Width(PreviewToastLogic.MaxSizePercent, monitor.Bounds);
             var sample = PreviewToastLayout.LoadImage(ToastSamplePath, w, VisualTreeHelper.GetDpi(this).DpiScaleX);
-            string sampleName = string.IsNullOrEmpty(ToastSamplePath) ? "（撮影した画像のファイル名）" : System.IO.Path.GetFileName(ToastSamplePath);
+            string sampleName = string.IsNullOrEmpty(ToastSamplePath) || ToastSampleIsTemp
+                ? "（撮影した画像のファイル名）"
+                : System.IO.Path.GetFileName(ToastSamplePath);
 
             var placement = new PreviewToastPlacementWindow(monitor, draft, sample, sampleName, OverlayRectOn?.Invoke(monitor)) { Owner = this };
             if (placement.ShowDialog() != true) return false;

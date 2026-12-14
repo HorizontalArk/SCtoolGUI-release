@@ -52,6 +52,12 @@ namespace SCtoolGui
             Left = b.Left; Top = b.Top; Width = b.Width; Height = b.Height;
             TxtMonitor.Text = $"{monitor.DisplayName} に置きます";
             Thumb.Source = sample;
+            if (sample == null)
+            {
+                // 画像が無いときは枠を明るめにして、暗くした画面の上でも見本の場所が分かるようにする
+                ThumbPlaceholder.Visibility = Visibility.Visible;
+                ThumbBox.Background = new SolidColorBrush(Color.FromRgb(0x3A, 0x41, 0x50));
+            }
             TxtName.Text = sampleName;
 
             SldSize.Minimum = PreviewToastLogic.MinSizePercent;
