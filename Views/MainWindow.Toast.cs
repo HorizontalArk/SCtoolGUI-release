@@ -17,6 +17,41 @@ namespace SCtoolGui
         private readonly List<PreviewToastWindow> _toasts = new();
 
         /// <summary>
+        /// 本体のボタンかオーバーレイのメニューで、通知を一時的に止めているか（設定は変えない）。
+        /// オーバーレイの表示切り替えと同じく、次に起動したときや通知の表示設定を変えたときは戻す。
+        /// </summary>
+        private bool _toastHiddenByUser;
+
+        /// <summary>本体の通知の表示切り替えボタン。</summary>
+        private void BtnToastVisible_Changed(object sender, RoutedEventArgs e)
+            => SetToastHidden(BtnToastVisible.IsChecked != true);
+
+        /// <summary>通知を一時的に止める／表示に戻す（本体のボタンとオーバーレイのメニューの両方から）。</summary>
+        private void SetToastHidden(bool hidden)
+        {
+            // コードから状態を合わせただけ（UpdateToastToggle）なら何もしない。XAML の初期値でも呼ばれる
+            if (hidden == _toastHiddenByUser) return;
+            _toastHiddenByUser = hidden;
+            if (hidden) CloseAllToasts();
+            Log(hidden ? LogMessages.ToastHidden : LogMessages.ToastShown);
+            UpdateToastToggle();
+        }
+
+        /// <summary>通知の表示切り替えボタンの有無・状態を、設定といまの状態に合わせる。</summary>
+        private void UpdateToastToggle()
+        {
+            var s = _settingsManager.Current;
+            BtnToastVisible.Visibility = PreviewToastLogic.ShouldShowToggle(s.PreviewToastMode)
+                ? Visibility.Visible : Visibility.Collapsed;
+            BtnToastVisible.IsChecked = !_toastHiddenByUser;
+
+            string when = s.PreviewToastMode == PreviewToastMode.MinimizedOnly ? "（最小化したときに表示）" : "";
+            BtnToastVisible.ToolTip = _toastHiddenByUser
+                ? "プレビュー通知：非表示\nクリックで表示に戻します"
+                : $"プレビュー通知：表示{when}\nクリックで一時的に止めます（設定は変わりません）";
+        }
+
+        /// <summary>
         /// 撮影したあと、通知を出すまで待つ時間。撮影のために対象を前面へ出したとき、対象が前面になりきる
         /// （全画面のアプリが最前面を取り直すなど）より先に出すと、通知がいったん対象の後ろへ回ってちらつくため。
         /// </summary>
@@ -37,7 +72,7 @@ namespace SCtoolGui
         /// <summary>通知を出す。設定と各ウィンドウの状態で、出さないこともある。</summary>
         private void ShowPreviewToastNow(string imagePath, IntPtr targetWindow)
         {
-            if (_isShuttingDown) return;
+            if (_isShuttingDown || _toastHiddenByUser) return;
             var s = _settingsManager.Current;
             if (!PreviewToastLogic.ShouldShow(
                     s.PreviewToastMode, IsPreviewPoppedOut, s.PreviewToastShowWhenPoppedOut,

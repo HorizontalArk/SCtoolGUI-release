@@ -19,6 +19,16 @@ namespace SCtoolGui.Tests
             Assert.Equal(expected, PreviewToastLogic.ShouldShow(mode, poppedOut, showWhenPoppedOut, minimized));
         }
 
+        [Theory]
+        [InlineData(PreviewToastMode.Off, false)]
+        [InlineData(PreviewToastMode.MinimizedOnly, true)]
+        [InlineData(PreviewToastMode.Always, true)]
+        [InlineData("unknown", false)]
+        public void 表示の切り替えは通知を使う設定のときだけ出す(string mode, bool expected)
+        {
+            Assert.Equal(expected, PreviewToastLogic.ShouldShowToggle(mode));
+        }
+
         [Fact]
         public void 幅はモニターの幅に対する割合で範囲内に収める()
         {

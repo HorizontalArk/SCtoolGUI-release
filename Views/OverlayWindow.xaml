@@ -39,7 +39,11 @@
                         <Separator/>
                         <MenuItem Header="カスタム位置を設定..." Click="MenuPlaceCustom_Click"/>
                     </MenuItem>
-                    <MenuItem x:Name="MenuPlaceToast" Header="プレビュー通知の位置を設定..." Click="MenuPlaceToast_Click"/>
+                    <MenuItem x:Name="MenuToast" Header="プレビュー通知">
+                        <MenuItem x:Name="MenuToastVisible" Header="表示する" IsCheckable="True" Click="MenuToastVisible_Click"/>
+                        <Separator/>
+                        <MenuItem x:Name="MenuPlaceToast" Header="カスタム位置を設定..." Click="MenuPlaceToast_Click"/>
+                    </MenuItem>
                 </ContextMenu>
             </Border.ContextMenu>
             <Border x:Name="IconBadge" Width="30" Height="30" CornerRadius="15">

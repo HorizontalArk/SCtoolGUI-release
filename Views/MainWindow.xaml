@@ -245,7 +245,8 @@
 
             <!-- オーバーレイの表示切り替え。オンで表示、オフは一時的に隠すだけ（設定は変えない）。
                  オーバーレイを使わない設定のときは出さない -->
-            <ToggleButton x:Name="BtnOverlayVisible" Grid.Column="2" Width="44" Height="44" Margin="0,0,10,0"
+            <StackPanel Grid.Column="2" Orientation="Horizontal">
+            <ToggleButton x:Name="BtnOverlayVisible" Width="44" Height="44" Margin="0,0,10,0"
                           Style="{StaticResource OverlayToggle}" IsChecked="True"
                           Checked="BtnOverlayVisible_Changed" Unchecked="BtnOverlayVisible_Changed"
                           AutomationProperties.Name="オーバーレイの表示">
@@ -254,6 +255,18 @@
                                FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
             </ToggleButton>
+
+            <!-- プレビュー通知の表示切り替え。オーバーレイと同じく、オフは一時的に止めるだけ（設定は変えない）。
+                 通知を使わない設定のときは出さない -->
+            <ToggleButton x:Name="BtnToastVisible" Width="44" Height="44" Margin="0,0,10,0"
+                          Style="{StaticResource OverlayToggle}" IsChecked="True"
+                          Checked="BtnToastVisible_Changed" Unchecked="BtnToastVisible_Changed"
+                          AutomationProperties.Name="プレビュー通知の表示">
+                <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xEA8F;"
+                           FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"
+                           Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+            </ToggleButton>
+            </StackPanel>
 
             <Button x:Name="BtnCapture" Grid.Column="3" Height="44" FontWeight="SemiBold" Click="BtnCapture_Click"
                     HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"

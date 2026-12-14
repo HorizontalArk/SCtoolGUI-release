@@ -248,6 +248,7 @@ namespace SCtoolGui
                 _appOverlay.PositionRequested += SetOverlayPositionFromMenu;
                 _appOverlay.PlaceCustomRequested += () => PlaceOverlayCustomFromMenu();
                 _appOverlay.PlaceToastRequested += PlaceToastCustomFromMenu;
+                _appOverlay.ToastVisibleRequested += shown => SetToastHidden(!shown);
             }
             // 選んだモニターの中で置く。カスタム位置は、縦横比が同じモニターのときだけ使う
             // （違えば右下。保存値は残すので、比が戻れば元の位置に戻る）。
@@ -333,7 +334,8 @@ namespace SCtoolGui
                 s.OverlayMonitor, s.OverlayPosition, s.OverlayCustomX, s.OverlayCustomY, s.OverlayCustomAspect, this);
             bool copyEnabled = CopyButtonState.IsMainCopyEnabled(CopyTargetResolver.Parse(s.CopySource), HasLastCapture);
             // 詳細設定を開いている間は、そちらの編集と食い違わないよう位置は変えさせない
-            _appOverlay.SetMenuState(HasLastCapture, copyEnabled, placement.EffectivePosition, _overlayDraft == null);
+            _appOverlay.SetMenuState(HasLastCapture, copyEnabled, placement.EffectivePosition, _overlayDraft == null,
+                PreviewToastLogic.ShouldShowToggle(s.PreviewToastMode), !_toastHiddenByUser);
         }
 
         /// <summary>右クリックメニューの「位置」。選んだ瞬間に反映して保存する。</summary>

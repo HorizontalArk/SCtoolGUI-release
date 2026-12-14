@@ -100,6 +100,10 @@ namespace SCtoolGui
             return mode == PreviewToastMode.Always || mainMinimized;
         }
 
+        /// <summary>本体・オーバーレイのメニューに、表示の切り替えを出すか（通知を使う設定のときだけ）。</summary>
+        public static bool ShouldShowToggle(string? mode)
+            => mode == PreviewToastMode.Always || mode == PreviewToastMode.MinimizedOnly;
+
         public static int ClampSize(int percent) => Math.Clamp(percent, MinSizePercent, MaxSizePercent);
         public static int ClampDuration(int seconds) => Math.Clamp(seconds, MinDurationSeconds, MaxDurationSeconds);
 

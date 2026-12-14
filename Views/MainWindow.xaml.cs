@@ -74,6 +74,7 @@ namespace SCtoolGui
             UpdateToolTips();
             UpdateFolderButton();
             UpdateOverlayToggle();
+            UpdateToastToggle();
 
             CheckUpdates();
 
@@ -133,6 +134,7 @@ namespace SCtoolGui
                 {
                     PreviewMode oldMode = CurrentPreviewMode;
                     string oldOverlayMode = s.OverlayMode;
+                    string oldToastMode = s.PreviewToastMode;
 
                     wizard.ApplyTo(s);
                     s.SetupVersion = SetupWizardPlan.CurrentVersion;
@@ -147,6 +149,8 @@ namespace SCtoolGui
                     UpdateFolderButton();
                     if (s.OverlayMode != oldOverlayMode) _overlayHiddenByUser = false;
                     UpdateOverlayToggle();
+                    if (s.PreviewToastMode != oldToastMode) _toastHiddenByUser = false;
+                    UpdateToastToggle();
 
                     // 向きの切替はサイズ保存を伴うため、いったん元の向きに戻してから切替処理に任せる。
                     PreviewMode newMode = CurrentPreviewMode;
@@ -535,6 +539,7 @@ namespace SCtoolGui
         {
             bool wasAlwaysAdmin = _settingsManager.Current.AlwaysRunAsAdmin;
             string oldOverlayMode = _settingsManager.Current.OverlayMode;
+            string oldToastMode = _settingsManager.Current.PreviewToastMode;
 
             // 開発者モードのマーカー(developer.key)を読み、解錠されているか判定する。
             string? devKey = null;
@@ -624,6 +629,8 @@ namespace SCtoolGui
 
                 // 表示のしかたを設定し直したときは、一時的に隠していたのを解除して設定どおりに出す
                 if (_settingsManager.Current.OverlayMode != oldOverlayMode) _overlayHiddenByUser = false;
+                if (_settingsManager.Current.PreviewToastMode != oldToastMode) _toastHiddenByUser = false;
+                UpdateToastToggle();
 
                 // オーバーレイの表示・位置・見た目の設定を反映する
                 UpdateOverlayToggle();

@@ -211,6 +211,14 @@
     <value>オーバーレイを表示に戻しました。</value>
   </data>
 
+  <!-- プレビュー通知 -->
+  <data name="ToastHidden" xml:space="preserve">
+    <value>プレビュー通知を一時的に止めました。</value>
+  </data>
+  <data name="ToastShown" xml:space="preserve">
+    <value>プレビュー通知を表示に戻しました。</value>
+  </data>
+
   <!-- アップデート -->
   <data name="UpdateSkippedNotInstalled" xml:space="preserve">
     <value>更新確認: インストール版ではないためスキップしました。</value>
