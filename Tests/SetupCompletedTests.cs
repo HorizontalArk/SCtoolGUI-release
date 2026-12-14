@@ -123,7 +123,7 @@ namespace SCtoolGui.Tests
             // プレビュー通知の細かい設定（設定画面と配置モードで決める）
             "PreviewToastShowWhenPoppedOut", "PreviewToastMonitor", "PreviewToastPosition",
             "PreviewToastCustomEdge", "PreviewToastCustomAlong", "PreviewToastSize", "PreviewToastTransparency",
-            "PreviewToastShowDetails", "PreviewToastAvoidOverlay", "PreviewToastAnimation", "PreviewToastDuration",
+            "PreviewToastShowDetails", "PreviewToastShowBorder", "PreviewToastBorderWidth", "PreviewToastAvoidOverlay", "PreviewToastAnimation", "PreviewToastDuration",
             "PreviewToastBurst", "PreviewToastClick",
             // ユーザーの判断で外した（2026-12-13）
             "PlayShutterSound", "ShutterVolume",

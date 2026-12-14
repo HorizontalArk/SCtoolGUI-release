@@ -6,7 +6,7 @@
         Topmost="True" ShowInTaskbar="False" ResizeMode="NoResize" WindowStartupLocation="Manual"
         PreviewKeyDown="Window_PreviewKeyDown">
     <!-- 選んだモニターだけを暗くして、通知の見本をドラッグで置く。見本は一番近い画面の端にくっつく。
-         大きさ・透明度・重なり方・詳細・出し方は、中央のパネルでその場で変えられる。 -->
+         大きさ・透明度・重なり方・詳細・縁・出し方は、中央のパネルでその場で変えられる。 -->
     <Canvas x:Name="Surface" Background="Transparent">
         <!-- いまくっついている端 -->
         <Rectangle x:Name="EdgeLine" Fill="#FF60A5FA" IsHitTestVisible="False"/>
@@ -43,7 +43,15 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     <Border x:Name="ThumbBox" Background="#FF101218" CornerRadius="9,9,0,0">
-                        <Image x:Name="Thumb" Stretch="Uniform"/>
+                        <!-- Border の角丸は中身を切り抜かないので、画像はこの Grid ごと枠の角丸で切り抜く -->
+                        <Grid x:Name="ThumbClip">
+                            <!-- 見本の画像が無いとき（何も撮っていない）の代わり。暗い画面の上でも場所が分かるようにする -->
+                            <Grid x:Name="ThumbPlaceholder" Visibility="Collapsed">
+                                <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE91B;" Foreground="#B3FFFFFF"
+                                           FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Grid>
+                            <Image x:Name="Thumb" Stretch="Uniform"/>
+                        </Grid>
                     </Border>
                     <StackPanel x:Name="Details" Grid.Row="1" Height="44" Margin="10,0">
                         <TextBlock Text="保存しました" Foreground="#FFF3F4F6" FontSize="12" FontWeight="SemiBold" Margin="0,6,0,1"/>
@@ -91,6 +99,8 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Text="大きさ" VerticalAlignment="Center" Margin="0,0,12,6"/>
@@ -114,13 +124,24 @@
                 <CheckBox x:Name="ChkDetails" Grid.Row="4" Grid.ColumnSpan="3" Foreground="White" Margin="0,0,0,6"
                           Content="詳細を表示する（「保存しました」とファイル名）" Checked="Panel_Changed" Unchecked="Panel_Changed"/>
 
-                <TextBlock Grid.Row="5" Text="表示のしかた" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                <ComboBox x:Name="CmbAnimation" Grid.Row="5" Grid.Column="1" SelectionChanged="Panel_Changed">
+                <!-- 詳細がオンでも、小さくて出さないときに知らせる -->
+                <TextBlock x:Name="TxtDetailsNote" Grid.Row="5" Grid.ColumnSpan="3" FontSize="12" Foreground="#FFFDE68A"
+                           TextWrapping="Wrap" Margin="20,-2,0,8" Visibility="Collapsed"/>
+
+                <CheckBox x:Name="ChkBorder" Grid.Row="6" Content="縁" Foreground="White" VerticalAlignment="Center" Margin="0,0,12,6"
+                          Checked="Panel_Changed" Unchecked="Panel_Changed"/>
+                <Slider x:Name="SldBorder" Grid.Row="6" Grid.Column="1" TickFrequency="1" IsSnapToTickEnabled="True"
+                        IsEnabled="{Binding IsChecked, ElementName=ChkBorder}"
+                        VerticalAlignment="Center" Margin="0,0,0,6" ValueChanged="Panel_Changed"/>
+                <TextBlock x:Name="TxtBorder" Grid.Row="6" Grid.Column="2" Width="44" TextAlignment="Right" VerticalAlignment="Center" Margin="0,0,0,6"/>
+
+                <TextBlock Grid.Row="7" Text="表示のしかた" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <ComboBox x:Name="CmbAnimation" Grid.Row="7" Grid.Column="1" SelectionChanged="Panel_Changed">
                     <ComboBoxItem Content="スライドイン"/>
                     <ComboBoxItem Content="フェードイン"/>
                     <ComboBoxItem Content="なし"/>
                 </ComboBox>
-                <Button Grid.Row="5" Grid.Column="2" Content="試しに出す" Margin="8,0,0,0" Padding="10,4" Click="BtnTry_Click"/>
+                <Button Grid.Row="7" Grid.Column="2" Content="試しに出す" Margin="8,0,0,0" Padding="10,4" Click="BtnTry_Click"/>
             </Grid>
         </Border>
     </Canvas>

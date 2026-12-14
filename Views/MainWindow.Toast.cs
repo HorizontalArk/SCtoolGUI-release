@@ -57,6 +57,7 @@ namespace SCtoolGui
                 if (s.PreviewToastBurst != PreviewToastBurst.Stack) CloseAllToasts();
 
                 var toast = new PreviewToastWindow(imagePath, image, layout.ShowsDetails,
+                    PreviewToastLogic.BorderThickness(s.PreviewToastShowBorder, s.PreviewToastBorderWidth),
                     s.PreviewToastTransparency, TimeSpan.FromSeconds(PreviewToastLogic.ClampDuration(s.PreviewToastDuration)));
                 toast.Clicked += () => OnToastClicked(toast);
                 toast.Dismissed += t =>
@@ -126,7 +127,7 @@ namespace SCtoolGui
     /// </summary>
     public sealed record PreviewToastSettingsDraft(
         string Position, string CustomEdge, double? CustomAlong,
-        int SizePercent, int Transparency, bool ShowDetails, bool AvoidOverlay, string Animation)
+        int SizePercent, int Transparency, bool ShowDetails, bool ShowBorder, int BorderWidth, bool AvoidOverlay, string Animation)
     {
         /// <summary>この内容で出したときの置き場所（オーバーレイは考えない）。</summary>
         public PreviewToastLayout Layout(MonitorEntry monitor) => PreviewToastLayout.Compute(new AppSettings

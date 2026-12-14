@@ -10,7 +10,7 @@ namespace SCtoolGui
     /// <summary>
     /// プレビュー通知の配置モード。オーバーレイの配置モードと同じく、選んだモニターだけを暗くして見本をドラッグで置く。
     /// 見本は一番近い画面の端にくっつき、端に沿ってだけ動く（オーバーレイを避ける向きが端で決まるため）。
-    /// 中央のパネルで大きさ・透明度・重なり方・詳細・出し方を変えられ、見本にすぐ反映する。
+    /// 中央のパネルで大きさ・透明度・重なり方・詳細・縁・出し方を変えられ、見本にすぐ反映する。
     /// 今あるオーバーレイも表示し、重なるとオレンジの輪で、ずらすときは実際に出る場所を点線で示す。
     /// </summary>
     public partial class PreviewToastPlacementWindow : Window
@@ -29,6 +29,8 @@ namespace SCtoolGui
         public int Transparency => (int)Math.Round(SldTransparency.Value);
         public bool AvoidOverlay => CmbOverlap.SelectedIndex != 1;
         public bool ShowDetails => ChkDetails.IsChecked == true;
+        public bool ShowBorder => ChkBorder.IsChecked == true;
+        public int BorderWidth => (int)Math.Round(SldBorder.Value);
         public string Animation => CmbAnimation.SelectedIndex switch
         {
             1 => PreviewToastAnimation.Fade,
@@ -50,6 +52,14 @@ namespace SCtoolGui
             Left = b.Left; Top = b.Top; Width = b.Width; Height = b.Height;
             TxtMonitor.Text = $"{monitor.DisplayName} に置きます";
             Thumb.Source = sample;
+            // 大きさを変えて枠の大きさが変わったら、切り抜きも合わせ直す
+            ThumbClip.SizeChanged += (_, _) => RoundedClip.Apply(ThumbClip, ThumbBox.CornerRadius);
+            if (sample == null)
+            {
+                // 画像が無いときは枠を明るめにして、暗くした画面の上でも見本の場所が分かるようにする
+                ThumbPlaceholder.Visibility = Visibility.Visible;
+                ThumbBox.Background = new SolidColorBrush(Color.FromRgb(0x3A, 0x41, 0x50));
+            }
             TxtName.Text = sampleName;
 
             SldSize.Minimum = PreviewToastLogic.MinSizePercent;
@@ -59,6 +69,10 @@ namespace SCtoolGui
             SldTransparency.Value = OverlayAppearanceLogic.ClampTransparency(initial.Transparency);
             CmbOverlap.SelectedIndex = initial.AvoidOverlay ? 0 : 1;
             ChkDetails.IsChecked = initial.ShowDetails;
+            SldBorder.Minimum = PreviewToastLogic.MinBorderWidth;
+            SldBorder.Maximum = PreviewToastLogic.MaxBorderWidth;
+            SldBorder.Value = PreviewToastLogic.ClampBorderWidth(initial.BorderWidth);
+            ChkBorder.IsChecked = initial.ShowBorder;
             CmbAnimation.SelectedIndex = initial.Animation switch
             {
                 PreviewToastAnimation.Fade => 1,
@@ -105,7 +119,15 @@ namespace SCtoolGui
             PlaceElement(Handle, rect);
             Card.Opacity = 1 - Transparency / 100.0;
             Details.Visibility = details ? Visibility.Visible : Visibility.Collapsed;
-            ThumbBox.CornerRadius = details ? new CornerRadius(9, 9, 0, 0) : new CornerRadius(9);
+            double border = PreviewToastLogic.BorderThickness(ShowBorder, BorderWidth);
+            double inner = PreviewToastLogic.InnerCornerRadius(border);
+            Card.BorderThickness = new Thickness(border);
+            ThumbBox.CornerRadius = details ? new CornerRadius(inner, inner, 0, 0) : new CornerRadius(inner);
+            RoundedClip.Apply(ThumbClip, ThumbBox.CornerRadius);
+            TxtBorder.Text = $"{BorderWidth}px";
+            string? note = PreviewToastLogic.DetailsHiddenNote(ShowDetails, SizePercent, _monitor.Bounds);
+            TxtDetailsNote.Text = note ?? "";
+            TxtDetailsNote.Visibility = note == null ? Visibility.Collapsed : Visibility.Visible;
 
             var bnd = _monitor.Bounds;
             double thick = 4;

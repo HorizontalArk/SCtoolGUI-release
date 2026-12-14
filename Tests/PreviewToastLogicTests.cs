@@ -35,6 +35,41 @@ namespace SCtoolGui.Tests
             Assert.Equal(PreviewToastLogic.Height(320, false) + PreviewToastLogic.DetailsHeight, PreviewToastLogic.Height(320, true));
         }
 
+        [Fact]
+        public void 縁の太さは付けないとき0で範囲内に収める()
+        {
+            Assert.Equal(0, PreviewToastLogic.BorderThickness(false, 3));
+            Assert.Equal(3, PreviewToastLogic.BorderThickness(true, 3));
+            Assert.Equal(PreviewToastLogic.MinBorderWidth, PreviewToastLogic.BorderThickness(true, 0));
+            Assert.Equal(PreviewToastLogic.MaxBorderWidth, PreviewToastLogic.BorderThickness(true, 99));
+        }
+
+        [Fact]
+        public void 縁の内側の角は縁の分だけ小さくする()
+        {
+            Assert.Equal(PreviewToastLogic.CornerRadius, PreviewToastLogic.InnerCornerRadius(0));
+            Assert.Equal(PreviewToastLogic.CornerRadius - 4, PreviewToastLogic.InnerCornerRadius(4));
+            Assert.Equal(0, PreviewToastLogic.InnerCornerRadius(PreviewToastLogic.CornerRadius + 5));
+        }
+
+        [Fact]
+        public void 詳細を出せる一番小さい大きさ()
+        {
+            // 1920 幅では 10% = 192px で足りず、11% = 211px で出せる
+            Assert.Equal(11, PreviewToastLogic.MinSizeForDetails(Area));
+            Assert.Equal(PreviewToastLogic.MinSizePercent, PreviewToastLogic.MinSizeForDetails(new ScreenArea(0, 0, 3840, 2160)));
+            Assert.Null(PreviewToastLogic.MinSizeForDetails(new ScreenArea(0, 0, 400, 300)));
+        }
+
+        [Fact]
+        public void 詳細がオンでも小さくて出さないときだけ説明する()
+        {
+            Assert.Contains("11%", PreviewToastLogic.DetailsHiddenNote(true, 10, Area));
+            Assert.Null(PreviewToastLogic.DetailsHiddenNote(true, 11, Area));
+            Assert.Null(PreviewToastLogic.DetailsHiddenNote(false, 10, Area));
+            Assert.NotNull(PreviewToastLogic.DetailsHiddenNote(true, 40, new ScreenArea(0, 0, 400, 300)));
+        }
+
         [Theory]
         [InlineData(PreviewToastPosition.TopLeft, ScreenEdge.Left)]
         [InlineData(PreviewToastPosition.BottomRight, ScreenEdge.Right)]

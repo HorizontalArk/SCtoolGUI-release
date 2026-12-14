@@ -22,6 +22,7 @@ namespace SCtoolGui
         private ScreenEdge _edge;
         private string _animation = PreviewToastAnimation.Slide;
         private double _normalOpacity = 1;
+        private double _border;
         private bool _closing;
 
         /// <summary>カードをクリックした。</summary>
@@ -33,7 +34,7 @@ namespace SCtoolGui
         /// <summary>通知に出している画像のパス。</summary>
         public string ImagePath { get; }
 
-        public PreviewToastWindow(string imagePath, ImageSource? image, bool showDetails, int transparency, TimeSpan duration)
+        public PreviewToastWindow(string imagePath, ImageSource? image, bool showDetails, double borderThickness, int transparency, TimeSpan duration)
         {
             ImagePath = imagePath;
             InitializeComponent();
@@ -41,7 +42,12 @@ namespace SCtoolGui
             Thumb.Source = image;
             TxtName.Text = System.IO.Path.GetFileName(imagePath);
             Details.Visibility = showDetails ? Visibility.Visible : Visibility.Collapsed;
-            ThumbBox.CornerRadius = showDetails ? new CornerRadius(9, 9, 0, 0) : new CornerRadius(9);
+            _border = borderThickness;
+            Card.BorderThickness = new Thickness(borderThickness);
+            double inner = PreviewToastLogic.InnerCornerRadius(borderThickness);
+            ThumbBox.CornerRadius = showDetails ? new CornerRadius(inner, inner, 0, 0) : new CornerRadius(inner);
+            // 画像の角が枠の角丸からはみ出さないよう切り抜く
+            ThumbClip.SizeChanged += (_, _) => RoundedClip.Apply(ThumbClip, ThumbBox.CornerRadius);
 
             _normalOpacity = 1 - Math.Clamp(transparency, 0, OverlayAppearanceLogic.MaxTransparency) / 100.0;
             Card.Opacity = _normalOpacity;
@@ -109,7 +115,7 @@ namespace SCtoolGui
             Height = rect.Height + Math.Abs(dy);
             Card.Width = rect.Width;
             Card.Height = rect.Height;
-            Thumb.Height = rect.Height - (Details.Visibility == Visibility.Visible ? PreviewToastLogic.DetailsHeight : 0) - 2;
+            Thumb.Height = Math.Max(0, rect.Height - (Details.Visibility == Visibility.Visible ? PreviewToastLogic.DetailsHeight : 0) - _border * 2);
             System.Windows.Controls.Canvas.SetLeft(Card, rect.Left - Left);
             System.Windows.Controls.Canvas.SetTop(Card, rect.Top - Top);
         }
