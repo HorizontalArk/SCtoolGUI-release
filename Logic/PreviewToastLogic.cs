@@ -109,6 +109,26 @@ namespace SCtoolGui
         /// <summary>詳細を出すか（設定でオン、かつ読める幅があるとき）。</summary>
         public static bool ShowsDetails(bool detailsSetting, double width) => detailsSetting && width >= MinWidthForDetails;
 
+        /// <summary>
+        /// そのモニターで詳細を出せる一番小さい大きさ（%）。最大にしても足りなければ null。
+        /// 詳細がオンでも小さくて出さないとき、画面にそう知らせるのに使う。
+        /// </summary>
+        public static int? MinSizeForDetails(ScreenArea monitor)
+        {
+            for (int p = MinSizePercent; p <= MaxSizePercent; p++)
+                if (Width(p, monitor) >= MinWidthForDetails) return p;
+            return null;
+        }
+
+        /// <summary>詳細がオンなのに、小さくて出さないときの説明。出すとき・オフのときは null。</summary>
+        public static string? DetailsHiddenNote(bool detailsSetting, int sizePercent, ScreenArea monitor)
+        {
+            if (!detailsSetting || ShowsDetails(true, Width(sizePercent, monitor))) return null;
+            return MinSizeForDetails(monitor) is int min
+                ? $"この大きさでは詳細を出しません（このモニターでは {min}% 以上で出ます）"
+                : "このモニターでは小さすぎて詳細を出せません";
+        }
+
         /// <summary>通知の高さ（サムネイル＋詳細）。</summary>
         public static double Height(double width, bool showsDetails)
             => Math.Round(width / ThumbnailAspect) + (showsDetails ? DetailsHeight : 0);

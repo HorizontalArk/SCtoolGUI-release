@@ -106,6 +106,9 @@ namespace SCtoolGui
             Card.Opacity = 1 - Transparency / 100.0;
             Details.Visibility = details ? Visibility.Visible : Visibility.Collapsed;
             ThumbBox.CornerRadius = details ? new CornerRadius(9, 9, 0, 0) : new CornerRadius(9);
+            string? note = PreviewToastLogic.DetailsHiddenNote(ShowDetails, SizePercent, _monitor.Bounds);
+            TxtDetailsNote.Text = note ?? "";
+            TxtDetailsNote.Visibility = note == null ? Visibility.Collapsed : Visibility.Visible;
 
             var bnd = _monitor.Bounds;
             double thick = 4;

@@ -81,6 +81,8 @@ namespace SCtoolGui
                 };
             }
             finally { _suppressToastEvents = false; }
+            // 撮影対象のウィンドウは表示前に本体から渡されるので、表示してから確かめる
+            Loaded += (_, _) => UpdateToastDetailsNote();
         }
 
         private string SelectedToastAnimation => CmbToastAnimation.SelectedIndex switch
@@ -148,16 +150,39 @@ namespace SCtoolGui
 
         private void BtnPlaceToast_Click(object sender, RoutedEventArgs e) => StartToastPlacement();
 
+        /// <summary>選んでいるモニター（「撮影したウィンドウのモニター」なら撮影対象のあるモニター）。</summary>
+        private (string Name, MonitorEntry? Monitor) SelectedToastMonitor()
+        {
+            string name = (CmbToastMonitor.SelectedItem as ComboBoxItem)?.Tag as string ?? PreviewToastMonitor.Target;
+            var monitor = name == PreviewToastMonitor.Target
+                ? MonitorService.FromWindow(ToastTargetWindow?.Invoke() ?? IntPtr.Zero, this)
+                : MonitorService.Find(name, this);
+            return (name, monitor);
+        }
+
+        private void ToastDetailsNote_Changed(object sender, RoutedEventArgs e) => UpdateToastDetailsNote();
+
+        /// <summary>
+        /// 詳細がオンでも、選んだモニターでは小さくて出さないときに、そう知らせる。
+        /// （オンにしても何も出ず、壊れているように見えるため）
+        /// </summary>
+        private void UpdateToastDetailsNote()
+        {
+            if (!IsLoaded) return;
+            string? note = null;
+            if (SelectedToastMonitor().Monitor is MonitorEntry m)
+                note = PreviewToastLogic.DetailsHiddenNote(ChkToastDetails.IsChecked == true, (int)Math.Round(SldToastSize.Value), m.Bounds);
+            TxtToastDetailsNote.Text = note ?? "";
+            TxtToastDetailsNote.Visibility = note == null ? Visibility.Collapsed : Visibility.Visible;
+        }
+
         /// <summary>
         /// 配置モード：選んだモニター（「撮影したウィンドウのモニター」なら撮影対象のあるモニター）を暗くし、
         /// 通知の見本をドラッグで置く。決定したら位置を「カスタム」にして、その場で保存する。
         /// </summary>
         private bool StartToastPlacement()
         {
-            string monitorName = (CmbToastMonitor.SelectedItem as ComboBoxItem)?.Tag as string ?? PreviewToastMonitor.Target;
-            var monitor = monitorName == PreviewToastMonitor.Target
-                ? MonitorService.FromWindow(ToastTargetWindow?.Invoke() ?? IntPtr.Zero, this)
-                : MonitorService.Find(monitorName, this);
+            var (monitorName, monitor) = SelectedToastMonitor();
             if (monitor == null) return false;
 
             var draft = new PreviewToastSettingsDraft(

@@ -91,6 +91,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <TextBlock Grid.Row="0" Text="大きさ" VerticalAlignment="Center" Margin="0,0,12,6"/>
@@ -114,13 +115,17 @@
                 <CheckBox x:Name="ChkDetails" Grid.Row="4" Grid.ColumnSpan="3" Foreground="White" Margin="0,0,0,6"
                           Content="詳細を表示する（「保存しました」とファイル名）" Checked="Panel_Changed" Unchecked="Panel_Changed"/>
 
-                <TextBlock Grid.Row="5" Text="表示のしかた" VerticalAlignment="Center" Margin="0,0,12,0"/>
-                <ComboBox x:Name="CmbAnimation" Grid.Row="5" Grid.Column="1" SelectionChanged="Panel_Changed">
+                <!-- 詳細がオンでも、小さくて出さないときに知らせる -->
+                <TextBlock x:Name="TxtDetailsNote" Grid.Row="5" Grid.ColumnSpan="3" FontSize="12" Foreground="#FFFDE68A"
+                           TextWrapping="Wrap" Margin="20,-2,0,8" Visibility="Collapsed"/>
+
+                <TextBlock Grid.Row="6" Text="表示のしかた" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                <ComboBox x:Name="CmbAnimation" Grid.Row="6" Grid.Column="1" SelectionChanged="Panel_Changed">
                     <ComboBoxItem Content="スライドイン"/>
                     <ComboBoxItem Content="フェードイン"/>
                     <ComboBoxItem Content="なし"/>
                 </ComboBox>
-                <Button Grid.Row="5" Grid.Column="2" Content="試しに出す" Margin="8,0,0,0" Padding="10,4" Click="BtnTry_Click"/>
+                <Button Grid.Row="6" Grid.Column="2" Content="試しに出す" Margin="8,0,0,0" Padding="10,4" Click="BtnTry_Click"/>
             </Grid>
         </Border>
     </Canvas>

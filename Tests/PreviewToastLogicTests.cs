@@ -35,6 +35,24 @@ namespace SCtoolGui.Tests
             Assert.Equal(PreviewToastLogic.Height(320, false) + PreviewToastLogic.DetailsHeight, PreviewToastLogic.Height(320, true));
         }
 
+        [Fact]
+        public void 詳細を出せる一番小さい大きさ()
+        {
+            // 1920 幅では 10% = 192px で足りず、11% = 211px で出せる
+            Assert.Equal(11, PreviewToastLogic.MinSizeForDetails(Area));
+            Assert.Equal(PreviewToastLogic.MinSizePercent, PreviewToastLogic.MinSizeForDetails(new ScreenArea(0, 0, 3840, 2160)));
+            Assert.Null(PreviewToastLogic.MinSizeForDetails(new ScreenArea(0, 0, 400, 300)));
+        }
+
+        [Fact]
+        public void 詳細がオンでも小さくて出さないときだけ説明する()
+        {
+            Assert.Contains("11%", PreviewToastLogic.DetailsHiddenNote(true, 10, Area));
+            Assert.Null(PreviewToastLogic.DetailsHiddenNote(true, 11, Area));
+            Assert.Null(PreviewToastLogic.DetailsHiddenNote(false, 10, Area));
+            Assert.NotNull(PreviewToastLogic.DetailsHiddenNote(true, 40, new ScreenArea(0, 0, 400, 300)));
+        }
+
         [Theory]
         [InlineData(PreviewToastPosition.TopLeft, ScreenEdge.Left)]
         [InlineData(PreviewToastPosition.BottomRight, ScreenEdge.Right)]
