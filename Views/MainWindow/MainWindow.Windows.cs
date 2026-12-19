@@ -74,6 +74,27 @@ namespace SCtoolGui
         }
 
         /// <summary>
+        /// 設定を保存して、管理者として再起動する。確認は呼び出し側で済ませておく。
+        /// UAC をキャンセルされたら、通常の権限のまま動き続けて false を返す。
+        /// </summary>
+        private bool TryRestartAsAdmin()
+        {
+            _settingsManager.Save();
+
+            // 昇格インスタンスが単一起動ガードを取得できるよう、先に手放す。
+            SingleInstance.Release();
+            if (ProcessElevation.RelaunchAsAdmin())
+            {
+                Application.Current.Shutdown();
+                return true;
+            }
+
+            SingleInstance.TryAcquire();
+            Log(LogMessages.ElevationRestartCanceled);
+            return false;
+        }
+
+        /// <summary>
         /// 管理者権限で動く対象を選んだ時に、昇格するか確認する。
         /// 「はい」で管理者として再起動（この後アプリは終了）、「いいえ」で選択を元の対象に戻す。
         /// 戻り値 true = そのまま通常権限で選択を続行してよい / false = 中断（呼び出し側は return する）。
@@ -94,20 +115,9 @@ namespace SCtoolGui
                     _settingsManager.Current.Targets, selected.ExecutablePath, selected.Title);
                 _settingsManager.Current.LastSelectedTargetKey = t.Key;
                 _settingsManager.Current.LastSelectedWindow = selected.Title;
-                _settingsManager.Save();
 
-                // 昇格インスタンスが単一起動ガードを取得できるよう、先に手放す。
-                SingleInstance.Release();
-                if (ProcessElevation.RelaunchAsAdmin())
-                {
-                    Application.Current.Shutdown();
-                    return false;
-                }
-
-                // 昇格をキャンセルされた → ガードを取り直し、通常権限のまま選択を続行する
-                SingleInstance.TryAcquire();
-                Log(LogMessages.ElevationRestartCanceled);
-                return true;
+                // 昇格をキャンセルされたら、通常権限のまま選択を続行する
+                return !TryRestartAsAdmin();
             }
 
             // いいえ → 選択を元の対象に戻す（再帰的なイベント発火を避けるため一時的に購読解除）
