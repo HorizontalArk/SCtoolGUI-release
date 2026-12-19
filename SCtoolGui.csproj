@@ -13,7 +13,7 @@
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
   </PropertyGroup>
 
-  <!-- Debug ビルドは「開発版」として、リリース版と同時に起動できるよう識別子を分ける（Logic\AppIdentity.cs）。
+  <!-- Debug ビルドは「開発版」として、リリース版と同時に起動できるよう識別子を分ける（Logic\App\AppIdentity.cs）。
        配布用の Release ビルドには影響しない。 -->
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
     <DefineConstants>$(DefineConstants);SCTOOL_DEV</DefineConstants>
@@ -36,7 +36,7 @@
        InitializeComponent は Page 扱いでも生成されるので App のリソース読込は従来どおり。
        (Views\ 配下に置いた場合、SDKの既定アイテム解決が既にPage扱いにするため明示指定は不要) -->
   <ItemGroup>
-    <ApplicationDefinition Remove="Views\App.xaml" />
+    <ApplicationDefinition Remove="Views\App\App.xaml" />
   </ItemGroup>
 
   <!-- テストプロジェクトは独立してビルドするため、本体のコンパイル対象から除外する -->

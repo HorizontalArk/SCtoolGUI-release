@@ -6,7 +6,7 @@ $forbiddenFilePattern = '(^|/)(developer\.key|cut_settings\.json|\.env(\..+)?|.+
 $secretPattern = '-----BEGIN [A-Z ]*PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{36,}|\bgithub_pat_[A-Za-z0-9_]{50,}|\bAKIA[0-9A-Z]{16}\b|\bsk-[A-Za-z0-9_-]{32,}|\bxox[abprs]-[A-Za-z0-9-]{10,}'
 
 # 合言葉は平文を知らなくても、語ごとのハッシュを埋め込み値と比べれば見つけられる。
-$gateSource = [IO.File]::ReadAllText((Join-Path (Split-Path -Parent $PSScriptRoot) 'Logic/DeveloperModeGate.cs'))
+$gateSource = [IO.File]::ReadAllText((Join-Path (Split-Path -Parent $PSScriptRoot) 'Logic/App/DeveloperModeGate.cs'))
 $gateMatch = [regex]::Match($gateSource, 'ExpectedHashHex\s*=\s*"([0-9a-fA-F]{64})"')
 if (-not $gateMatch.Success) { throw 'DeveloperModeGate.cs から合言葉のハッシュを読み取れませんでした。secret-scan.ps1 を直してください' }
 $passphraseHash = $gateMatch.Groups[1].Value
