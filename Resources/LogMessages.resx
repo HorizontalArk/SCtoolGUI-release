@@ -139,6 +139,10 @@
   </data>
 
   <!-- ウィンドウ / 対象 -->
+  <data name="WindowNameCopied" xml:space="preserve">
+    <value>ウィンドウ名 {0} をコピーしました。</value>
+    <comment>{0}=ウィンドウ名(整形済)</comment>
+  </data>
   <data name="TargetCleared" xml:space="preserve">
     <value>{0} を対象から外しました。撮影するウィンドウを選んでください。</value>
     <comment>{0}=対象(整形済)</comment>

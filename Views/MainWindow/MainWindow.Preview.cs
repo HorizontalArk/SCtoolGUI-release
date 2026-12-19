@@ -84,6 +84,23 @@ namespace SCtoolGui
 
         private void UpdateTempPreview() => CaptureTempPreview(verbose: true);
 
+        /// <summary>
+        /// 一時プレビューを消す（対象の指定を外したとき）。保存した画像を表示しているときは、そのまま残す。
+        /// 画像のファイルも消し、指定を外したウィンドウの画像を後からコピーできないようにする。
+        /// </summary>
+        private void ClearTempPreview()
+        {
+            try { File.Delete(TempPreviewPath); }
+            catch (Exception ex) { Log(LogLevel.Warning, LogMessages.FileDeleteFailed(ex.Message)); }
+
+            if (!_isTempPreviewMode) return;
+            _isTempPreviewMode = false;
+            ImgPreview.Source = null;
+            UpdateCutOverlay(forceHide: true);
+            PreviewWatermarkBorder.Visibility = Visibility.Collapsed;
+            UpdateToolTips();
+        }
+
         /// <summary>カット境界線とオーバーレイの表示を現在の状態に合わせて更新する。</summary>
         private void UpdateCutOverlay(bool forceHide = false)
         {

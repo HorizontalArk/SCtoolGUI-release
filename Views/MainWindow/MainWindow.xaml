@@ -154,6 +154,7 @@
                               ToolTip="{x:Static local:UiText.Main_Target_ToolTip}">
                         <ComboBox.ContextMenu>
                             <ContextMenu Opened="TargetMenu_Opened">
+                                <MenuItem x:Name="MenuCopyTargetName" Header="{x:Static local:UiText.Main_CopyWindowName_Menu}" Click="MenuCopyTargetName_Click"/>
                                 <MenuItem x:Name="MenuClearTarget" Header="{x:Static local:UiText.Main_ClearTarget_Button}" Click="ClearTarget_Click"/>
                             </ContextMenu>
                         </ComboBox.ContextMenu>

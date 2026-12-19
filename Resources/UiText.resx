@@ -485,4 +485,9 @@
   <data name="Settings_ClearTargetOnStartup_ToolTip" xml:space="preserve"><value>オフの場合は、前回のウィンドウを引き継ぎます。
 管理者としての再起動と、アップデート後の再起動では外しません。</value></data>
   <data name="Settings_ShutterVolume_DisabledReason" xml:space="preserve"><value>シャッター音をオンにすると変更できます</value></data>
+  <data name="Main_CopyWindowName_Menu" xml:space="preserve"><value>ウィンドウ名をコピー</value></data>
+  <data name="Rename_PasteWindowName_Button" xml:space="preserve"><value>ウィンドウ名を貼り付け</value></data>
+  <data name="Rename_PasteWindowName_ToolTip" xml:space="preserve"><value>現在のウィンドウ名を入力欄に貼り付けます。OK を押すまでは確定しません。
+フォルダ名に使えない文字は「_」に置き換えます。</value></data>
+  <data name="Rename_PasteWindowName_DisabledReason" xml:space="preserve"><value>ウィンドウ名を取得できません</value></data>
 </root>

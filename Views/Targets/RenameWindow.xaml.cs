@@ -7,16 +7,24 @@ namespace SCtoolGui
     public partial class RenameWindow : Window
     {
         private readonly string _defaultName;
+        private readonly string _windowTitle;
 
         /// <summary>入力された登録名。OKで閉じた場合のみ有効。</summary>
         public string ResultName { get; private set; } = "";
 
         /// <param name="currentName">現在の登録名。</param>
         /// <param name="defaultName">「既定に戻す」で復元する名前（実行ファイル名由来）。</param>
-        public RenameWindow(string currentName, string defaultName)
+        /// <param name="windowTitle">「ウィンドウ名を貼り付け」で入れる、現在のウィンドウ名。分からなければ空。</param>
+        public RenameWindow(string currentName, string defaultName, string windowTitle)
         {
             InitializeComponent();
             _defaultName = defaultName;
+            _windowTitle = windowTitle;
+            if (windowTitle.Length == 0)
+            {
+                BtnPasteWindowName.IsEnabled = false;
+                BtnPasteWindowName.Opacity = 0.4;
+            }
 
             TxtName.Text = currentName;
             TxtName.SelectAll();
@@ -28,9 +36,16 @@ namespace SCtoolGui
             if (TxtError.Visibility == Visibility.Visible) TxtError.Visibility = Visibility.Collapsed;
         }
 
-        private void BtnReset_Click(object sender, RoutedEventArgs e)
+        private void BtnReset_Click(object sender, RoutedEventArgs e) => FillName(_defaultName);
+
+        // 登録名はフォルダ名にも使うので、使えない文字を置き換え、長すぎる分を切り詰めて入れる
+        private void BtnPasteWindowName_Click(object sender, RoutedEventArgs e) => FillName(FileNameUtil.ToSafeName(_windowTitle));
+
+        /// <summary>入力欄に名前を入れる。確定はしない（続けて直せるよう、全体を選んでおく）。</summary>
+        private void FillName(string name)
         {
-            TxtName.Text = _defaultName;
+            TxtError.Visibility = Visibility.Collapsed;
+            TxtName.Text = name;
             TxtName.SelectAll();
             TxtName.Focus();
         }
