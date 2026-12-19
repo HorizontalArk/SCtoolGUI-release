@@ -642,6 +642,13 @@ namespace SCtoolGui
                 UpdateOverlayToggle();
                 RefreshAppOverlay();
 
+                // 「今すぐ管理者として再起動」を押した場合は、設定画面で確認済み。
+                if (settingsWin.RestartAsAdminRequested)
+                {
+                    TryRestartAsAdmin();
+                    return;
+                }
+
                 // 「常に管理者として起動」を新たにONにした場合は、今すぐ再起動するか確認する。
                 if (_settingsManager.Current.AlwaysRunAsAdmin && !wasAlwaysAdmin
                     && !ProcessElevation.IsCurrentProcessElevated())
@@ -650,19 +657,7 @@ namespace SCtoolGui
                         "設定を反映するには管理者として再起動する必要があります。\n今すぐ再起動しますか？",
                         "管理者として再起動",
                         MessageBoxButton.YesNo, MessageBoxImage.Question);
-                    if (answer == MessageBoxResult.Yes)
-                    {
-                        _settingsManager.Save();
-                        SingleInstance.Release();
-                        if (ProcessElevation.RelaunchAsAdmin())
-                        {
-                            Application.Current.Shutdown();
-                        }
-                        else
-                        {
-                            SingleInstance.TryAcquire();
-                        }
-                    }
+                    if (answer == MessageBoxResult.Yes) TryRestartAsAdmin();
                 }
             }
         }

@@ -63,6 +63,11 @@ namespace SCtoolGui
             SldVolume.Value = settings.ShutterVolume * 100;
 
             ChkAlwaysRunAsAdmin.IsChecked = settings.AlwaysRunAsAdmin;
+            if (ProcessElevation.IsCurrentProcessElevated())
+            {
+                BtnRestartAsAdmin.IsEnabled = false;
+                BtnRestartAsAdmin.ToolTip = "すでに管理者として動いています。";
+            }
 
             CmbTheme.SelectedIndex = settings.Theme switch { "Light" => 1, "Dark" => 2, _ => 0 };
 
@@ -188,7 +193,28 @@ namespace SCtoolGui
             }
         }
 
-        private void BtnSave_Click(object sender, RoutedEventArgs e)
+        /// <summary>「今すぐ管理者として再起動」で確認に「はい」と答えたか。保存のあと、本体が再起動する。</summary>
+        public bool RestartAsAdminRequested { get; private set; }
+
+        private void BtnRestartAsAdmin_Click(object sender, RoutedEventArgs e)
+        {
+            string note = ChkAlwaysRunAsAdmin.IsChecked == true
+                ? "「常に管理者として起動する」がオンなので、次回からも管理者で起動します。"
+                : "管理者で動くのは今回だけです。次に起動したときは、通常の権限に戻ります。";
+            var answer = MessageBox.Show(this,
+                "この画面の変更を保存して、SCtool を管理者として再起動します。よろしいですか？\n\n" + note,
+                "管理者として再起動",
+                MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+            if (answer != MessageBoxResult.Yes) return;
+
+            RestartAsAdminRequested = true;
+            SaveAndClose();
+        }
+
+        private void BtnSave_Click(object sender, RoutedEventArgs e) => SaveAndClose();
+
+        /// <summary>この画面の内容を設定に書き込んで閉じる。</summary>
+        private void SaveAndClose()
         {
             _settings.SaveDirectory = TxtSaveDir.Text;
 
