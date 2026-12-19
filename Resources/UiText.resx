@@ -149,4 +149,59 @@
   <data name="Settings_DeveloperStatus_Label" xml:space="preserve"><value>状態:</value></data>
   <data name="Common_Save" xml:space="preserve"><value>保存</value></data>
   <data name="Common_Cancel" xml:space="preserve"><value>キャンセル</value></data>
+
+  <!-- MainWindow.xaml -->
+  <data name="Main_UpdateAvailable_Message" xml:space="preserve"><value>新しいアップデートがあります。</value></data>
+  <data name="Main_Update_Button" xml:space="preserve"><value>更新して再起動</value></data>
+  <data name="Main_Target_Title" xml:space="preserve"><value>ウィンドウ指定</value></data>
+  <data name="Main_Target_ToolTip" xml:space="preserve"><value>キャプチャ対象のウィンドウを選択します</value></data>
+  <data name="Main_Target_Placeholder" xml:space="preserve"><value>撮影するウィンドウを選んでください</value></data>
+  <data name="Main_RenameTarget_ToolTip" xml:space="preserve"><value>このアプリの登録名を変更します
+保存フォルダ名にも使われます</value></data>
+  <data name="Main_RenameTarget_Button" xml:space="preserve"><value>名前変更</value></data>
+  <data name="Common_NoTarget_DisabledReason" xml:space="preserve"><value>先に撮影するウィンドウを選んでください</value></data>
+  <data name="Main_AlwaysOnTop_Label" xml:space="preserve"><value>最前面固定</value></data>
+  <data name="Main_AlwaysOnTop_ToolTip" xml:space="preserve"><value>選択したウィンドウを常に他の画面より手前に表示します</value></data>
+  <data name="Main_TopCut_Label" xml:space="preserve"><value>上部カット</value></data>
+  <data name="Main_TopCut_ToolTip" xml:space="preserve"><value>キャプチャ時に画像の上部を指定ピクセル分カットして保存します</value></data>
+  <data name="Main_TopCutPixels_ToolTip" xml:space="preserve"><value>カットするピクセル数
+・ホイール回転で増減
+・ダブルクリックで 0 にリセット</value></data>
+  <data name="Main_WindowStatus_Loading" xml:space="preserve"><value>ウィンドウ状態: 取得中...</value></data>
+  <data name="Main_SavePath_Label" xml:space="preserve"><value>現在の保存先: </value></data>
+  <data name="Main_Settings_ToolTip" xml:space="preserve"><value>ホットキーや保存先などの詳細設定を開きます</value></data>
+  <data name="Main_OpenFolder_ToolTip" xml:space="preserve"><value>画像の保存先フォルダをエクスプローラーで開きます</value></data>
+  <data name="Main_OpenFolder_Button" xml:space="preserve"><value>フォルダ</value></data>
+  <data name="Main_OpenFolderDropdown_Name" xml:space="preserve"><value>開くフォルダを選ぶ</value></data>
+  <data name="Main_OpenFolderDropdown_ToolTip" xml:space="preserve"><value>開くフォルダを選びます</value></data>
+  <data name="Main_OpenParentFolder_Menu" xml:space="preserve"><value>親フォルダを開く（すべてのアプリの保存先）</value></data>
+  <data name="Main_OverlayVisible_Name" xml:space="preserve"><value>オーバーレイの表示</value></data>
+  <data name="Main_ToastVisible_Name" xml:space="preserve"><value>プレビュー通知の表示</value></data>
+  <data name="Common_TakeScreenshot" xml:space="preserve"><value>スクリーンショットを撮る</value></data>
+  <data name="Main_LogExpand_ToolTip" xml:space="preserve"><value>ログを展開／折りたたむ</value></data>
+  <data name="Main_Preview_Title" xml:space="preserve"><value>プレビュー</value></data>
+  <data name="Main_PopoutPreview_ToolTip" xml:space="preserve"><value>プレビューを本体から切り離し、常に最前面の小さなウィンドウで表示します</value></data>
+  <data name="Main_TogglePreviewOrientation_ToolTip" xml:space="preserve"><value>プレビューの縦／横を切り替えます</value></data>
+  <data name="Main_TogglePreviewOrientation_Button" xml:space="preserve"><value>縦⇄横</value></data>
+  <data name="Main_TempPreview_Watermark" xml:space="preserve"><value>一時プレビュー (未保存)</value></data>
+  <data name="Main_ImageDeleted_Message" xml:space="preserve"><value>画像を削除しました</value></data>
+  <data name="Common_RefreshPreview_ToolTip" xml:space="preserve"><value>現在のウィンドウの最新状態を一時プレビューとして再取得します</value></data>
+  <data name="Main_RefreshPreview_Button" xml:space="preserve"><value>更新</value></data>
+  <data name="Common_OpenLastImage_ToolTip" xml:space="preserve"><value>最後に保存した画像を既定のアプリで開きます</value></data>
+  <data name="Common_Open" xml:space="preserve"><value>開く</value></data>
+  <data name="Common_NoImage_DisabledReason" xml:space="preserve"><value>まだ画像が保存されていません</value></data>
+  <data name="Common_CopyDefault_ToolTip" xml:space="preserve"><value>既定の対象をクリップボードにコピーします</value></data>
+  <data name="Common_Copy" xml:space="preserve"><value>コピー</value></data>
+  <data name="Common_CopyDropdown_ToolTip" xml:space="preserve"><value>コピーする対象を選びます</value></data>
+  <data name="Common_CopyFreshPreview_Menu" xml:space="preserve"><value>最新のプレビューを取得してコピー</value></data>
+  <data name="Common_CopyTempPreview_Menu" xml:space="preserve"><value>一時プレビューをコピー</value></data>
+  <data name="Common_CopyLastSaved_Menu" xml:space="preserve"><value>最後に保存した画像をコピー</value></data>
+  <data name="Common_DeleteLastImage_ToolTip" xml:space="preserve"><value>最後に保存した画像をPCから完全に削除します</value></data>
+  <data name="Common_Delete" xml:space="preserve"><value>削除</value></data>
+  <data name="Main_PreviewPoppedOut_Message" xml:space="preserve"><value>プレビューはポップアウトウィンドウに表示中</value></data>
+  <data name="Main_DockPreview_ToolTip" xml:space="preserve"><value>ポップアウトウィンドウを閉じて、プレビューを本体に戻します</value></data>
+  <data name="Main_DockPreview_Button" xml:space="preserve"><value>戻す</value></data>
+  <data name="Main_UpdatePreparing_Message" xml:space="preserve"><value>アップデートを準備しています…</value></data>
+  <data name="Main_UpdateRestart_Message" xml:space="preserve"><value>完了すると自動で再起動します。しばらくお待ちください。</value></data>
+  <data name="Main_UpdateDownloading_Initial" xml:space="preserve"><value>ダウンロード中… 0%</value></data>
 </root>
