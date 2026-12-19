@@ -60,6 +60,14 @@
             </Setter>
         </Style>
 
+        <!-- タブの中の区切りの見出し -->
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="0,8,0,10"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+        </Style>
+
         <!-- パネルは無効にしても中のラベルが薄くならないので、全体を薄くする -->
         <Style x:Key="DimWhenDisabled" TargetType="StackPanel">
             <Style.Triggers>
@@ -115,6 +123,8 @@
             <TabItem Header="{x:Static local:UiText.Settings_Tab_Basic}" Style="{StaticResource ThemedTab}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,8,8,4">
                     <StackPanel>
+                        <!-- ElementName で結び付けた項目は、ほかのタブの同じ項目と連動する（値を持つのは結び付けた先） -->
+                        <TextBlock Text="{x:Static local:UiText.Settings_Basic_Save_Title}" Style="{StaticResource SectionTitle}"/>
                         <TextBlock Text="{x:Static local:UiText.Settings_SaveDirectory_Label}" Margin="0,0,0,5"/>
                         <Grid Margin="0,0,0,15">
                             <Grid.ColumnDefinitions>
@@ -125,6 +135,18 @@
                             <Button Content="{x:Static local:UiText.Common_Browse}" Grid.Column="1" Margin="5,0,0,0" Padding="10,0" Click="BtnBrowse_Click"/>
                         </Grid>
 
+                        <CheckBox x:Name="ChkSaveInWindowFolder" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_SaveInTargetFolder_Label}" Margin="0,0,0,10"
+                                  ToolTip="{x:Static local:UiText.Settings_SaveInTargetFolder_ToolTip}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock Text="{x:Static local:UiText.Settings_SaveFormat_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox Width="190" SelectedIndex="{Binding SelectedIndex, ElementName=CmbSaveFormat, Mode=TwoWay}"
+                                      ToolTip="{x:Static local:UiText.Settings_SaveFormat_ToolTip}">
+                                <ComboBoxItem Content="{x:Static local:UiText.Settings_SaveFormat_Jpeg}"/>
+                                <ComboBoxItem Content="PNG"/>
+                            </ComboBox>
+                        </StackPanel>
+
+                        <TextBlock Text="{x:Static local:UiText.Settings_Basic_Capture_Title}" Style="{StaticResource SectionTitle}"/>
                         <TextBlock Text="{x:Static local:UiText.Settings_Hotkey_Label}" Margin="0,0,0,5"/>
                         <!-- Fluentテーマの CheckBox は MinWidth が大きく、Ctrl/Shift/Alt とキー選択を
                              横一列に並べると窓からはみ出してキー選択が見切れる。そのため次の行に分ける。 -->
@@ -138,11 +160,41 @@
                             <ComboBox x:Name="CmbKey" Width="80" MinHeight="28" VerticalContentAlignment="Center"/>
                         </StackPanel>
 
+                        <CheckBox Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_AutoCopy_Label}" Margin="0,0,0,10"
+                                  IsChecked="{Binding IsChecked, ElementName=ChkAutoCopyClipboard, Mode=TwoWay}"/>
+
+                        <TextBlock Text="{x:Static local:UiText.Settings_Basic_Display_Title}" Style="{StaticResource SectionTitle}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock Text="{x:Static local:UiText.Settings_Theme_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox Width="190" SelectedIndex="{Binding SelectedIndex, ElementName=CmbTheme, Mode=TwoWay}">
+                                <ComboBoxItem Content="{x:Static local:UiText.Settings_Theme_System}"/>
+                                <ComboBoxItem Content="{x:Static local:UiText.Settings_Theme_Light}"/>
+                                <ComboBoxItem Content="{x:Static local:UiText.Settings_Theme_Dark}"/>
+                            </ComboBox>
+                        </StackPanel>
                         <CheckBox x:Name="ChkAppTopmost" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_AppTopmost_Label}" Margin="0,0,0,10"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock Text="{x:Static local:UiText.Settings_Basic_OverlayMode_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox Width="200" SelectedIndex="{Binding SelectedIndex, ElementName=CmbOverlayMode, Mode=TwoWay}"
+                                      ToolTip="{x:Static local:UiText.Settings_OverlayMode_ToolTip}">
+                                <ComboBoxItem Content="{x:Static local:UiText.Common_ShowMode_Off}"/>
+                                <ComboBoxItem Content="{x:Static local:UiText.Common_ShowMode_MinimizedOnly}"/>
+                                <ComboBoxItem Content="{x:Static local:UiText.Common_ShowMode_Always}"/>
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                            <TextBlock Text="{x:Static local:UiText.Settings_Basic_ToastMode_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <ComboBox Width="200" SelectedIndex="{Binding SelectedIndex, ElementName=CmbToastMode, Mode=TwoWay}"
+                                      ToolTip="{x:Static local:UiText.Settings_ToastMode_ToolTip}">
+                                <ComboBoxItem Content="{x:Static local:UiText.Common_ShowMode_Off}"/>
+                                <ComboBoxItem Content="{x:Static local:UiText.Common_ShowMode_MinimizedOnly}"/>
+                                <ComboBoxItem Content="{x:Static local:UiText.Common_ShowMode_Always}"/>
+                            </ComboBox>
+                        </StackPanel>
 
-                        <CheckBox x:Name="ChkSaveInWindowFolder" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_SaveInTargetFolder_Label}" Margin="0,0,0,10"
-                                  ToolTip="{x:Static local:UiText.Settings_SaveInTargetFolder_ToolTip}"/>
-
+                        <TextBlock Text="{x:Static local:UiText.Settings_Basic_Startup_Title}" Style="{StaticResource SectionTitle}"/>
+                        <CheckBox x:Name="ChkClearTargetOnStartup" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_ClearTargetOnStartup_Label}" Margin="0,0,0,10"
+                                  ToolTip="{x:Static local:UiText.Settings_ClearTargetOnStartup_ToolTip}"/>
                         <CheckBox x:Name="ChkAlwaysRunAsAdmin" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_AlwaysRunAsAdmin_Label}" Margin="0,0,0,10"
                                   ToolTip="{x:Static local:UiText.Settings_AlwaysRunAsAdmin_ToolTip}"/>
                         <!-- 今回だけ管理者で使いたいとき用。すでに管理者なら押せない -->
@@ -187,9 +239,6 @@
                                 <ComboBoxItem Content="{x:Static local:UiText.Settings_FileNameOrder_TimeFirst}"/>
                             </ComboBox>
                         </StackPanel>
-
-                        <CheckBox x:Name="ChkClearTargetOnStartup" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_ClearTargetOnStartup_Label}" Margin="0,0,0,10"
-                                  ToolTip="{x:Static local:UiText.Settings_ClearTargetOnStartup_ToolTip}"/>
 
                         <CheckBox x:Name="ChkResetSettingsOnWindowChange" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_ResetCutOnSwitch_Label}" Margin="0,0,0,10"/>
 

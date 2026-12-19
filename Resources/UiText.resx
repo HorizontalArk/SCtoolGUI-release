@@ -490,4 +490,12 @@
   <data name="Rename_PasteWindowName_ToolTip" xml:space="preserve"><value>現在のウィンドウ名を入力欄に貼り付けます。OK を押すまでは確定しません。
 フォルダ名に使えない文字は「_」に置き換えます。</value></data>
   <data name="Rename_PasteWindowName_DisabledReason" xml:space="preserve"><value>ウィンドウ名を取得できません</value></data>
+
+  <!-- 詳細設定「基本」の見出しと、ほかのタブと連動する項目 -->
+  <data name="Settings_Basic_Save_Title" xml:space="preserve"><value>保存</value></data>
+  <data name="Settings_Basic_Capture_Title" xml:space="preserve"><value>撮影</value></data>
+  <data name="Settings_Basic_Display_Title" xml:space="preserve"><value>表示</value></data>
+  <data name="Settings_Basic_Startup_Title" xml:space="preserve"><value>起動</value></data>
+  <data name="Settings_Basic_OverlayMode_Label" xml:space="preserve"><value>オーバーレイ:</value></data>
+  <data name="Settings_Basic_ToastMode_Label" xml:space="preserve"><value>プレビュー通知:</value></data>
 </root>
