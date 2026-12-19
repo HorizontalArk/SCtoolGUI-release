@@ -255,4 +255,9 @@
   <data name="Overlay_Position_Menu" xml:space="preserve"><value>位置</value></data>
   <data name="Overlay_PlaceCustom_Menu" xml:space="preserve"><value>カスタム位置を設定...</value></data>
   <data name="Overlay_ToastVisible_Menu" xml:space="preserve"><value>表示する</value></data>
+
+  <!-- PreviewPopoutWindow.xaml -->
+  <data name="Popout_Title" xml:space="preserve"><value>SCtool プレビュー</value></data>
+  <data name="Popout_ShowToolbar_ToolTip" xml:space="preserve"><value>ボタンを表示</value></data>
+  <data name="Popout_HideToolbar_ToolTip" xml:space="preserve"><value>ボタンを隠す（プレビューのみ表示）</value></data>
 </root>

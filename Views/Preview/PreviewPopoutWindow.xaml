@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:SCtoolGui"
-        Title="SCtool プレビュー" Width="440" Height="340" MinWidth="240" MinHeight="150"
+        Title="{x:Static local:UiText.Popout_Title}" Width="440" Height="340" MinWidth="240" MinHeight="150"
         Topmost="True" ShowInTaskbar="True" WindowStartupLocation="Manual">
 
     <Window.Resources>
@@ -43,14 +43,14 @@
                 <!-- 折りたたみ中だけ出す、ボタン行を戻すつまみ。画像に重ならないよう画像の下に専用の行を持つ -->
                 <Button x:Name="BtnExpandToolbar" Grid.Row="2" HorizontalAlignment="Center"
                         Width="46" Height="16" MinHeight="0" Padding="0" Margin="0,4,0,0" Opacity="0.75"
-                        Visibility="Collapsed" Click="BtnToggleToolbar_Click" ToolTip="ボタンを表示">
+                        Visibility="Collapsed" Click="BtnToggleToolbar_Click" ToolTip="{x:Static local:UiText.Popout_ShowToolbar_ToolTip}">
                     <TextBlock Style="{StaticResource Icon}" Text="&#xE70E;" FontSize="10"/>
                 </Button>
 
                 <DockPanel x:Name="ToolbarRow" Grid.Row="1" Margin="0,8,0,0" LastChildFill="False">
                     <Button DockPanel.Dock="Left" Style="{StaticResource IconButton}" Width="28"
                             Background="Transparent" BorderThickness="0"
-                            Click="BtnToggleToolbar_Click" ToolTip="ボタンを隠す（プレビューのみ表示）">
+                            Click="BtnToggleToolbar_Click" ToolTip="{x:Static local:UiText.Popout_HideToolbar_ToolTip}">
                         <TextBlock Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="11"/>
                     </Button>
                     <Border DockPanel.Dock="Left" Width="1" Margin="2,6,8,6"
@@ -58,50 +58,50 @@
 
                     <Grid DockPanel.Dock="Left">
                         <Button x:Name="BtnRefresh" Style="{StaticResource IconButton}"
-                                Click="BtnRefresh_Click" ToolTip="現在のウィンドウの最新状態を一時プレビューとして再取得します">
+                                Click="BtnRefresh_Click" ToolTip="{x:Static local:UiText.Common_RefreshPreview_ToolTip}">
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE72C;"/>
                         </Button>
-                        <local:DisabledMask Target="{Binding ElementName=BtnRefresh}" ToolTip="先に撮影するウィンドウを選んでください"/>
+                        <local:DisabledMask Target="{Binding ElementName=BtnRefresh}" ToolTip="{x:Static local:UiText.Common_NoTarget_DisabledReason}"/>
                     </Grid>
                     <Grid DockPanel.Dock="Left">
                         <Button x:Name="BtnOpen" Style="{StaticResource IconButton}"
-                                Click="BtnOpen_Click" ToolTip="最後に保存した画像を既定のアプリで開きます">
+                                Click="BtnOpen_Click" ToolTip="{x:Static local:UiText.Common_OpenLastImage_ToolTip}">
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE8E5;"/>
                         </Button>
-                        <local:DisabledMask Target="{Binding ElementName=BtnOpen}" ToolTip="まだ画像が保存されていません"/>
+                        <local:DisabledMask Target="{Binding ElementName=BtnOpen}" ToolTip="{x:Static local:UiText.Common_NoImage_DisabledReason}"/>
                     </Grid>
                     <Grid DockPanel.Dock="Left">
                         <Button x:Name="BtnCopy" Style="{StaticResource IconButton}" Margin="0"
-                                Click="BtnCopy_Click" ToolTip="既定の対象をクリップボードにコピーします">
+                                Click="BtnCopy_Click" ToolTip="{x:Static local:UiText.Common_CopyDefault_ToolTip}">
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE8C8;"/>
                         </Button>
                         <local:DisabledMask x:Name="CopyDisabledMask" Target="{Binding ElementName=BtnCopy}"/>
                     </Grid>
                     <Button x:Name="BtnCopyDropdown" DockPanel.Dock="Left" Style="{StaticResource IconButton}" Width="20"
-                            Click="BtnCopyDropdown_Click" ToolTip="コピーする対象を選びます">
+                            Click="BtnCopyDropdown_Click" ToolTip="{x:Static local:UiText.Common_CopyDropdown_ToolTip}">
                         <TextBlock Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="9"/>
                         <Button.ContextMenu>
                             <ContextMenu>
-                                <MenuItem x:Name="MenuCopyFresh" Header="最新のプレビューを取得してコピー" Click="MenuCopyFresh_Click"/>
-                                <MenuItem Header="一時プレビューをコピー" Click="MenuCopyTemp_Click"/>
-                                <MenuItem x:Name="MenuCopyLastSaved" Header="最後に保存した画像をコピー" Click="MenuCopyLastSaved_Click"/>
+                                <MenuItem x:Name="MenuCopyFresh" Header="{x:Static local:UiText.Common_CopyFreshPreview_Menu}" Click="MenuCopyFresh_Click"/>
+                                <MenuItem Header="{x:Static local:UiText.Common_CopyTempPreview_Menu}" Click="MenuCopyTemp_Click"/>
+                                <MenuItem x:Name="MenuCopyLastSaved" Header="{x:Static local:UiText.Common_CopyLastSaved_Menu}" Click="MenuCopyLastSaved_Click"/>
                             </ContextMenu>
                         </Button.ContextMenu>
                     </Button>
                     <Grid DockPanel.Dock="Left">
                         <Button x:Name="BtnDelete" Style="{StaticResource IconButton}"
-                                Click="BtnDelete_Click" ToolTip="最後に保存した画像をPCから完全に削除します">
+                                Click="BtnDelete_Click" ToolTip="{x:Static local:UiText.Common_DeleteLastImage_ToolTip}">
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE74D;"
                                        Foreground="{DynamicResource SystemFillColorCriticalBrush}"/>
                         </Button>
-                        <local:DisabledMask Target="{Binding ElementName=BtnDelete}" ToolTip="まだ画像が保存されていません"/>
+                        <local:DisabledMask Target="{Binding ElementName=BtnDelete}" ToolTip="{x:Static local:UiText.Common_NoImage_DisabledReason}"/>
                     </Grid>
 
                     <Grid DockPanel.Dock="Right">
                         <Button x:Name="BtnCapture" Style="{StaticResource IconButton}" Width="44" Margin="0"
                                 Background="{DynamicResource AccentFillColorDefaultBrush}"
                                 Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
-                                Click="BtnCapture_Click" ToolTip="スクリーンショットを撮る">
+                                Click="BtnCapture_Click" ToolTip="{x:Static local:UiText.Common_TakeScreenshot}">
                             <TextBlock Text="&#xE722;" FontSize="16">
                                 <TextBlock.Style>
                                     <!-- 無効のときの色は、本体の撮影ボタンと揃える -->
@@ -116,7 +116,7 @@
                                 </TextBlock.Style>
                             </TextBlock>
                         </Button>
-                        <local:DisabledMask Target="{Binding ElementName=BtnCapture}" ToolTip="先に撮影するウィンドウを選んでください"/>
+                        <local:DisabledMask Target="{Binding ElementName=BtnCapture}" ToolTip="{x:Static local:UiText.Common_NoTarget_DisabledReason}"/>
                     </Grid>
                 </DockPanel>
             </Grid>
