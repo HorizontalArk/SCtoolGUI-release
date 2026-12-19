@@ -14,6 +14,7 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $root
 . (Join-Path $PSScriptRoot 'secret-scan.ps1')
+. (Join-Path $PSScriptRoot 'writing-scan.ps1')
 $failures = New-Object System.Collections.Generic.List[string]
 
 function Write-Check([string]$Name, [string[]]$Problems) {
@@ -41,6 +42,11 @@ if ($Tag) {
         }
     }
 }
+
+# ===== README とリリースノートの言い回し =====
+$documents = @('README.md')
+if ($Tag) { $documents += "release-notes/$Tag.md" }
+Show-WritingIssue $root $documents
 
 # ===== 秘密情報・個人設定の混入 =====
 $files = @((& git -c core.quotepath=false ls-files) | Where-Object { $_ })
