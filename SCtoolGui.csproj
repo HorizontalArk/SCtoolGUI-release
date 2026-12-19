@@ -11,7 +11,7 @@
     <StartupObject>SCtoolGui.Program</StartupObject>
     <!-- WPF標準Fluentテーマ(ThemeMode)は実験的APIのため、その診断を抑制する -->
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
-    <!-- 規約(CLAUDE.md)の防波堤。セキュリティの静的解析をすべて有効にし、警告が1つでもあればビルドを失敗させる。 -->
+    <!-- 開発規約の防波堤。セキュリティの静的解析をすべて有効にし、警告が1つでもあればビルドを失敗させる。 -->
     <AnalysisModeSecurity>All</AnalysisModeSecurity>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <!-- パッケージの脆弱性は、ある日突然ビルドできなくならないよう警告にとどめ、リリース前チェックで止める。 -->
