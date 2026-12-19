@@ -143,8 +143,8 @@ namespace SCtoolGui
 
             // ▽ボタン自体は常に有効。
             SetButtonEnabled(BtnCopyDropdown, true);
-            if (MenuCopyLastSaved != null) MenuCopyLastSaved.IsEnabled = hasLastCapture;
-            if (MenuCopyFreshPreview != null) MenuCopyFreshPreview.IsEnabled = hasTarget;
+            MenuCopyLastSaved?.SetEnabled(hasLastCapture, UiText.Common_NoImage_DisabledReason);
+            MenuCopyFreshPreview?.SetEnabled(hasTarget, UiText.Common_NoTarget_DisabledReason);
 
             // プレビュー画像はダブルクリックで開けるため、保存画像があるときだけ手のひらカーソルにする。
             PreviewContentGrid.Cursor = hasLastCapture ? Cursors.Hand : Cursors.Arrow;

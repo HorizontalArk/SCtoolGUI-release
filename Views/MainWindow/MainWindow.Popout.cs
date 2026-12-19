@@ -332,9 +332,10 @@ namespace SCtoolGui
             var s = _settingsManager.Current;
             var placement = OverlayPlacementResolver.Resolve(
                 s.OverlayMonitor, s.OverlayPosition, s.OverlayCustomX, s.OverlayCustomY, s.OverlayCustomAspect, this);
-            bool copyEnabled = CopyButtonState.IsMainCopyEnabled(CopyTargetResolver.Parse(s.CopySource), HasLastCapture, CurrentTarget != null);
+            var copySource = CopyTargetResolver.Parse(s.CopySource);
+            bool copyEnabled = CopyButtonState.IsMainCopyEnabled(copySource, HasLastCapture, CurrentTarget != null);
             // 詳細設定を開いている間は、そちらの編集と食い違わないよう位置は変えさせない
-            _appOverlay.SetMenuState(CurrentTarget != null, HasLastCapture, copyEnabled, placement.EffectivePosition, _overlayDraft == null,
+            _appOverlay.SetMenuState(CurrentTarget != null, HasLastCapture, copyEnabled, CopyDisabledReason(copySource), placement.EffectivePosition, _overlayDraft == null,
                 PreviewToastLogic.ShouldShowToggle(s.PreviewToastMode), !_toastHiddenByUser);
         }
 

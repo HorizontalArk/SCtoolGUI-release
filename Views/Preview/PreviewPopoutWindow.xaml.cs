@@ -51,8 +51,8 @@ namespace SCtoolGui
             SetEnabled(BtnDelete, hasImage);
             SetEnabled(BtnCapture, hasTarget);
             SetEnabled(BtnRefresh, hasTarget);
-            MenuCopyLastSaved.IsEnabled = hasImage;
-            MenuCopyFresh.IsEnabled = hasTarget;
+            MenuCopyLastSaved.SetEnabled(hasImage, UiText.Common_NoImage_DisabledReason);
+            MenuCopyFresh.SetEnabled(hasTarget, UiText.Common_NoTarget_DisabledReason);
         }
 
         private static void SetEnabled(Control c, bool enabled)

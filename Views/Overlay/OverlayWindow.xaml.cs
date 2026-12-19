@@ -116,23 +116,22 @@ namespace SCtoolGui
         /// <param name="hasTarget">撮影対象が指定されているか（撮影）。</param>
         /// <param name="hasImage">最後に保存した画像があるか（画像を開く・削除）。</param>
         /// <param name="copyEnabled">コピーできるか（既定のコピー対象しだい）。</param>
+        /// <param name="copyDisabledReason">コピーできないときの理由。</param>
         /// <param name="position">いまの位置（チェックを付ける）。</param>
         /// <param name="positionEditable">位置を変えられるか（詳細設定を開いている間は変えない）。</param>
         /// <param name="toastToggleable">通知の表示を切り替えられるか（通知を使う設定のときだけ）。</param>
         /// <param name="toastShown">通知を出しているか（一時的に止めていないか）。</param>
-        public void SetMenuState(bool hasTarget, bool hasImage, bool copyEnabled, string position, bool positionEditable,
+        public void SetMenuState(bool hasTarget, bool hasImage, bool copyEnabled, string copyDisabledReason, string position, bool positionEditable,
             bool toastToggleable, bool toastShown)
         {
-            MenuCapture.IsEnabled = hasTarget;
-            MenuOpenImage.IsEnabled = hasImage;
-            MenuDelete.IsEnabled = hasImage;
-            MenuCopy.IsEnabled = copyEnabled;
-            MenuPosition.IsEnabled = positionEditable;
-            MenuToast.IsEnabled = positionEditable;
-            MenuToastVisible.IsEnabled = toastToggleable;
+            MenuCapture.SetEnabled(hasTarget, UiText.Common_NoTarget_DisabledReason);
+            MenuOpenImage.SetEnabled(hasImage, UiText.Common_NoImage_DisabledReason);
+            MenuDelete.SetEnabled(hasImage, UiText.Common_NoImage_DisabledReason);
+            MenuCopy.SetEnabled(copyEnabled, copyDisabledReason);
+            MenuPosition.SetEnabled(positionEditable, UiText.Overlay_SettingsOpen_DisabledReason);
+            MenuToast.SetEnabled(positionEditable, UiText.Overlay_SettingsOpen_DisabledReason);
+            MenuToastVisible.SetEnabled(toastToggleable, UiText.Overlay_ToastVisible_DisabledReason);
             MenuToastVisible.IsChecked = toastToggleable && toastShown;
-            MenuToastVisible.ToolTip = toastToggleable ? null : UiText.Overlay_ToastVisible_DisabledReason;
-            ToolTipService.SetShowOnDisabled(MenuToastVisible, true);
             foreach (var item in MenuPosition.Items)
             {
                 if (item is MenuItem mi && mi.Tag is string tag)

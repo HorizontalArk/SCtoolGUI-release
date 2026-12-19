@@ -54,14 +54,17 @@ namespace SCtoolGui
             string? appFolder = CurrentAppFolder;
             bool exists = appFolder != null && Directory.Exists(appFolder);
 
-            // 登録名の「_」がアクセスキーとして消えないよう、文字列ではなく TextBlock で渡す
             string appText = appFolder == null
                 ? UiText.Main_OpenAppFolder_NoTarget
                 : string.Format(UiText.Main_OpenAppFolder_Menu, CurrentFolderName) + (exists ? "" : UiText.Main_OpenAppFolder_NotYetSuffix);
-            MenuOpenAppFolder.Header = new TextBlock { Text = appText };
-            MenuOpenAppFolder.IsEnabled = exists;
+            // 登録名の「_」がアクセスキーとして消えないよう、重ねて書く。
+            // TextBlock で渡すと、無効のときの文字色が届かず、押せるように見えてしまう
+            MenuOpenAppFolder.Header = appText.Replace("_", "__");
+            MenuOpenAppFolder.SetEnabled(exists, appFolder == null
+                ? UiText.Common_NoTarget_DisabledReason : UiText.Common_FolderMissing_DisabledReason);
 
-            MenuOpenParentFolder.IsEnabled = Directory.Exists(_settingsManager.Current.SaveDirectory);
+            MenuOpenParentFolder.SetEnabled(
+                Directory.Exists(_settingsManager.Current.SaveDirectory), UiText.Common_FolderMissing_DisabledReason);
         }
 
         /// <summary>

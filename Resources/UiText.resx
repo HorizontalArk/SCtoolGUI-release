@@ -472,4 +472,9 @@
   <data name="Rename_Empty_Error" xml:space="preserve"><value>登録名を入力してください。</value></data>
   <data name="Rename_InvalidChars_Error" xml:space="preserve"><value>フォルダ名に使えない文字が含まれています: \ / : * ? " &lt; &gt; |</value></data>
   <data name="Rename_TooLong_Error" xml:space="preserve"><value>登録名が長すぎます（最大{0}文字）。</value></data>
+
+  <!-- 押せない理由 -->
+  <data name="Common_FolderMissing_DisabledReason" xml:space="preserve"><value>フォルダがまだありません</value></data>
+  <data name="Common_ToastBorderOff_DisabledReason" xml:space="preserve"><value>縁を付けると変更できます</value></data>
+  <data name="Overlay_SettingsOpen_DisabledReason" xml:space="preserve"><value>詳細設定を開いている間は変更できません</value></data>
 </root>
