@@ -133,6 +133,7 @@ namespace SCtoolGui
         /// </summary>
         private void PlaceToastCustomFromMenu()
         {
+            if (IsPlacementOpen) return;
             var s = _settingsManager.Current;
             bool fixedMonitor = s.PreviewToastMonitor != PreviewToastMonitor.Target;
             var monitor = fixedMonitor

@@ -29,6 +29,10 @@ namespace SCtoolGui
         [DllImport("user32.dll", SetLastError = true)]
         private static extern bool SetWindowPos(IntPtr hWnd, IntPtr hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
 
+        [DllImport("user32.dll")]
+        private static extern bool EnableWindow(IntPtr hWnd, bool bEnable);
+
+        private const int WM_ENABLE = 0x000A;
         private const uint WDA_EXCLUDEFROMCAPTURE = 0x00000011;
         private const int GWL_EXSTYLE = -20;
         private const long WS_EX_TOOLWINDOW = 0x00000080;
@@ -39,6 +43,22 @@ namespace SCtoolGui
         private const uint SWP_NOACTIVATE = 0x0010;
 
         private static IntPtr HandleOf(Window window) => new WindowInteropHelper(window).Handle;
+
+        /// <summary>
+        /// 本体がダイアログ（詳細設定や確認など）を出している間も、このウィンドウを操作できるようにする。
+        /// WPF の ShowDialog は、同じアプリのほかのウィンドウをすべて操作不能にする。最前面のウィンドウが
+        /// ダイアログに重なると、動かすこともできず行き詰まるため。OnSourceInitialized で呼ぶ。
+        /// </summary>
+        public static void KeepUsableDuringDialogs(Window window)
+        {
+            HwndSource.FromHwnd(HandleOf(window))?.AddHook((IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled) =>
+            {
+                // 操作不能にされたら、その処理が終わってから元に戻す
+                if (msg == WM_ENABLE && wParam == IntPtr.Zero)
+                    window.Dispatcher.BeginInvoke(() => EnableWindow(hwnd, true));
+                return IntPtr.Zero;
+            });
+        }
 
         /// <summary>画面キャプチャから除外する。非対応の OS では何もしない（写り込むだけで動作は続ける）。</summary>
         public static void ExcludeFromCapture(Window window) => ExcludeFromCapture(HandleOf(window));

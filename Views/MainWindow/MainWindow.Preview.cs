@@ -331,6 +331,9 @@ namespace SCtoolGui
 
         private void BtnDeleteFile_Click(object sender, RoutedEventArgs e) => DeleteLastCapture(this);
 
+        /// <summary>出している削除の確認。出していなければ null。</summary>
+        private DeleteConfirmWindow? _deleteConfirm;
+
         /// <summary>
         /// 最後に保存した画像を削除する。確認ダイアログは押した側のウィンドウ（本体かポップアウトウィンドウ）の前に出す。
         /// 本体が最小化中でもポップアウトウィンドウから削除できるよう、owner を呼び出し側で選ぶ。
@@ -339,14 +342,29 @@ namespace SCtoolGui
         {
             if (!HasLastCapture) return;
 
-            // 何が消えるのかを目で確かめられるよう、削除対象のプレビュー付きで確認する
-            var dialog = new DeleteConfirmWindow(_lastCapturedPath) { Owner = owner };
+            // 確認を出している間も、ポップアウトやオーバーレイから削除を押せる。二重に出さない
+            if (_deleteConfirm != null)
+            {
+                _deleteConfirm.Activate();
+                return;
+            }
 
-            if (dialog.ShowDialog() == true) {
+            // 確認を出している間に撮影すると、最後に保存した画像が変わる。確認画面に出した画像だけを消す
+            string path = _lastCapturedPath;
+
+            // 何が消えるのかを目で確かめられるよう、削除対象のプレビュー付きで確認する
+            _deleteConfirm = new DeleteConfirmWindow(path) { Owner = owner };
+            bool confirmed;
+            try { confirmed = _deleteConfirm.ShowDialog() == true; }
+            finally { _deleteConfirm = null; }
+
+            if (confirmed) {
                 try {
-                    string fileName = Path.GetFileName(_lastCapturedPath);
-                    File.Delete(_lastCapturedPath);
-                    Log(LogLevel.Success, LogMessages.FileDeleted(fileName));
+                    File.Delete(path);
+                    Log(LogLevel.Success, LogMessages.FileDeleted(Path.GetFileName(path)));
+
+                    // 新しく撮影していれば、画面に出ているのはそちらなので触らない
+                    if (_lastCapturedPath != path) return;
 
                     ImgPreview.Source = null;
                     UpdateCutOverlay(forceHide: true);

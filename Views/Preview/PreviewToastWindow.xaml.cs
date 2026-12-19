@@ -75,6 +75,7 @@ namespace SCtoolGui
             base.OnSourceInitialized(e);
             OwnWindowHelper.MakeNoActivateToolWindow(this);
             OwnWindowHelper.ExcludeFromCapture(this);
+            OwnWindowHelper.KeepUsableDuringDialogs(this);
         }
 
         /// <summary>
