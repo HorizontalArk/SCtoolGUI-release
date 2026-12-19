@@ -21,6 +21,18 @@ public class DialogTests
         Assert.NotEqual(true, result);
     });
 
+    [Fact]
+    public void 通知の配置モードの見た目を画像に残す() => HiddenDesktop.Run(() =>
+    {
+        var main = Ui.OpenMain();
+        var monitor = MonitorService.GetAll(main).First();
+        var window = PreviewToastPlacementWindow.Create(monitor, PreviewToastSettingsDraft.From(TestData.Load()),
+            TestData.CreateImage("sample.png", TargetWindow.Color), sampleIsTemp: false, overlay: null, dpiScale: 1);
+        window.Show();
+        HiddenDesktop.Settle();
+        Ui.Screenshot(window, "toast-placement");
+    });
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
