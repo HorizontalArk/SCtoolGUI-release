@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Windows;
@@ -714,7 +713,7 @@ namespace SCtoolGui
         private void HlnkUpdateDetails_Click(object sender, RoutedEventArgs e)
         {
             if (sender is not Hyperlink { NavigateUri: Uri uri }) return;
-            try { Process.Start(new ProcessStartInfo(uri.ToString()) { UseShellExecute = true }); }
+            try { ExternalLauncher.Open(uri.ToString()); }
             catch (Exception ex) { Log(LogLevel.Warning, LogMessages.OpenLinkFailed(ex.Message)); }
         }
 

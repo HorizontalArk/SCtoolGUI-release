@@ -71,6 +71,8 @@ namespace SCtoolGui
         public static string SettingsSaveFailed => Get(nameof(SettingsSaveFailed));
         public static string SettingsLoadFailed(string backupPath) => Format(nameof(SettingsLoadFailed), backupPath);
         public static string SettingsLoadFailedNoBackup => Get(nameof(SettingsLoadFailedNoBackup));
+        public static string OpenImageFailed(string detail) => Format(nameof(OpenImageFailed), detail);
+        public static string OpenFolderFailed(string detail) => Format(nameof(OpenFolderFailed), detail);
         public static string OpenLinkFailed(string detail) => Format(nameof(OpenLinkFailed), detail);
         public static string SettingsUpdated => Get(nameof(SettingsUpdated));
         public static string IconTaskbarConvertFailed(string detail) => Format(nameof(IconTaskbarConvertFailed), detail);
