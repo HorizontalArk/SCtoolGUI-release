@@ -230,4 +230,21 @@
   <data name="Wizard_Toast_Title" xml:space="preserve"><value>撮影後のプレビュー通知</value></data>
   <data name="Wizard_Toast_Description" xml:space="preserve"><value>撮影したとき、撮った画像を画面の端に小さく出します。位置や大きさは設定で変えられます。</value></data>
   <data name="Wizard_Finish_Button" xml:space="preserve"><value>完了</value></data>
+
+  <!-- PreviewToastPlacementWindow.xaml -->
+  <data name="ToastPlacement_Title" xml:space="preserve"><value>プレビュー通知の配置</value></data>
+  <data name="ToastPlacement_ActualPosition" xml:space="preserve"><value>実際はここに出ます</value></data>
+  <data name="Common_ToastSaved_Title" xml:space="preserve"><value>保存しました</value></data>
+  <data name="ToastPlacement_Instruction" xml:space="preserve"><value>通知をドラッグして置き場所を決めてください</value></data>
+  <data name="ToastPlacement_EdgeNote" xml:space="preserve"><value>通知は一番近い画面の端にくっつき、端に沿って動きます</value></data>
+  <data name="Common_Placement_KeyHelp" xml:space="preserve"><value>Enter・ダブルクリック：決定（すぐ保存されます）　　Esc：取り消し</value></data>
+  <data name="Common_Placement_Commit" xml:space="preserve"><value>決定</value></data>
+  <data name="Common_Placement_Cancel" xml:space="preserve"><value>取り消し</value></data>
+  <data name="ToastPlacement_Size_Label" xml:space="preserve"><value>大きさ</value></data>
+  <data name="ToastPlacement_Transparency_Label" xml:space="preserve"><value>透明度</value></data>
+  <data name="ToastPlacement_Overlap_Label" xml:space="preserve"><value>重なったとき</value></data>
+  <data name="ToastPlacement_Details_Label" xml:space="preserve"><value>詳細を表示する（「保存しました」とファイル名）</value></data>
+  <data name="ToastPlacement_Border_Label" xml:space="preserve"><value>縁</value></data>
+  <data name="ToastPlacement_Animation_Label" xml:space="preserve"><value>表示のしかた</value></data>
+  <data name="ToastPlacement_Try_Button" xml:space="preserve"><value>試しに出す</value></data>
 </root>
