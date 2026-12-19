@@ -1,8 +1,8 @@
 ﻿# 秘密情報の検出。pre-release-check.ps1 と pre-push-check.ps1 から読み込んで使う。
 # 検出できるのは開発者モードの合言葉と、代表的な形式の鍵・トークンだけ。
 
-# .gitignore の「秘密情報」と揃える
-$forbiddenFilePattern = '(^|/)(developer\.key|cut_settings\.json|\.env(\..+)?|.+\.(pfx|p12|pem|snk))$'
+# .gitignore の「秘密情報」「AI 向けの開発規約」と揃える
+$forbiddenFilePattern = '(^|/)(developer\.key|CLAUDE(\.local)?\.md|\.claude/.+|cut_settings\.json|\.env(\..+)?|.+\.(pfx|p12|pem|snk))$'
 $secretPattern = '-----BEGIN [A-Z ]*PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{36,}|\bgithub_pat_[A-Za-z0-9_]{50,}|\bAKIA[0-9A-Z]{16}\b|\bsk-[A-Za-z0-9_-]{32,}|\bxox[abprs]-[A-Za-z0-9-]{10,}'
 
 # 合言葉は平文を知らなくても、語ごとのハッシュを埋め込み値と比べれば見つけられる。

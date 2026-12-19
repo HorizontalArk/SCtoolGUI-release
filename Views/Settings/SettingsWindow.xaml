@@ -362,6 +362,11 @@
 
             <!-- ===== プレビュー通知タブ ===== -->
             <TabItem Header="プレビュー通知" Style="{StaticResource ThemedTab}">
+                <DockPanel>
+                <!-- どの項目を変えているときでも押せるよう、スクロールの外に置く -->
+                <Button DockPanel.Dock="Bottom" HorizontalAlignment="Left" Margin="4,8,0,4" Padding="12,5"
+                        Content="通知をプレビュー" Click="BtnPreviewToast_Click"
+                        ToolTip="いまの設定で通知を試しに出します（保存前の変更も反映します）。&#x0a;続けて押すと、続けて撮ったときの動きも確かめられます。"/>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,8,8,4">
                     <StackPanel>
                         <!-- 撮影後のプレビュー通知：撮った画像を画面の端に一時的に出す（Windows の通知のような小さなカード） -->
@@ -487,6 +492,7 @@
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
+                </DockPanel>
             </TabItem>
 
             <!-- ===== 開発者タブ ===== 開発者モードON時のみ表示 -->

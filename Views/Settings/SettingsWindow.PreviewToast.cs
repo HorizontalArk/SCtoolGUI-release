@@ -25,6 +25,9 @@ namespace SCtoolGui
         /// <summary>そのモニターに出ているオーバーレイの丸ボタンの場所。本体が渡す。</summary>
         public Func<MonitorEntry, ScreenArea?>? OverlayRectOn;
 
+        /// <summary>「通知をプレビュー」で出している見本。撮影後の本番の通知とは別に扱う。</summary>
+        private readonly PreviewToastPresenter _samplePresenter = new();
+
         private string _toastCustomEdge = "Right";
         private double? _toastCustomAlong;
         private int _prevToastPositionIndex;
@@ -90,6 +93,9 @@ namespace SCtoolGui
             finally { _suppressToastEvents = false; }
             // 撮影対象のウィンドウは表示前に本体から渡されるので、表示してから確かめる
             Loaded += (_, _) => UpdateToastDetailsNote();
+            // 見本はクリックしても何も開かず、閉じるだけにする
+            _samplePresenter.Clicked += t => t.Dismiss();
+            Closed += (_, _) => _samplePresenter.CloseAll();
         }
 
         private string SelectedToastAnimation => CmbToastAnimation.SelectedIndex switch
@@ -109,34 +115,48 @@ namespace SCtoolGui
             }
         }
 
-        private void SavePreviewToast()
+        /// <summary>この画面で選んでいる内容を設定に書き込む。保存と、保存前のプレビューの両方で使う。</summary>
+        private void WritePreviewToastTo(AppSettings s)
         {
-            _settings.PreviewToastMode = CmbToastMode.SelectedIndex switch
+            s.PreviewToastMode = CmbToastMode.SelectedIndex switch
             {
                 0 => PreviewToastMode.Off,
                 2 => PreviewToastMode.Always,
                 _ => PreviewToastMode.MinimizedOnly,
             };
-            _settings.PreviewToastShowWhenPoppedOut = ChkToastPopout.IsChecked == true;
-            _settings.PreviewToastMonitor = (CmbToastMonitor.SelectedItem as ComboBoxItem)?.Tag as string ?? PreviewToastMonitor.Target;
-            _settings.PreviewToastPosition = SelectedToastPosition;
-            _settings.PreviewToastCustomEdge = _toastCustomEdge;
-            _settings.PreviewToastCustomAlong = _toastCustomAlong;
-            _settings.PreviewToastSize = (int)Math.Round(SldToastSize.Value);
-            _settings.PreviewToastTransparency = (int)Math.Round(SldToastTransparency.Value);
-            _settings.PreviewToastShowDetails = ChkToastDetails.IsChecked == true;
-            _settings.PreviewToastShowBorder = ChkToastBorder.IsChecked == true;
-            _settings.PreviewToastBorderWidth = (int)Math.Round(SldToastBorderWidth.Value);
-            _settings.PreviewToastAvoidOverlay = CmbToastOverlap.SelectedIndex != 1;
-            _settings.PreviewToastAnimation = SelectedToastAnimation;
-            _settings.PreviewToastDuration = (int)Math.Round(SldToastDuration.Value);
-            _settings.PreviewToastBurst = CmbToastBurst.SelectedIndex == 1 ? PreviewToastBurst.Stack : PreviewToastBurst.Replace;
-            _settings.PreviewToastClick = CmbToastClick.SelectedIndex switch
+            s.PreviewToastShowWhenPoppedOut = ChkToastPopout.IsChecked == true;
+            s.PreviewToastMonitor = (CmbToastMonitor.SelectedItem as ComboBoxItem)?.Tag as string ?? PreviewToastMonitor.Target;
+            s.PreviewToastPosition = SelectedToastPosition;
+            s.PreviewToastCustomEdge = _toastCustomEdge;
+            s.PreviewToastCustomAlong = _toastCustomAlong;
+            s.PreviewToastSize = (int)Math.Round(SldToastSize.Value);
+            s.PreviewToastTransparency = (int)Math.Round(SldToastTransparency.Value);
+            s.PreviewToastShowDetails = ChkToastDetails.IsChecked == true;
+            s.PreviewToastShowBorder = ChkToastBorder.IsChecked == true;
+            s.PreviewToastBorderWidth = (int)Math.Round(SldToastBorderWidth.Value);
+            s.PreviewToastAvoidOverlay = CmbToastOverlap.SelectedIndex != 1;
+            s.PreviewToastAnimation = SelectedToastAnimation;
+            s.PreviewToastDuration = (int)Math.Round(SldToastDuration.Value);
+            s.PreviewToastBurst = CmbToastBurst.SelectedIndex == 1 ? PreviewToastBurst.Stack : PreviewToastBurst.Replace;
+            s.PreviewToastClick = CmbToastClick.SelectedIndex switch
             {
                 1 => PreviewToastClick.OpenFolder,
                 2 => PreviewToastClick.None,
                 _ => PreviewToastClick.OpenImage,
             };
+        }
+
+        /// <summary>
+        /// 「通知をプレビュー」：いま選んでいる内容（保存前）で、通知を試しに出す。
+        /// 「表示しない」を選んでいても出す。続けて押すと、差し替え・積み重ねも試せる。
+        /// </summary>
+        private void BtnPreviewToast_Click(object sender, RoutedEventArgs e)
+        {
+            if (SelectedToastMonitor().Monitor is not MonitorEntry monitor) return;
+            var draft = new AppSettings();
+            WritePreviewToastTo(draft);
+            _samplePresenter.Show(ToastSamplePath, draft, monitor, OverlayRectOn?.Invoke(monitor),
+                VisualTreeHelper.GetDpi(this).DpiScaleX, isSample: true);
         }
 
         /// <summary>「カスタム」を選んだのに置いた位置がまだ無ければ、その場で配置モードにする。取り消したら元に戻す。</summary>

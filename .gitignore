@@ -40,3 +40,8 @@ developer.key
 
 # セキュリティ確認の結果・未対応の弱点のメモは docs/security/ に置く（上の docs/ で除外済み）。
 # チェックの仕組み自体（scripts/ と .github/workflows/）は秘密を含まないので管理対象にする。
+
+# AI 向けの開発規約。作業中に書き足されるため、意図しない情報が公開されないよう含めない。
+CLAUDE.md
+CLAUDE.local.md
+.claude/
