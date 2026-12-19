@@ -5,7 +5,7 @@
   release.yml が公開の前に必ず実行する。タグを打つ前に手元でも実行できる:
     powershell -ExecutionPolicy Bypass -File scripts\pre-release-check.ps1 -Tag v1.2.3
   -Tag を省くとリリースノートの確認だけを飛ばす。
-  混入チェックの対象は Git 管理下の現在のファイルで、過去の履歴は見ない。
+  混入チェックの対象は Git 管理下の現在のファイルで、過去の履歴は見ない（push 前に pre-push-check.ps1 が見る）。
 #>
 param([string]$Tag = '')
 
@@ -13,6 +13,7 @@ $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location -LiteralPath $root
+. (Join-Path $PSScriptRoot 'secret-scan.ps1')
 $failures = New-Object System.Collections.Generic.List[string]
 
 function Write-Check([string]$Name, [string[]]$Problems) {
@@ -35,18 +36,8 @@ if ($Tag) {
 $files = @((& git -c core.quotepath=false ls-files) | Where-Object { $_ })
 if ($LASTEXITCODE -ne 0 -or $files.Count -eq 0) { throw 'Git 管理下のファイル一覧を取得できませんでした' }
 
-$forbidden = '(^|/)(developer\.key|cut_settings\.json|\.env(\..+)?|.+\.(pfx|p12|pem|snk))$'
-Write-Check '公開してはいけないファイル' @($files | Where-Object { $_ -match $forbidden })
+Write-Check '公開してはいけないファイル' @($files | Where-Object { Test-ForbiddenFile $_ })
 
-# 合言葉は平文を知らなくても、語ごとのハッシュを埋め込み値と比べれば見つけられる。
-$gate = [IO.File]::ReadAllText((Join-Path $root 'Logic/DeveloperModeGate.cs'))
-$m = [regex]::Match($gate, 'ExpectedHashHex\s*=\s*"([0-9a-fA-F]{64})"')
-if (-not $m.Success) { throw 'DeveloperModeGate.cs から合言葉のハッシュを読み取れませんでした。このスクリプトを直してください' }
-$expected = $m.Groups[1].Value
-
-$secretPattern = '-----BEGIN [A-Z ]*PRIVATE KEY-----|\bgh[pousr]_[A-Za-z0-9]{36,}|\bgithub_pat_[A-Za-z0-9_]{50,}|\bAKIA[0-9A-Z]{16}\b|\bsk-[A-Za-z0-9_-]{32,}|\bxox[abprs]-[A-Za-z0-9-]{10,}'
-$sha = [System.Security.Cryptography.SHA256]::Create()
-$seen = @{}
 $problems = @()
 foreach ($f in $files) {
     if ($f -match '\.(ico|mp3|png|jpg)$') { continue }
@@ -55,18 +46,7 @@ foreach ($f in $files) {
     $n = 0
     foreach ($line in [IO.File]::ReadAllLines($path)) {
         $n++
-        # ログに値そのものを出さないよう、場所だけを示す
-        if ($line -match $secretPattern) { $problems += "${f}:$n 鍵やトークンらしい文字列" }
-        # 行全体・空白区切り・引用符区切り・記号を除いた語のどれかが合言葉なら検出する
-        $candidates = @($line.Trim()) + ($line -split '\s+') + ($line -split '["''`]') + ($line -split '[^A-Za-z0-9_\-]+')
-        foreach ($c in $candidates) {
-            if ($c.Length -lt 6) { continue }
-            if (-not $seen.ContainsKey($c)) {
-                $hex = [BitConverter]::ToString($sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($c))) -replace '-', ''
-                $seen[$c] = ($hex -eq $expected)
-            }
-            if ($seen[$c]) { $problems += "${f}:$n 開発者モードの合言葉" }
-        }
+        foreach ($kind in @(Find-Secret $line)) { $problems += "${f}:$n $kind" }
     }
 }
 Write-Check '秘密情報の混入' @($problems | Select-Object -Unique)
