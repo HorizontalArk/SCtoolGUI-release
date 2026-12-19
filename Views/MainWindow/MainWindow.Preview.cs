@@ -1,5 +1,4 @@
 using System;
-using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Input;
@@ -235,9 +234,9 @@ namespace SCtoolGui
 
         private void OpenImage(string path)
         {
-            if (File.Exists(path)) {
-                Process.Start(new ProcessStartInfo(path) { UseShellExecute = true });
-            }
+            if (!File.Exists(path)) return;
+            try { ExternalLauncher.Open(path); }
+            catch (Exception ex) { Log(LogLevel.Error, LogMessages.OpenImageFailed(ex.Message)); }
         }
 
         private void BtnOpenFile_Click(object sender, RoutedEventArgs e)

@@ -1,4 +1,4 @@
-using System.Diagnostics;
+using System;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -37,8 +37,8 @@ namespace SCtoolGui
         {
             if (Directory.Exists(path))
             {
-                // 引用しないと、カンマを含むパスが引数の区切りとみなされて別の場所が開く
-                Process.Start("explorer.exe", $"\"{path}\"");
+                try { ExternalLauncher.OpenFolder(path); }
+                catch (Exception ex) { Log(LogLevel.Error, LogMessages.OpenFolderFailed(ex.Message)); }
             }
             else
             {

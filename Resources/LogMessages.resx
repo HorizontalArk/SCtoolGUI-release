@@ -199,6 +199,14 @@
   <data name="SettingsLoadFailedNoBackup" xml:space="preserve">
     <value>設定ファイルを読み込めなかったため、初期設定で起動しました。元のファイルの控えを残せるまで、設定は保存されません。</value>
   </data>
+  <data name="OpenImageFailed" xml:space="preserve">
+    <value>画像を開けませんでした（{0}）。</value>
+    <comment>{0}=詳細</comment>
+  </data>
+  <data name="OpenFolderFailed" xml:space="preserve">
+    <value>フォルダを開けませんでした（{0}）。</value>
+    <comment>{0}=詳細</comment>
+  </data>
   <data name="OpenLinkFailed" xml:space="preserve">
     <value>リンクを開けませんでした（{0}）。</value>
     <comment>{0}=詳細</comment>
