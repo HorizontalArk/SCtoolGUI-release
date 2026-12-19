@@ -117,11 +117,18 @@ namespace SCtoolGui
         ///   ・コピー本体     … 既定対象が LastSaved かつ保存画像が無いときだけ無効
         ///                      （TempPreview/FreshPreview 既定なら保存前でも使えるので有効）。
         ///   ・▽ボタン       … 常に有効（メニューを開くため）。
-        ///   ・▽の各項目      … 「最後に保存した画像」だけ保存画像に連動、他は常に有効。
+        ///   ・▽の各項目      … 「最後に保存した画像」は保存画像に、「最新のプレビュー」は対象の指定に連動。
+        ///   ・撮影／更新／名前変更／最前面固定 … 対象が指定されていなければ無効。
         /// </summary>
         private void UpdateActionButtonsState()
         {
             bool hasLastCapture = HasLastCapture;
+            bool hasTarget = CurrentTarget != null;
+
+            SetButtonEnabled(BtnCapture, hasTarget);
+            SetButtonEnabled(BtnRefreshPreview, hasTarget);
+            SetButtonEnabled(BtnRenameTarget, hasTarget);
+            SetButtonEnabled(ChkAlwaysOnTop, hasTarget);
 
             // 開く・削除は保存画像に連動。無効時は対応マスクを出して禁止カーソルを見せる。
             SetButtonEnabled(BtnOpenFile, hasLastCapture, BtnOpenFileDisableMask);
@@ -129,19 +136,20 @@ namespace SCtoolGui
 
             // コピー本体は既定対象と保存画像の有無で判定。
             var defaultTarget = CopyTargetResolver.Parse(_settingsManager.Current.CopySource);
-            bool copyEnabled = CopyButtonState.IsMainCopyEnabled(defaultTarget, hasLastCapture);
+            bool copyEnabled = CopyButtonState.IsMainCopyEnabled(defaultTarget, hasLastCapture, hasTarget);
             // マスクの幅・高さは XAML で BtnCopyClipboard へバインド済みなので、可視状態だけ切り替える。
             SetButtonEnabled(BtnCopyClipboard, copyEnabled, BtnCopyClipboardDisableMask);
 
-            // ▽ボタン自体は常に有効。メニュー項目のうち「最後に保存した画像」だけ保存画像に連動。
+            // ▽ボタン自体は常に有効。
             SetButtonEnabled(BtnCopyDropdown, true);
             if (MenuCopyLastSaved != null) MenuCopyLastSaved.IsEnabled = hasLastCapture;
+            if (MenuCopyFreshPreview != null) MenuCopyFreshPreview.IsEnabled = hasTarget;
 
             // プレビュー画像はダブルクリックで開けるため、保存画像があるときだけ手のひらカーソルにする。
             PreviewContentGrid.Cursor = hasLastCapture ? Cursors.Hand : Cursors.Arrow;
 
             // ポップアウトウィンドウのボタンも同じ判定で揃える
-            _popout?.SetActionStates(hasLastCapture, copyEnabled, hasLastCapture, hasLastCapture);
+            _popout?.SetActionStates(hasLastCapture, copyEnabled, hasTarget);
         }
 
         /// <summary>

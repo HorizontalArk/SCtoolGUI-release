@@ -42,13 +42,16 @@ namespace SCtoolGui
         /// <summary>表示中のプレビュー画像部分を手放す（本体へ戻すため）。</summary>
         public void DetachPreview() => PreviewHost.Child = null;
 
-        /// <summary>保存画像の有無などに合わせて、ボタンの有効/無効を本体と揃える。</summary>
-        public void SetActionStates(bool openEnabled, bool copyEnabled, bool deleteEnabled, bool lastSavedMenuEnabled)
+        /// <summary>保存画像や撮影対象の有無に合わせて、ボタンの有効/無効を本体と揃える。</summary>
+        public void SetActionStates(bool hasImage, bool copyEnabled, bool hasTarget)
         {
-            SetEnabled(BtnOpen, openEnabled);
+            SetEnabled(BtnOpen, hasImage);
             SetEnabled(BtnCopy, copyEnabled);
-            SetEnabled(BtnDelete, deleteEnabled);
-            MenuCopyLastSaved.IsEnabled = lastSavedMenuEnabled;
+            SetEnabled(BtnDelete, hasImage);
+            SetEnabled(BtnCapture, hasTarget);
+            SetEnabled(BtnRefresh, hasTarget);
+            MenuCopyLastSaved.IsEnabled = hasImage;
+            MenuCopyFresh.IsEnabled = hasTarget;
         }
 
         private static void SetEnabled(Control c, bool enabled)

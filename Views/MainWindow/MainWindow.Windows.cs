@@ -145,6 +145,7 @@ namespace SCtoolGui
             RefreshWindowList();
             UpdateCurrentSavePathDisplay();
             UpdateFolderButton();
+            UpdateActionButtonsState();
         }
 
         /// <summary>
@@ -239,6 +240,7 @@ namespace SCtoolGui
                 MaybeAutoSwitchOrientation(target);
             }
             UpdateWindowStatus();
+            UpdateActionButtonsState();
         }
 
         /// <summary>ウィンドウ切替時に、対象画像の向きに応じて自動切替（Off/Prompt/Force）を行う。</summary>

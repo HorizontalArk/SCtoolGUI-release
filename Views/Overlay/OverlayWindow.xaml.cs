@@ -113,15 +113,17 @@ namespace SCtoolGui
         /// <summary>
         /// 右クリックメニューの有効/無効とチェックを、本体の状態に合わせる（Menu_Opened から本体経由で呼ばれる）。
         /// </summary>
+        /// <param name="hasTarget">撮影対象が指定されているか（撮影）。</param>
         /// <param name="hasImage">最後に保存した画像があるか（画像を開く・削除）。</param>
         /// <param name="copyEnabled">コピーできるか（既定のコピー対象しだい）。</param>
         /// <param name="position">いまの位置（チェックを付ける）。</param>
         /// <param name="positionEditable">位置を変えられるか（詳細設定を開いている間は変えない）。</param>
         /// <param name="toastToggleable">通知の表示を切り替えられるか（通知を使う設定のときだけ）。</param>
         /// <param name="toastShown">通知を出しているか（一時的に止めていないか）。</param>
-        public void SetMenuState(bool hasImage, bool copyEnabled, string position, bool positionEditable,
+        public void SetMenuState(bool hasTarget, bool hasImage, bool copyEnabled, string position, bool positionEditable,
             bool toastToggleable, bool toastShown)
         {
+            MenuCapture.IsEnabled = hasTarget;
             MenuOpenImage.IsEnabled = hasImage;
             MenuDelete.IsEnabled = hasImage;
             MenuCopy.IsEnabled = copyEnabled;
