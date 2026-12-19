@@ -19,7 +19,7 @@
 
 ## インストール
 
-[Releases](https://github.com/HorizontalArk/SCtoolGUI-release/releases) から最新の `Setup.exe` をダウンロードして実行してください。ユーザー領域にインストールされます。デスクトップとスタートメニューのショートカットは、初回起動時のセットアップで作るかどうかを選べます。
+[Releases](https://github.com/HorizontalArk/SCtoolGUI-release/releases) から最新の `Setup.exe` をダウンロードして実行してください。ユーザー領域にインストールされます。デスクトップとスタートメニューのショートカットは、初回起動時のセットアップで作成するかどうかを選択できます。
 
 新しいバージョンが出た場合は、アプリ内の「更新」通知からワンクリックで更新できます。
 
