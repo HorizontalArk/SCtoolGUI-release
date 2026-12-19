@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:SCtoolGui"
-        Title="{x:Static local:UiText.Settings_Title}" Width="560" Height="560" ResizeMode="CanMinimize" WindowStartupLocation="CenterOwner">
+        Title="{x:Static local:UiText.Settings_Title}" Width="560" Height="560" MinWidth="560" MinHeight="560" ResizeMode="CanResize" WindowStartupLocation="CenterOwner">
     <Window.Resources>
         <local:InverseBoolConverter x:Key="InverseBoolConverter"/>
 
