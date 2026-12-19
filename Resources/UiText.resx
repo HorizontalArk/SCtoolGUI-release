@@ -280,4 +280,8 @@
   <!-- DeleteConfirmWindow.xaml -->
   <data name="DeleteConfirm_Title" xml:space="preserve"><value>画像の削除確認</value></data>
   <data name="DeleteConfirm_Message" xml:space="preserve"><value>次の画像ファイルをPCから完全に削除しますか？（ごみ箱には移動しません）</value></data>
+
+  <!-- PreviewToastWindow.xaml -->
+  <data name="Toast_Title" xml:space="preserve"><value>SCtool プレビュー通知</value></data>
+  <data name="Toast_Sample_Badge" xml:space="preserve"><value>プレビュー</value></data>
 </root>
