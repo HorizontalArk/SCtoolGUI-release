@@ -82,7 +82,7 @@
 
   <!-- ホットキー -->
   <data name="HotkeyRegisterFailedInUse" xml:space="preserve">
-    <value>ホットキーを登録できませんでした。他のアプリに使われている可能性があります。詳細設定で別のキーに変更してください。</value>
+    <value>ホットキーを登録できませんでした。他のアプリで使用されている可能性があります。詳細設定で別のキーに変更してください。</value>
   </data>
   <data name="HotkeyRegisterFailed" xml:space="preserve">
     <value>ホットキーの登録に失敗しました。</value>
@@ -144,7 +144,7 @@
     <comment>{0}=ウィンドウ名(整形済)</comment>
   </data>
   <data name="TargetCleared" xml:space="preserve">
-    <value>{0} を対象から外しました。撮影するウィンドウを選んでください。</value>
+    <value>{0} を対象から外しました。撮影するウィンドウを選択してください。</value>
     <comment>{0}=対象(整形済)</comment>
   </data>
   <data name="TargetIsElevated" xml:space="preserve">
@@ -175,7 +175,7 @@
     <value>{0} は最小化されているため、操作をキャンセルしました。</value>
   </data>
   <data name="TopmostBlocked" xml:space="preserve">
-    <value>{0} の最前面化をOSにブロックされました(Error:{1})。対象アプリの権限が強いか、仕様により操作できません。SCtoolを管理者として実行すると解決する場合があります。</value>
+    <value>{0} を最前面に固定できませんでした（エラー番号: {1}）。対象アプリの権限が高いか、アプリの仕様により操作できません。SCtool を管理者として実行すると解決する場合があります。</value>
     <comment>{0}=対象名(整形済), {1}=エラーコード</comment>
   </data>
   <data name="NoTargetSelected" xml:space="preserve">
@@ -244,7 +244,7 @@
 
   <!-- プレビュー通知 -->
   <data name="ToastHidden" xml:space="preserve">
-    <value>プレビュー通知を一時的に止めました。</value>
+    <value>プレビュー通知を一時的に停止しました。</value>
   </data>
   <data name="ToastShown" xml:space="preserve">
     <value>プレビュー通知を表示に戻しました。</value>
