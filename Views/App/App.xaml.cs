@@ -25,6 +25,7 @@ namespace SCtoolGui
             }
             catch (Exception ex)
             {
+                // 画面の準備そのものに失敗しているかもしれないので、ここだけは Windows 標準のダイアログを使う
                 MessageBox.Show($"起動エラー: {ex.Message}\n{ex.StackTrace}");
             }
         }

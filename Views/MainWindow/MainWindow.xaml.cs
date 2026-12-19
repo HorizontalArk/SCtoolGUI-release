@@ -657,11 +657,10 @@ namespace SCtoolGui
                 if (_settingsManager.Current.AlwaysRunAsAdmin && !wasAlwaysAdmin
                     && !ProcessElevation.IsCurrentProcessElevated())
                 {
-                    var answer = MessageBox.Show(
-                        "設定を反映するには管理者として再起動する必要があります。\n今すぐ再起動しますか？",
-                        "管理者として再起動",
-                        MessageBoxButton.YesNo, MessageBoxImage.Question);
-                    if (answer == MessageBoxResult.Yes) TryRestartAsAdmin();
+                    if (MessageDialog.Confirm(this, "管理者として再起動",
+                            "設定を反映するには管理者として再起動する必要があります。\n今すぐ再起動しますか？",
+                            "今すぐ再起動", "あとで"))
+                        TryRestartAsAdmin();
                 }
             }
         }
@@ -721,11 +720,9 @@ namespace SCtoolGui
             if (_pendingUpdate == null || _isUpdating) return;
 
             // 更新は再起動を伴い、処理中は操作できないため、実行前に確認する。
-            var answer = MessageBox.Show(
-                LogMessages.UpdateConfirmBody,
-                LogMessages.UpdateConfirmTitle,
-                MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (answer != MessageBoxResult.Yes) return;
+            if (!MessageDialog.Confirm(this, LogMessages.UpdateConfirmTitle, LogMessages.UpdateConfirmBody,
+                    "アップデートする", "あとで"))
+                return;
 
             // 押下と同時に（DL開始前に）操作をロックする。DLに時間がかかっても
             // 「押したのに無反応」に見えないよう、オーバーレイを先に出す。
@@ -751,8 +748,7 @@ namespace SCtoolGui
                 _isUpdating = false;
                 HideUpdateOverlay();
                 BtnUpdate.IsEnabled = true;
-                MessageBox.Show($"アップデートに失敗しました:\n{ex.Message}", "エラー",
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageDialog.ShowError(this, "エラー", $"アップデートに失敗しました:\n{ex.Message}");
             }
         }
 

@@ -149,9 +149,9 @@ namespace SCtoolGui
         private async void BtnApplyVersion_Click(object sender, RoutedEventArgs e)
         {
             if (ApplyVersion == null || CmbVersions.SelectedItem is not string ver) return;
-            var ok = MessageBox.Show($"バージョン {ver} へ変更して再起動します。よろしいですか？",
-                "バージョン変更", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (ok != MessageBoxResult.Yes) return;
+            if (!MessageDialog.Confirm(this, "バージョン変更", $"バージョン {ver} へ変更して再起動します。よろしいですか？",
+                    "変更して再起動", "キャンセル"))
+                return;
             await ApplyVersion(ver);
         }
 
@@ -201,11 +201,10 @@ namespace SCtoolGui
             string note = ChkAlwaysRunAsAdmin.IsChecked == true
                 ? "「常に管理者として起動する」がオンなので、次回からも管理者で起動します。"
                 : "管理者で動くのは今回だけです。次に起動したときは、通常の権限に戻ります。";
-            var answer = MessageBox.Show(this,
-                "この画面の変更を保存して、SCtool を管理者として再起動します。よろしいですか？\n\n" + note,
-                "管理者として再起動",
-                MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
-            if (answer != MessageBoxResult.Yes) return;
+            if (!MessageDialog.Confirm(this, "管理者として再起動",
+                    "この画面の変更を保存して、SCtool を管理者として再起動します。よろしいですか？\n\n" + note,
+                    "保存して再起動", "キャンセル", focusNo: true))
+                return;
 
             RestartAsAdminRequested = true;
             SaveAndClose();
