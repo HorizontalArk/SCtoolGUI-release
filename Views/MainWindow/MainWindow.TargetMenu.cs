@@ -1,16 +1,35 @@
+using System;
 using System.Windows;
 using System.Windows.Controls;
 
 namespace SCtoolGui
 {
-    /// <summary>ウィンドウの指定を自分で外す操作（プルダウンの右クリックメニューと、一覧の下のボタン）。</summary>
+    /// <summary>ウィンドウ指定のプルダウンの右クリックメニューと、一覧の下の「ウィンドウの指定を外す」。</summary>
     public partial class MainWindow
     {
         /// <summary>一覧の下の「ウィンドウの指定を外す」。一覧を初めて開くときに作る。</summary>
         private Button? _clearTargetButton;
 
         private void TargetMenu_Opened(object sender, RoutedEventArgs e)
-            => MenuClearTarget.SetEnabled(CurrentTarget != null, UiText.Main_ClearTarget_DisabledReason);
+        {
+            MenuCopyTargetName.SetEnabled(CurrentWindowTitle.Length > 0, UiText.Main_ClearTarget_DisabledReason);
+            MenuClearTarget.SetEnabled(CurrentTarget != null, UiText.Main_ClearTarget_DisabledReason);
+        }
+
+        /// <summary>対象のいまのウィンドウ名。起動していなければ最後に確認できた名前、対象が無ければ空。</summary>
+        private string CurrentWindowTitle => FindTargetWindow()?.Title ?? CurrentTarget?.LastKnownTitle ?? "";
+
+        private void MenuCopyTargetName_Click(object sender, RoutedEventArgs e)
+        {
+            string title = CurrentWindowTitle;
+            if (title.Length == 0) return;
+            try
+            {
+                Clipboard.SetText(title);
+                Log(LogMessages.WindowNameCopied(LogFormatter.Target(title)));
+            }
+            catch (Exception ex) { Log(LogLevel.Error, LogMessages.ClipboardCopyFailed(ex.Message)); }
+        }
 
         private void ClearTarget_Click(object sender, RoutedEventArgs e)
         {

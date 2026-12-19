@@ -51,6 +51,7 @@ namespace SCtoolGui
         public static string FileDeleteFailed(string message) => Format(nameof(FileDeleteFailed), message);
 
         // ウィンドウ / 対象
+        public static string WindowNameCopied(string title) => Format(nameof(WindowNameCopied), title);
         public static string TargetCleared(string target) => Format(nameof(TargetCleared), target);
         public static string TargetIsElevated(string target) => Format(nameof(TargetIsElevated), target);
         public static string ElevationRestartCanceled => Get(nameof(ElevationRestartCanceled));

@@ -143,6 +143,7 @@ namespace SCtoolGui
             ChkAlwaysOnTop.IsChecked = false;
             ChkCutTab.IsChecked = false;
             SaveAndLog(LogMessages.TargetCleared(name));
+            ClearTempPreview();
 
             RefreshWindowList();
             UpdateCurrentSavePathDisplay();
@@ -474,7 +475,7 @@ namespace SCtoolGui
             }
 
             string defaultName = TargetInfo.DeriveDisplayName(target.ExecutablePath, target.LastKnownTitle);
-            var dialog = new RenameWindow(target.DisplayName, defaultName) { Owner = this };
+            var dialog = new RenameWindow(target.DisplayName, defaultName, CurrentWindowTitle) { Owner = this };
 
             if (dialog.ShowDialog() != true) return;
 
