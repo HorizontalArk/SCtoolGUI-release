@@ -4,6 +4,14 @@ namespace SCtoolGui.Tests
 {
     public class CopyTargetResolverTests
     {
+        [Theory]
+        [InlineData(CopyTarget.LastSaved, true, true)]
+        [InlineData(CopyTarget.LastSaved, false, false)]
+        [InlineData(CopyTarget.TempPreview, true, false)]
+        [InlineData(CopyTarget.FreshPreview, true, false)]
+        public void ファイルとしても載せるのは設定ONかつ保存済み画像のときだけ(CopyTarget target, bool setting, bool expected)
+            => Assert.Equal(expected, CopyTargetResolver.ShouldIncludeFile(target, setting));
+
         [Fact]
         public void 一時プレビュー指定で存在すればそのパスを返す()
         {

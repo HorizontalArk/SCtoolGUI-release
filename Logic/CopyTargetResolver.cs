@@ -33,6 +33,13 @@ namespace SCtoolGui
             };
         }
 
+        /// <summary>
+        /// 画像と一緒にファイルとしても載せるか。一時プレビューは同じファイルを上書きして使い回すため、
+        /// 後から貼ると別の画像になりうる。そのため保存済みの画像だけを対象にする。
+        /// </summary>
+        public static bool ShouldIncludeFile(CopyTarget target, bool copyAsFileToo)
+            => copyAsFileToo && target == CopyTarget.LastSaved;
+
         /// <summary>設定文字列を種別に変換する。未知の値は LastSaved 扱い。</summary>
         public static CopyTarget Parse(string source)
             => source switch
