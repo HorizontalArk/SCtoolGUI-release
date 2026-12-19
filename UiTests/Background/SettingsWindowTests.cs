@@ -1,0 +1,87 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Data;
+
+namespace SCtoolGui.UiTests.Background;
+
+public class SettingsWindowTests
+{
+    [Fact]
+    public void 基本タブの項目は元のタブと両方向に連動する() => HiddenDesktop.Run(() =>
+    {
+        var window = Ui.OpenSettings();
+        var basic = (DependencyObject)Tabs(window).Items[0]!;
+
+        var combos = Ui.All<ComboBox>(basic).Where(c => BindingOperations.IsDataBound(c, Selector.SelectedIndexProperty)).ToList();
+        Assert.Equal(4, combos.Count);
+        foreach (var linked in combos)
+        {
+            string name = BindingOperations.GetBinding(linked, Selector.SelectedIndexProperty)!.ElementName;
+            var original = (ComboBox)window.FindName(name);
+            Assert.Equal(original.Items.Cast<ComboBoxItem>().Select(i => i.Content), linked.Items.Cast<ComboBoxItem>().Select(i => i.Content));
+
+            linked.SelectedIndex = (linked.SelectedIndex + 1) % linked.Items.Count;
+            Assert.Equal(linked.SelectedIndex, original.SelectedIndex);
+            original.SelectedIndex = (original.SelectedIndex + 1) % original.Items.Count;
+            Assert.Equal(original.SelectedIndex, linked.SelectedIndex);
+        }
+
+        var autoCopy = Ui.All<CheckBox>(basic).Single(c => BindingOperations.IsDataBound(c, ToggleButton.IsCheckedProperty));
+        autoCopy.IsChecked = true;
+        Assert.True(window.ChkAutoCopyClipboard.IsChecked);
+        window.ChkAutoCopyClipboard.IsChecked = false;
+        Assert.False(autoCopy.IsChecked);
+    });
+
+    [Fact]
+    public void 今までの大きさより小さくならない() => HiddenDesktop.Run(() =>
+    {
+        var window = Ui.OpenSettings();
+        window.Width = 300;
+        window.Height = 300;
+        HiddenDesktop.Settle();
+        Assert.Equal(560, window.ActualWidth);
+        Assert.Equal(560, window.ActualHeight);
+    });
+
+    [Fact]
+    public void 文字を入力しないプルダウンに入力用の右クリックメニューが出ない() => HiddenDesktop.Run(() =>
+    {
+        var window = Ui.OpenSettings();
+        Assert.True(OpensContextMenu(window.TxtSaveDir), "入力欄のメニューは残す");
+        foreach (var combo in Ui.All<ComboBox>(window))
+            Assert.False(OpensContextMenu(combo), combo.Name);
+    });
+
+    [Theory]
+    [InlineData("Dark")]
+    [InlineData("Light")]
+    public void 全タブの見た目を画像に残す(string theme) => HiddenDesktop.Run(() =>
+    {
+        ThemeManager.Apply(theme);
+        var window = Ui.OpenSettings();
+        window.Height = 1000;
+        var tabs = Tabs(window);
+        for (int i = 0; i < tabs.Items.Count; i++)
+        {
+            if (((TabItem)tabs.Items[i]!).Visibility != Visibility.Visible) continue;
+            tabs.SelectedIndex = i;
+            HiddenDesktop.Settle();
+            Assert.True(((FrameworkElement)tabs.SelectedContent).ActualHeight > 0);
+            Ui.Screenshot(window, $"settings-{theme}-{i}");
+        }
+    });
+
+    private static TabControl Tabs(SettingsWindow window) => Ui.All<TabControl>(window).First();
+
+    /// <summary>右クリックの合図を送り、アプリ側で止められなければ（＝このあとメニューが開くなら）true。</summary>
+    private static bool OpensContextMenu(FrameworkElement element)
+    {
+        var args = (ContextMenuEventArgs)Activator.CreateInstance(typeof(ContextMenuEventArgs),
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, null, [element, true], null)!;
+        args.RoutedEvent = FrameworkElement.ContextMenuOpeningEvent;
+        element.RaiseEvent(args);
+        return element.ContextMenu != null && !args.Handled;
+    }
+}

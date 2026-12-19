@@ -35,7 +35,7 @@ namespace SCtoolGui
 
         /// <summary>変換後 .ico の保存先（%AppData%\SCtoolGui\user_icon.ico）。</summary>
         public static string UserIcoPath =>
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            Path.Combine(AppIdentity.DataRoot,
                          "SCtoolGui", "user_icon.ico");
 
         /// <summary>
@@ -78,7 +78,7 @@ namespace SCtoolGui
         private static void UpdateAll(Func<dynamic, string?> iconLocationFor)
         {
             var targets = ShortcutIconTargets.Resolve(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+                AppIdentity.DataRoot,
                 Environment.GetFolderPath(Environment.SpecialFolder.UserProfile));
 
             bool any = false;

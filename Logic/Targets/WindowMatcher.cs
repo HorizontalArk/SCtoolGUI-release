@@ -130,7 +130,8 @@ namespace SCtoolGui
         /// リリース版と開発版を同時に起動したとき、互いのメイン画面も対象一覧に出さない。
         /// </summary>
         public static bool IsOwnAppWindowTitle(string title)
-            => title == AppIdentity.ReleaseMainWindowTitle
+            => title == AppIdentity.MainWindowTitle
+            || title == AppIdentity.ReleaseMainWindowTitle
             || title == AppIdentity.DevMainWindowTitle
             || title == SettingsWindowTitle
             || title == PopoutWindowTitle

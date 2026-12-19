@@ -561,7 +561,7 @@ namespace SCtoolGui
             try
             {
                 string keyPath = SettingsManager.ResolveDeveloperKeyPath(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
+                    AppIdentity.DataRoot);
                 if (File.Exists(keyPath)) devKey = File.ReadAllText(keyPath);
             }
             catch { /* 読めなければ解錠しない */ }
@@ -573,7 +573,7 @@ namespace SCtoolGui
 
             // 開発者タブの状態表示とバージョン一覧・適用のコールバックを配線する。
             settingsWin.SetDeveloperStatus(
-                string.Format(UiText.Developer_Status, _updateService.CurrentVersion ?? "(dev)", _updateService.IsInstalled, SettingsManager.ResolveDeveloperKeyPath(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData))));
+                string.Format(UiText.Developer_Status, _updateService.CurrentVersion ?? "(dev)", _updateService.IsInstalled, SettingsManager.ResolveDeveloperKeyPath(AppIdentity.DataRoot)));
             settingsWin.LoadVersions = async () =>
             {
                 var assets = await _updateService.GetAvailableReleasesAsync();

@@ -1,3 +1,6 @@
+using System;
+using System.IO;
+
 namespace SCtoolGui
 {
     /// <summary>
@@ -14,6 +17,23 @@ namespace SCtoolGui
         public static readonly bool IsDevBuild = false;
 #endif
 
+        /// <summary>
+        /// 画面テスト（UiTests）用のビルドか。普段の設定・起動中の SCtool に触れないよう、設定の置き場所と名前を別にする。
+        /// UiTest 構成でだけ定義される SCTOOL_UITEST で決まる。配布用・開発用のビルドには影響しない。
+        /// </summary>
+#if SCTOOL_UITEST
+        public static readonly bool IsUiTest = true;
+#else
+        public static readonly bool IsUiTest = false;
+#endif
+
+        private const string UiTestName = "SCtoolGui-uitest";
+
+        /// <summary>設定フォルダを置く場所。普段は %AppData%、画面テストでは一時フォルダ。</summary>
+        public static string DataRoot => IsUiTest
+            ? Path.Combine(Path.GetTempPath(), UiTestName)
+            : Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+
         public const string ReleaseDataFolderName = "SCtoolGui";
         public const string DevDataFolderName = "SCtoolGui-dev";
 
@@ -24,14 +44,14 @@ namespace SCtoolGui
         public static string DataFolderName => DataFolderNameFor(IsDevBuild);
 
         /// <summary>メインウィンドウのタイトル。既存インスタンスを探すのにも使う。</summary>
-        public static string MainWindowTitle => MainWindowTitleFor(IsDevBuild);
+        public static string MainWindowTitle => IsUiTest ? UiTestName : MainWindowTitleFor(IsDevBuild);
 
         /// <summary>単一起動ガードの Mutex 名。リリース版の値は既存バージョンとの互換のため変えない。</summary>
         public static string SingleInstanceMutexName
-            => IsDevBuild ? "SCtoolGui_SingleInstance_v1_Dev" : "SCtoolGui_SingleInstance_v1";
+            => IsUiTest ? "SCtoolGui_SingleInstance_v1_UiTest" : IsDevBuild ? "SCtoolGui_SingleInstance_v1_Dev" : "SCtoolGui_SingleInstance_v1";
 
         /// <summary>%TEMP% に置く一時プレビュー画像のファイル名の頭。</summary>
-        public static string TempFilePrefix => IsDevBuild ? "SCtool-dev" : "SCtool";
+        public static string TempFilePrefix => IsUiTest ? "SCtool-uitest" : IsDevBuild ? "SCtool-dev" : "SCtool";
 
         public static string DataFolderNameFor(bool isDev)
             => isDev ? DevDataFolderName : ReleaseDataFolderName;
