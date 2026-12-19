@@ -334,6 +334,7 @@ namespace SCtoolGui
             if (target == null) {
                 TxtWindowStatus.Text = "対象アプリが選択されていません";
                 TxtWindowStatus.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");
+                UpdateCurrentSavePathDisplay();
                 return;
             }
 

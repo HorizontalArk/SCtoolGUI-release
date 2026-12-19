@@ -289,6 +289,18 @@
                     Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
                     SizeChanged="BtnCapture_SizeChanged">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <StackPanel.Style>
+                        <!-- 無効のときは背景がテーマの地味な色になる。アクセント色に載せる前提の文字色のままだと
+                             （ダークでは黒）背景に沈むので、ほかの控えめな文字と同じ色にする -->
+                        <Style TargetType="StackPanel">
+                            <Setter Property="TextElement.Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsEnabled, ElementName=BtnCapture}" Value="False">
+                                    <Setter Property="TextElement.Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </StackPanel.Style>
                     <TextBlock x:Name="CaptureIcon" Style="{StaticResource Icon}" Text="&#xE722;" FontSize="17" Margin="0,0,10,0"/>
                     <TextBlock x:Name="TxtCaptureLabel" Text="スクリーンショットを撮る" FontSize="15" VerticalAlignment="Center"/>
                     <Border x:Name="CaptureHotkeyBadge" Margin="12,0,0,0" Padding="7,2" CornerRadius="4" Background="#33FFFFFF">

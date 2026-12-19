@@ -88,7 +88,19 @@
                             Background="{DynamicResource AccentFillColorDefaultBrush}"
                             Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
                             Click="BtnCapture_Click" ToolTip="スクリーンショットを撮る">
-                        <TextBlock Style="{StaticResource Icon}" Text="&#xE722;" FontSize="16"/>
+                        <TextBlock Text="&#xE722;" FontSize="16">
+                            <TextBlock.Style>
+                                <!-- 無効のときの色は、本体の撮影ボタンと揃える -->
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Icon}">
+                                    <Setter Property="Foreground" Value="{DynamicResource TextOnAccentFillColorPrimaryBrush}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsEnabled, ElementName=BtnCapture}" Value="False">
+                                            <Setter Property="Foreground" Value="{DynamicResource TextFillColorTertiaryBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </Button>
                 </DockPanel>
             </Grid>

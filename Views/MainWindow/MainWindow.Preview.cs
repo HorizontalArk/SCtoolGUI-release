@@ -125,7 +125,8 @@ namespace SCtoolGui
             bool hasLastCapture = HasLastCapture;
             bool hasTarget = CurrentTarget != null;
 
-            SetButtonEnabled(BtnCapture, hasTarget);
+            // 撮影ボタンは色で無効を示す（MainWindow.xaml）。さらに薄くすると、背景に沈んで見えなくなる
+            BtnCapture.IsEnabled = hasTarget;
             SetButtonEnabled(BtnRefreshPreview, hasTarget);
             SetButtonEnabled(BtnRenameTarget, hasTarget);
             SetButtonEnabled(ChkAlwaysOnTop, hasTarget);

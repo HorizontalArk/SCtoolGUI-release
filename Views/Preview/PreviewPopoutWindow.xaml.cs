@@ -48,7 +48,7 @@ namespace SCtoolGui
             SetEnabled(BtnOpen, hasImage);
             SetEnabled(BtnCopy, copyEnabled);
             SetEnabled(BtnDelete, hasImage);
-            SetEnabled(BtnCapture, hasTarget);
+            BtnCapture.IsEnabled = hasTarget; // 色で無効を示す（XAML）ので、薄くはしない
             SetEnabled(BtnRefresh, hasTarget);
             MenuCopyLastSaved.IsEnabled = hasImage;
             MenuCopyFresh.IsEnabled = hasTarget;
