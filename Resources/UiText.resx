@@ -247,4 +247,12 @@
   <data name="ToastPlacement_Border_Label" xml:space="preserve"><value>縁</value></data>
   <data name="ToastPlacement_Animation_Label" xml:space="preserve"><value>表示のしかた</value></data>
   <data name="ToastPlacement_Try_Button" xml:space="preserve"><value>試しに出す</value></data>
+
+  <!-- OverlayWindow.xaml -->
+  <data name="Overlay_Title" xml:space="preserve"><value>SCtool オーバーレイ</value></data>
+  <data name="Common_Capture" xml:space="preserve"><value>撮影</value></data>
+  <data name="Overlay_OpenImage_Menu" xml:space="preserve"><value>画像を開く</value></data>
+  <data name="Overlay_Position_Menu" xml:space="preserve"><value>位置</value></data>
+  <data name="Overlay_PlaceCustom_Menu" xml:space="preserve"><value>カスタム位置を設定...</value></data>
+  <data name="Overlay_ToastVisible_Menu" xml:space="preserve"><value>表示する</value></data>
 </root>
