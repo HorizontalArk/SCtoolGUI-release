@@ -85,7 +85,7 @@ Write-Check '理由の書かれていない空の catch' $problems
 $japanese = '[\u3040-\u30ff\u4e00-\u9fff]'
 $textExceptions = 'Views/App/App.xaml.cs', 'Logic/App/AppIdentity.cs'
 $problems = @()
-foreach ($f in $files | Where-Object { $_ -match '\.(cs|xaml)$' -and $_ -notlike 'Tests/*' -and $textExceptions -notcontains $_ }) {
+foreach ($f in $files | Where-Object { $_ -match '\.(cs|xaml)$' -and $_ -notlike 'Tests/*' -and $_ -notlike 'UiTests/*' -and $textExceptions -notcontains $_ }) {
     $path = Join-Path $root $f
     if (-not (Test-Path -LiteralPath $path)) { continue }
     $source = [IO.File]::ReadAllText($path)

@@ -269,10 +269,10 @@ namespace SCtoolGui
         public AppSettings Current { get; private set; }
 
         public SettingsManager() : this(ResolveSettingsFile(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            AppIdentity.DataRoot,
             AppDomain.CurrentDomain.BaseDirectory,
             AppIdentity.DataFolderName,
-            AppIdentity.IsDevBuild ? AppIdentity.ReleaseDataFolderName : null))
+            AppIdentity.IsDevBuild && !AppIdentity.IsUiTest ? AppIdentity.ReleaseDataFolderName : null))
         {
         }
 

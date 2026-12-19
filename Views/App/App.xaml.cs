@@ -5,10 +5,9 @@ namespace SCtoolGui
 {
     public partial class App : Application
     {
-        protected override void OnStartup(StartupEventArgs e)
+        /// <summary>全ウィンドウに共通の振る舞いを登録する。画面テストでも同じ状態にするため、起動処理から分けている。</summary>
+        internal static void RegisterWindowBehaviors()
         {
-            base.OnStartup(e);
-
             // フォーカスが動くたびに背景の色味が変わらないよう、全ウィンドウで Mica を切って単色にする
             SolidBackdrop.Register();
 
@@ -16,6 +15,13 @@ namespace SCtoolGui
             PopupCaptureExclusion.Register();
 
             ComboBoxContextMenuGuard.Register();
+        }
+
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
+
+            RegisterWindowBehaviors();
 
             try
             {

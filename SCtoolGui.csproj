@@ -24,6 +24,17 @@
     <DefineConstants>$(DefineConstants);SCTOOL_DEV</DefineConstants>
   </PropertyGroup>
 
+  <!-- 画面テスト（UiTests）用の構成。出力先が分かれるので、開発版を起動したままでもビルドできる。 -->
+  <PropertyGroup>
+    <Configurations>Debug;Release;UiTest</Configurations>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'UiTest'">
+    <DefineConstants>$(DefineConstants);SCTOOL_DEV;SCTOOL_UITEST</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Configuration)' == 'UiTest'">
+    <InternalsVisibleTo Include="SCtoolGui.UiTests" />
+  </ItemGroup>
+
   <ItemGroup>
     <Resource Include="app.ico" />
   </ItemGroup>
@@ -49,6 +60,9 @@
     <Compile Remove="Tests\**" />
     <Page Remove="Tests\**" />
     <None Remove="Tests\**" />
+    <Compile Remove="UiTests\**" />
+    <Page Remove="UiTests\**" />
+    <None Remove="UiTests\**" />
   </ItemGroup>
 
   <ItemGroup>

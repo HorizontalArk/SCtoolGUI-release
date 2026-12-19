@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- 画面のテスト。必ず UiTest 構成で動かす（scripts/ui-test.ps1）。ほかの構成だと、普段の設定ファイルに触れてしまう。 -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Configurations>UiTest</Configurations>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <UseWPF>true</UseWPF>
+    <!-- ThemeMode は実験的 API のため、その診断を抑制する（本体と同じ） -->
+    <NoWarn>$(NoWarn);WPF0001</NoWarn>
+  </PropertyGroup>
+
+  <Target Name="RequireUiTestConfiguration" BeforeTargets="PrepareForBuild" Condition="'$(Configuration)' != 'UiTest'">
+    <Error Text="画面テストは scripts/ui-test.ps1 から実行してください（普段の設定に触れないよう、UiTest 構成が必要です）。" />
+  </Target>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="System.IO" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SCtoolGui.csproj" />
+  </ItemGroup>
+
+</Project>
