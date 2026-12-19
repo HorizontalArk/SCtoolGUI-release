@@ -23,7 +23,7 @@
             <Border.ContextMenu>
                 <ContextMenu x:Name="Menu" Opened="Menu_Opened">
                     <MenuItem Header="開く" Click="MenuOpen_Click"/>
-                    <MenuItem Header="撮影" Click="MenuCapture_Click"/>
+                    <MenuItem x:Name="MenuCapture" Header="撮影" Click="MenuCapture_Click"/>
                     <Separator/>
                     <MenuItem x:Name="MenuOpenImage" Header="画像を開く" Click="MenuOpenImage_Click"/>
                     <MenuItem x:Name="MenuCopy" Header="コピー" Click="MenuCopy_Click"/>

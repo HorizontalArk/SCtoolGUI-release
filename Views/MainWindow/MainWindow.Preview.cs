@@ -117,47 +117,57 @@ namespace SCtoolGui
         ///   ・コピー本体     … 既定対象が LastSaved かつ保存画像が無いときだけ無効
         ///                      （TempPreview/FreshPreview 既定なら保存前でも使えるので有効）。
         ///   ・▽ボタン       … 常に有効（メニューを開くため）。
-        ///   ・▽の各項目      … 「最後に保存した画像」だけ保存画像に連動、他は常に有効。
+        ///   ・▽の各項目      … 「最後に保存した画像」は保存画像に、「最新のプレビュー」は対象の指定に連動。
+        ///   ・撮影／更新／名前変更／最前面固定 … 対象が指定されていなければ無効。
         /// </summary>
         private void UpdateActionButtonsState()
         {
             bool hasLastCapture = HasLastCapture;
+            bool hasTarget = CurrentTarget != null;
 
-            // 開く・削除は保存画像に連動。無効時は対応マスクを出して禁止カーソルを見せる。
-            SetButtonEnabled(BtnOpenFile, hasLastCapture, BtnOpenFileDisableMask);
-            SetButtonEnabled(BtnDeleteFile, hasLastCapture, BtnDeleteFileDisableMask);
+            SetButtonEnabled(BtnCapture, hasTarget);
+            SetButtonEnabled(BtnRefreshPreview, hasTarget);
+            SetButtonEnabled(BtnRenameTarget, hasTarget);
+            SetButtonEnabled(ChkAlwaysOnTop, hasTarget);
+
+            // 開く・削除は保存画像に連動。
+            SetButtonEnabled(BtnOpenFile, hasLastCapture);
+            SetButtonEnabled(BtnDeleteFile, hasLastCapture);
 
             // コピー本体は既定対象と保存画像の有無で判定。
             var defaultTarget = CopyTargetResolver.Parse(_settingsManager.Current.CopySource);
-            bool copyEnabled = CopyButtonState.IsMainCopyEnabled(defaultTarget, hasLastCapture);
-            // マスクの幅・高さは XAML で BtnCopyClipboard へバインド済みなので、可視状態だけ切り替える。
-            SetButtonEnabled(BtnCopyClipboard, copyEnabled, BtnCopyClipboardDisableMask);
+            bool copyEnabled = CopyButtonState.IsMainCopyEnabled(defaultTarget, hasLastCapture, hasTarget);
+            SetButtonEnabled(BtnCopyClipboard, copyEnabled);
+            string copyDisabledReason = CopyDisabledReason(defaultTarget);
+            CopyDisabledMask.ToolTip = copyDisabledReason;
 
-            // ▽ボタン自体は常に有効。メニュー項目のうち「最後に保存した画像」だけ保存画像に連動。
+            // ▽ボタン自体は常に有効。
             SetButtonEnabled(BtnCopyDropdown, true);
             if (MenuCopyLastSaved != null) MenuCopyLastSaved.IsEnabled = hasLastCapture;
+            if (MenuCopyFreshPreview != null) MenuCopyFreshPreview.IsEnabled = hasTarget;
 
             // プレビュー画像はダブルクリックで開けるため、保存画像があるときだけ手のひらカーソルにする。
             PreviewContentGrid.Cursor = hasLastCapture ? Cursors.Hand : Cursors.Arrow;
 
             // ポップアウトウィンドウのボタンも同じ判定で揃える
-            _popout?.SetActionStates(hasLastCapture, copyEnabled, hasLastCapture, hasLastCapture);
+            _popout?.SetActionStates(hasLastCapture, copyEnabled, hasTarget, copyDisabledReason);
         }
+
+        /// <summary>コピー本体を押せないときの理由。既定のコピー対象によって、足りないものが違う。</summary>
+        private static string CopyDisabledReason(CopyTarget defaultTarget)
+            => defaultTarget == CopyTarget.FreshPreview
+                ? "先に撮影するウィンドウを選んでください"
+                : "まだ画像が保存されていません";
 
         /// <summary>
         /// ボタンの IsEnabled と見た目（薄さ）を設定する。
-        /// 無効時の「禁止」カーソルは、WPF が IsEnabled=false のコントロールで Cursor を
-        /// 無視するため、ボタンに重ねた透明オーバーレイ(disableMask)側で出す。
-        /// disableMask は無効時のみ表示し、禁止カーソル表示とクリック吸収を担う。
+        /// 無効のときの禁止カーソルと理由は、XAML で重ねた <see cref="DisabledMask"/> が出す。
         /// </summary>
-        private static void SetButtonEnabled(System.Windows.Controls.Control? btn, bool enabled,
-            System.Windows.UIElement? disableMask = null)
+        private static void SetButtonEnabled(System.Windows.Controls.Control? btn, bool enabled)
         {
             if (btn == null) return;
             btn.IsEnabled = enabled;
             btn.Opacity = enabled ? 1.0 : 0.4;
-            if (disableMask != null)
-                disableMask.Visibility = enabled ? Visibility.Collapsed : Visibility.Visible;
         }
 
         private void UpdateToolTips()

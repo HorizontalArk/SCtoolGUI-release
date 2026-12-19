@@ -63,11 +63,7 @@ namespace SCtoolGui
             SldVolume.Value = settings.ShutterVolume * 100;
 
             ChkAlwaysRunAsAdmin.IsChecked = settings.AlwaysRunAsAdmin;
-            if (ProcessElevation.IsCurrentProcessElevated())
-            {
-                BtnRestartAsAdmin.IsEnabled = false;
-                BtnRestartAsAdmin.ToolTip = "すでに管理者として動いています。";
-            }
+            BtnRestartAsAdmin.IsEnabled = !ProcessElevation.IsCurrentProcessElevated();
 
             CmbTheme.SelectedIndex = settings.Theme switch { "Light" => 1, "Dark" => 2, _ => 0 };
 
