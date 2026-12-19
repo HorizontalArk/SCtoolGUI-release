@@ -15,6 +15,8 @@ namespace SCtoolGui
             // キャプチャから除外したウィンドウのメニューやツールチップも、撮影に写らないようにする
             PopupCaptureExclusion.Register();
 
+            ComboBoxContextMenuGuard.Register();
+
             try
             {
                 // 初回セットアップウィザードは、MainWindow の表示完了後（Loaded）に

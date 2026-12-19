@@ -85,7 +85,8 @@ namespace SCtoolGui
         private async Task DownloadAndApply(UpdateInfo info, Action<int>? onProgress)
         {
             await _mgr.DownloadUpdatesAsync(info, onProgress);
-            _mgr.WaitExitThenApplyUpdates(info.TargetFullRelease, silent: true, restart: true);
+            _mgr.WaitExitThenApplyUpdates(info.TargetFullRelease, silent: true, restart: true,
+                restartArgs: [StartupArgs.KeepTarget]);
             Environment.Exit(0);
         }
     }

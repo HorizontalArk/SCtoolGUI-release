@@ -60,6 +60,15 @@
             </Setter>
         </Style>
 
+        <!-- パネルは無効にしても中のラベルが薄くならないので、全体を薄くする -->
+        <Style x:Key="DimWhenDisabled" TargetType="StackPanel">
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <Setter Property="Opacity" Value="0.4"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
         <!-- タブ見出し。WPF Fluent の既定 TabItem はダーク時に選択タブが白背景で浮いて見づらいため、
              テーマ追従のブラシで作り直す。選択タブは下線(アクセント)＋濃い前景、非選択は二次前景。
              背景は透明にしてウィンドウ背景（テーマ追従）に馴染ませる。 -->
@@ -179,6 +188,9 @@
                             </ComboBox>
                         </StackPanel>
 
+                        <CheckBox x:Name="ChkClearTargetOnStartup" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_ClearTargetOnStartup_Label}" Margin="0,0,0,10"
+                                  ToolTip="{x:Static local:UiText.Settings_ClearTargetOnStartup_ToolTip}"/>
+
                         <CheckBox x:Name="ChkResetSettingsOnWindowChange" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_ResetCutOnSwitch_Label}" Margin="0,0,0,10"/>
 
                         <CheckBox x:Name="ChkAutoCopyClipboard" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_AutoCopy_Label}" Margin="0,0,0,10"/>
@@ -222,10 +234,16 @@
 
                         <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                             <CheckBox x:Name="ChkPlayShutterSound" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_ShutterSound_Label}" VerticalAlignment="Center" Margin="0,0,15,0"/>
-                            <TextBlock Text="{x:Static local:UiText.Settings_ShutterVolume_Label}" VerticalAlignment="Center" Margin="0,0,5,0" Foreground="Gray"/>
-                            <Slider x:Name="SldVolume" Width="100" Minimum="0" Maximum="100" Value="100" TickFrequency="10" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding ElementName=SldVolume, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
-                            <TextBlock Text="%" VerticalAlignment="Center"/>
+                            <Grid>
+                                <StackPanel x:Name="PnlShutterVolume" Style="{StaticResource DimWhenDisabled}" Orientation="Horizontal"
+                                            IsEnabled="{Binding IsChecked, ElementName=ChkPlayShutterSound}">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_ShutterVolume_Label}" VerticalAlignment="Center" Margin="0,0,5,0" Foreground="Gray"/>
+                                    <Slider x:Name="SldVolume" Width="100" Minimum="0" Maximum="100" Value="100" TickFrequency="10" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
+                                    <TextBlock Text="{Binding ElementName=SldVolume, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
+                                    <TextBlock Text="%" VerticalAlignment="Center"/>
+                                </StackPanel>
+                                <local:DisabledMask Target="{Binding ElementName=PnlShutterVolume}" ToolTip="{x:Static local:UiText.Settings_ShutterVolume_DisabledReason}"/>
+                            </Grid>
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
@@ -450,18 +468,8 @@
                                   Content="{x:Static local:UiText.Settings_ToastBorder_Label}"
                                   ToolTip="{x:Static local:UiText.Settings_ToastBorder_ToolTip}"/>
                         <Grid HorizontalAlignment="Left">
-                            <StackPanel x:Name="PnlToastBorderWidth" Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center"
+                            <StackPanel x:Name="PnlToastBorderWidth" Style="{StaticResource DimWhenDisabled}" Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center"
                                         IsEnabled="{Binding IsChecked, ElementName=ChkToastBorder}">
-                                <StackPanel.Style>
-                                    <!-- パネルは無効にしても中のラベルが薄くならないので、全体を薄くする -->
-                                    <Style TargetType="StackPanel">
-                                        <Style.Triggers>
-                                            <Trigger Property="IsEnabled" Value="False">
-                                                <Setter Property="Opacity" Value="0.4"/>
-                                            </Trigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </StackPanel.Style>
                                 <TextBlock Text="{x:Static local:UiText.Settings_ToastBorderWidth_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
                                 <Slider x:Name="SldToastBorderWidth" Width="140" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
                                 <TextBlock Text="{Binding ElementName=SldToastBorderWidth, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
