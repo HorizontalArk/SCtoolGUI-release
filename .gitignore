@@ -27,3 +27,16 @@ auto_restart_updater.bat
 
 # 設計・実装計画ドキュメント（開発用メモ。配布・共有対象にしない）
 docs/
+
+# 秘密情報（合言葉・署名用の鍵・トークン）。公開リポジトリなので絶対に含めない。
+# scripts/pre-release-check.ps1 の「公開してはいけないファイル」と揃える。
+developer.key
+.env
+.env.*
+*.pfx
+*.p12
+*.pem
+*.snk
+
+# セキュリティ確認の結果・未対応の弱点のメモは docs/security/ に置く（上の docs/ で除外済み）。
+# チェックの仕組み自体（scripts/ と .github/workflows/）は秘密を含まないので管理対象にする。

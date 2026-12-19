@@ -1,0 +1,15 @@
+#!/bin/sh
+# push の直前に秘密情報の混入を調べ、見つかれば push を止める。
+# 有効化（PCごとに一度）: git config core.hooksPath .githooks
+set -f
+zero='^0+$'
+revs=''
+while read -r local_ref local_sha remote_ref remote_sha; do
+    # ブランチの削除では送るコミットが無い
+    if echo "$local_sha" | grep -Eq "$zero"; then continue; fi
+    revs="$revs $local_sha"
+done
+[ -z "$revs" ] && exit 0
+
+root=$(git rev-parse --show-toplevel) || exit 1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$root/scripts/pre-push-check.ps1" $revs || exit 1

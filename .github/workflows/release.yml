@@ -9,12 +9,37 @@ on:
   push:
     tags:
       - 'v*'
+  # 手動実行ではリリース前チェックだけを行い、公開はしない（タグを打つ前の確認用）。
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
+  # ここが失敗すると build は始まらず、何も公開されない。
+  check:
+    runs-on: windows-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: リポジトリを取得
+        uses: actions/checkout@v4
+
+      - name: .NET SDK をセットアップ
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: リリース前チェック
+        shell: pwsh
+        env:
+          RELEASE_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: ./scripts/pre-release-check.ps1 -Tag "$env:RELEASE_TAG"
+
   build:
+    needs: check
+    if: github.event_name == 'push'
     runs-on: windows-latest
 
     steps:
@@ -113,16 +138,11 @@ jobs:
           --repo HorizontalArk/SCtoolGUI-release
 
       # アプリの更新通知の「詳細」リンクは Release ページへ飛ぶため、本文にアップデート内容を入れる。
-      # release-notes/<タグ名>.md（例: release-notes/v1.1.2.md）があればその内容を本文にする。
+      # release-notes/<タグ名>.md（例: release-notes/v1.1.2.md）の内容を本文にする。有無は check で確認済み。
       - name: リリースノートを本文に反映
-        if: hashFiles(format('release-notes/{0}.md', github.ref_name)) != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: >
           gh release edit ${{ github.ref_name }}
           --notes-file "release-notes/${{ github.ref_name }}.md"
           --repo HorizontalArk/SCtoolGUI-release
-
-      - name: リリースノートが無い場合に警告
-        if: hashFiles(format('release-notes/{0}.md', github.ref_name)) == ''
-        run: echo "::warning::release-notes/${{ github.ref_name }}.md が無いため、Release 本文は空のままです。"
