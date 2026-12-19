@@ -43,8 +43,8 @@ if ($Tag) {
     }
 }
 
-# ===== README とリリースノートの言い回し =====
-$documents = @('README.md')
+# ===== README・リリースノート・画面の文言の言い回し =====
+$documents = @('README.md', 'Resources/UiText.resx', 'Resources/LogMessages.resx')
 if ($Tag) { $documents += "release-notes/$Tag.md" }
 Show-WritingIssue $root $documents
 
@@ -78,6 +78,26 @@ foreach ($f in $files | Where-Object { $_ -like '*.cs' }) {
     }
 }
 Write-Check '理由の書かれていない空の catch' $problems
+
+# ===== 利用者に見える文言の直書き =====
+# 文言は Resources に置く。日本語を含む文字列を直書きとみなし、コメントは除く。
+# 例外: リソースを読めないおそれがある起動エラー（App.xaml.cs）と、アプリ名を決める AppIdentity.cs。
+$japanese = '[\u3040-\u30ff\u4e00-\u9fff]'
+$textExceptions = 'Views/App/App.xaml.cs', 'Logic/App/AppIdentity.cs'
+$problems = @()
+foreach ($f in $files | Where-Object { $_ -match '\.(cs|xaml)$' -and $_ -notlike 'Tests/*' -and $textExceptions -notcontains $_ }) {
+    $path = Join-Path $root $f
+    if (-not (Test-Path -LiteralPath $path)) { continue }
+    $source = [IO.File]::ReadAllText($path)
+    # コメントと文字列を前から順に切り出し、文字列の中の // などを取り違えないようにする
+    $pattern = if ($f -like '*.xaml') { '<!--[\s\S]*?-->|[^<>\n]*' + $japanese + '[^<>\n]*' }
+        else { '//[^\n]*|/\*[\s\S]*?\*/|\$?@"(?:[^"]|"")*"|\$?"(?:[^"\\\n]|\\.)*"|''(?:[^''\\\n]|\\.)+''' }
+    foreach ($hit in [regex]::Matches($source, $pattern)) {
+        if ($hit.Value -notmatch $japanese -or $hit.Value -match '^(<!--|//|/\*)') { continue }
+        $problems += "${f}:$($source.Substring(0, $hit.Index).Split("`n").Count) $($hit.Value.Trim())"
+    }
+}
+Write-Check '文言の直書き（Resources/UiText.resx に置く）' $problems
 
 # ===== テーマに従わない標準ダイアログ =====
 # 起動エラーの表示（App.xaml.cs）だけは、画面を準備できないことがあるので例外とする。
