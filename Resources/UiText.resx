@@ -276,4 +276,8 @@
   <data name="Rename_Description" xml:space="preserve"><value>一覧の表示と保存フォルダ名に使う登録名です。アプリ側でウィンドウ名が変わっても、この名前は変わりません。</value></data>
   <data name="Rename_Reset_Button" xml:space="preserve"><value>既定に戻す</value></data>
   <data name="Rename_Reset_ToolTip" xml:space="preserve"><value>実行ファイル名を元にした既定の登録名に戻します</value></data>
+
+  <!-- DeleteConfirmWindow.xaml -->
+  <data name="DeleteConfirm_Title" xml:space="preserve"><value>画像の削除確認</value></data>
+  <data name="DeleteConfirm_Message" xml:space="preserve"><value>次の画像ファイルをPCから完全に削除しますか？（ごみ箱には移動しません）</value></data>
 </root>
