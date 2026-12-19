@@ -19,7 +19,7 @@ namespace SCtoolGui.Tests
 
                 using var fs = File.OpenRead(dst);
                 var head = new byte[6];
-                fs.Read(head, 0, 6);
+                fs.ReadExactly(head);
                 // ICONDIR: reserved=0, type=1(icon), count>=1
                 Assert.Equal(0, head[0] | head[1]);
                 Assert.Equal(1, head[2] | (head[3] << 8));

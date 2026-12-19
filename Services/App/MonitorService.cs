@@ -77,7 +77,7 @@ namespace SCtoolGui
                     var dpi = VisualTreeHelper.GetDpi(visual);
                     scaleX = dpi.DpiScaleX; scaleY = dpi.DpiScaleY;
                 }
-                catch { }
+                catch { /* まだ表示されていない画面では取れないことがある。等倍として扱う */ }
             }
 
             var list = new List<MonitorEntry>();

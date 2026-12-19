@@ -35,6 +35,12 @@ namespace SCtoolGui
             this.Title = AppIdentity.MainWindowTitle;
             StateChanged += MainWindow_StateChanged;
             _settingsManager.Load();
+            if (_settingsManager.LoadFailed)
+            {
+                Log(LogLevel.Warning, _settingsManager.BackupPath is string backup
+                    ? LogMessages.SettingsLoadFailed(backup)
+                    : LogMessages.SettingsLoadFailedNoBackup);
+            }
             // prerelease 取り込み設定を反映して更新サービスを生成する（開発者モード用）。
             _updateService = new AppUpdateService(_settingsManager.Current.IncludePrereleases);
             ThemeManager.Apply(_settingsManager.Current.Theme);
@@ -211,7 +217,7 @@ namespace SCtoolGui
                     WindowManager.SetAlwaysOnTop(targetWindow.Handle, false);
                 }
             }
-            catch { }
+            catch { /* 対象が先に終了していることがある。解除できなくても終了処理を続ける */ }
 
             _settingsManager.Save();
 
@@ -252,7 +258,7 @@ namespace SCtoolGui
                 ForegroundWindowHelper.TryForegroundOnce(self);
                 Activate();
             }
-            catch { }
+            catch { /* 前面に戻せなくても撮影には影響しない（上の説明のとおり、昇格を断った場合など） */ }
         }
 
         /// <summary>情報ログ（プレフィックスなし）を出す。</summary>
@@ -319,7 +325,7 @@ namespace SCtoolGui
                     ShortcutIconUpdater.ResetToDefault();
                 }
             }
-            catch { }
+            catch (Exception ex) { Log(LogLevel.Warning, LogMessages.IconTaskbarConvertFailed(ex.Message)); }
         }
 
         private PreviewMode CurrentPreviewMode =>
@@ -550,7 +556,7 @@ namespace SCtoolGui
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
                 if (File.Exists(keyPath)) devKey = File.ReadAllText(keyPath);
             }
-            catch { }
+            catch { /* 読めなければ解錠しない */ }
             bool developerUnlocked = DeveloperModeGate.IsUnlocked(devKey);
 
             // SettingsWindowには_settingsManager.Currentをそのまま渡す。保存時にこの参照へ直接
@@ -709,7 +715,7 @@ namespace SCtoolGui
         {
             if (sender is not Hyperlink { NavigateUri: Uri uri }) return;
             try { Process.Start(new ProcessStartInfo(uri.ToString()) { UseShellExecute = true }); }
-            catch { }
+            catch (Exception ex) { Log(LogLevel.Warning, LogMessages.OpenLinkFailed(ex.Message)); }
         }
 
         private async void BtnUpdate_Click(object sender, RoutedEventArgs e)

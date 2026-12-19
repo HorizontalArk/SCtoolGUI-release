@@ -52,7 +52,7 @@ namespace SCtoolGui
                 int none = DWMSBT_NONE;
                 DwmSetWindowAttribute(h, DWMWA_SYSTEMBACKDROP_TYPE, ref none, sizeof(int));
             }
-            catch { }
+            catch { /* 背景の見た目だけの問題なので、動作は続ける */ }
         }
     }
 }

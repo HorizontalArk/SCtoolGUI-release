@@ -31,7 +31,7 @@ namespace SCtoolGui
                     if (ProcessElevation.RelaunchAsAdmin()) return;
                 }
             }
-            catch { }
+            catch { /* 設定が読めない・昇格できないときも、通常の権限で起動を続ける */ }
 
             // 多重起動を防ぐ。既に起動していれば、そのウィンドウを前面に出して終了する。
             if (!SingleInstance.TryAcquire())

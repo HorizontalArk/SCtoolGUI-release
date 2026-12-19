@@ -61,8 +61,7 @@ namespace SCtoolGui
             InitializeComponent();
             ApplyAppearance(OverlayAppearance.From(new AppSettings()));
 
-            uint dbl = 500;
-            try { dbl = GetDoubleClickTime(); } catch { }
+            uint dbl = GetDoubleClickTime();
             _clickTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(dbl) };
             _clickTimer.Tick += (_, _) =>
             {

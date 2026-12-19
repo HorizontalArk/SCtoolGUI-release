@@ -42,7 +42,8 @@ namespace SCtoolGui
         /// <summary>権利を手放す。管理者として再起動する直前に呼ぶ。</summary>
         public static void Release()
         {
-            try { _mutex?.ReleaseMutex(); } catch { }
+            try { _mutex?.ReleaseMutex(); }
+            catch (ApplicationException) { /* 取得したスレッドと違うと失敗するが、次の Dispose で手放される */ }
             _mutex?.Dispose();
             _mutex = null;
         }

@@ -51,7 +51,8 @@ namespace SCtoolGui
             if (Environment.GetEnvironmentVariable("SCTOOL_DEV_NO_CAPTURE_EXCLUDE") == "1") return;
 #endif
             if (h == IntPtr.Zero) return;
-            try { SetWindowDisplayAffinity(h, WDA_EXCLUDEFROMCAPTURE); } catch { }
+            try { SetWindowDisplayAffinity(h, WDA_EXCLUDEFROMCAPTURE); }
+            catch { /* 除外できなくても写り込むだけなので、動作は続ける */ }
         }
 
         /// <summary>画面キャプチャから除外済みのウィンドウか。</summary>

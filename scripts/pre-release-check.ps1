@@ -51,6 +51,18 @@ foreach ($f in $files) {
 }
 Write-Check '秘密情報の混入' @($problems | Select-Object -Unique)
 
+# ===== 理由の書かれていない空の catch =====
+$problems = @()
+foreach ($f in $files | Where-Object { $_ -like '*.cs' }) {
+    $path = Join-Path $root $f
+    if (-not (Test-Path -LiteralPath $path)) { continue }
+    $source = [IO.File]::ReadAllText($path)
+    foreach ($hit in [regex]::Matches($source, '\bcatch\b\s*(\([^)]*\)\s*)?\{\s*\}')) {
+        $problems += "${f}:$($source.Substring(0, $hit.Index).Split("`n").Count)"
+    }
+}
+Write-Check '理由の書かれていない空の catch' $problems
+
 # ===== 依存パッケージの既知の脆弱性 =====
 # dotnet list は脆弱性があっても終了コード 0 を返すため、JSON の中身で判定する。
 $problems = @()
