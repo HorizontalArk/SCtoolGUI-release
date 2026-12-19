@@ -39,7 +39,11 @@ namespace SCtoolGui
         /// <param name="verbose">true の場合、成功／失敗をログに出力する。</param>
         private bool CaptureTempPreview(bool verbose)
         {
-            if (CmbWindows.SelectedItem is not WindowItem selected) return false;
+            if (CmbWindows.SelectedItem is not WindowItem selected)
+            {
+                if (verbose) Log(LogLevel.Warning, LogMessages.NoTargetSelected);
+                return false;
+            }
 
             if (selected.Handle == IntPtr.Zero)
             {

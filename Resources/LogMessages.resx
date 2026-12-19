@@ -139,6 +139,14 @@
   </data>
 
   <!-- ウィンドウ / 対象 -->
+  <data name="TargetCleared" xml:space="preserve">
+    <value>{0} を対象から外しました。撮影するウィンドウを選んでください。</value>
+    <comment>{0}=対象(整形済)</comment>
+  </data>
+  <data name="TargetIsElevated" xml:space="preserve">
+    <value>{0} は管理者権限で動作しています。最前面固定などを使うには、詳細設定の「今すぐ管理者として再起動」を押してください。</value>
+    <comment>{0}=対象(整形済)</comment>
+  </data>
   <data name="ElevationRestartCanceled" xml:space="preserve">
     <value>管理者としての再起動をキャンセルしました。通常権限のまま続行します。</value>
   </data>

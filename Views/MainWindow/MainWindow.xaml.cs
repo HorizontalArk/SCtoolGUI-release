@@ -113,6 +113,10 @@ namespace SCtoolGui
             // 起動時は常にプレビューを本体に表示する（ポップアウトは押したときだけ）。
             // オーバーレイは「常に表示」設定なら起動直後から出す。
             RefreshAppOverlay();
+
+            // 上の前面復帰のあとに出す（先に出すと、確認ダイアログの表示中に前面復帰が走ってしまう）
+            Dispatcher.BeginInvoke(new Action(ConfirmElevationAtStartup),
+                System.Windows.Threading.DispatcherPriority.ApplicationIdle);
         }
 
         /// <summary>

@@ -89,6 +89,8 @@ namespace SCtoolGui
             // アップデート適用中はホットキー・ボタンいずれの撮影も抑止する（両経路ともここに集約）。
             if (_isUpdating) return;
 
+            if (CmbWindows.SelectedItem == null) Log(LogLevel.Warning, LogMessages.NoTargetSelected);
+
             if (CmbWindows.SelectedItem is WindowItem selected) {
                 // プルダウン項目の Title/Handle はプルダウンを開いた時点で固定され、その後アプリ側で
                 // タイトルが変わっても追随しない。撮影の直前に実ウィンドウを取り直し、最新の
