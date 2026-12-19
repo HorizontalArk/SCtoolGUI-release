@@ -29,29 +29,29 @@ namespace SCtoolGui
         /// <summary>アイコンの丸の色の選択肢。先頭が既定。</summary>
         public static readonly IReadOnlyList<OverlayColorPreset> IconPresets = new OverlayColorPreset[]
         {
-            new("青紫（既定）", ""),
-            new("青", "#2F7DE1"),
-            new("水色", "#1FA8C9"),
-            new("緑", "#3C9A3C"),
-            new("黄", "#E0B400"),
-            new("オレンジ", "#E67E22"),
-            new("赤", "#D9453D"),
-            new("ピンク", "#E0609B"),
-            new("紫", "#8E5BD6"),
-            new("白", "#F2F2F2"),
-            new("グレー", "#6B7280"),
-            new("黒", "#1C1E24"),
+            new(UiText.Color_IndigoDefault, ""),
+            new(UiText.Color_Blue, "#2F7DE1"),
+            new(UiText.Color_LightBlue, "#1FA8C9"),
+            new(UiText.Color_Green, "#3C9A3C"),
+            new(UiText.Color_Yellow, "#E0B400"),
+            new(UiText.Color_Orange, "#E67E22"),
+            new(UiText.Color_Red, "#D9453D"),
+            new(UiText.Color_Pink, "#E0609B"),
+            new(UiText.Color_Purple, "#8E5BD6"),
+            new(UiText.Color_White, "#F2F2F2"),
+            new(UiText.Color_Gray, "#6B7280"),
+            new(UiText.Color_Black, "#1C1E24"),
         };
 
         /// <summary>背景の色の選択肢。先頭が既定。</summary>
         public static readonly IReadOnlyList<OverlayColorPreset> BackPresets = new OverlayColorPreset[]
         {
-            new("黒（既定）", ""),
-            new("グレー", "#5A606B"),
-            new("白", "#F5F5F5"),
-            new("紺", "#14264D"),
-            new("深緑", "#12382A"),
-            new("えんじ", "#4A1620"),
+            new(UiText.Color_BlackDefault, ""),
+            new(UiText.Color_Gray, "#5A606B"),
+            new(UiText.Color_White, "#F5F5F5"),
+            new(UiText.Color_Navy, "#14264D"),
+            new(UiText.Color_DarkGreen, "#12382A"),
+            new(UiText.Color_Maroon, "#4A1620"),
         };
 
         public static int ClampTransparency(int transparency) => Math.Clamp(transparency, 0, MaxTransparency);

@@ -20,12 +20,12 @@ namespace SCtoolGui
                 var info = new FileInfo(filePath);
                 var (width, height) = ReadPixelSize(filePath);
                 ImgTarget.Source = LoadThumbnail(filePath, height);
-                TxtFileInfo.Text = $"{width} × {height} ・ {FormatSize(info.Length)} ・ {info.LastWriteTime:yyyy/MM/dd HH:mm:ss}";
+                TxtFileInfo.Text = string.Format(UiText.DeleteConfirm_FileInfo, width, height, FormatSize(info.Length), info.LastWriteTime);
             }
             catch (Exception)
             {
                 // 読めなくても削除自体の確認はできるようにする
-                TxtFileInfo.Text = "プレビューを表示できませんでした";
+                TxtFileInfo.Text = UiText.DeleteConfirm_PreviewFailed;
             }
             TxtFileInfo.ToolTip = Path.GetDirectoryName(filePath);
 

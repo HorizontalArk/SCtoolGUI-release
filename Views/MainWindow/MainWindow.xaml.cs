@@ -420,7 +420,7 @@ namespace SCtoolGui
                     ResizeBehavior = GridResizeBehavior.PreviousAndNext,
                     ShowsPreview = true,
                     Cursor = System.Windows.Input.Cursors.SizeWE,
-                    ToolTip = "ドラッグで操作群とプレビューの幅を調整"
+                    ToolTip = UiText.Main_Splitter_ToolTip
                 };
                 _verticalSplitter.DragCompleted += VerticalSplitter_DragCompleted;
 
@@ -568,9 +568,7 @@ namespace SCtoolGui
 
             // 開発者タブの状態表示とバージョン一覧・適用のコールバックを配線する。
             settingsWin.SetDeveloperStatus(
-                $"現在バージョン: {_updateService.CurrentVersion ?? "(dev)"}\n" +
-                $"インストール版: {_updateService.IsInstalled}\n" +
-                $"設定ファイル: {SettingsManager.ResolveDeveloperKeyPath(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData))}");
+                string.Format(UiText.Developer_Status, _updateService.CurrentVersion ?? "(dev)", _updateService.IsInstalled, SettingsManager.ResolveDeveloperKeyPath(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData))));
             settingsWin.LoadVersions = async () =>
             {
                 var assets = await _updateService.GetAvailableReleasesAsync();
@@ -657,9 +655,9 @@ namespace SCtoolGui
                 if (_settingsManager.Current.AlwaysRunAsAdmin && !wasAlwaysAdmin
                     && !ProcessElevation.IsCurrentProcessElevated())
                 {
-                    if (MessageDialog.Confirm(this, "管理者として再起動",
-                            "設定を反映するには管理者として再起動する必要があります。\n今すぐ再起動しますか？",
-                            "今すぐ再起動", "あとで"))
+                    if (MessageDialog.Confirm(this, UiText.Elevation_Restart_Button,
+                            UiText.Main_RestartNow_Message,
+                            UiText.Main_RestartNow_Button, UiText.Common_Later))
                         TryRestartAsAdmin();
                 }
             }
@@ -688,7 +686,7 @@ namespace SCtoolGui
                 if (_pendingUpdate != null)
                 {
                     string version = _pendingUpdate.TargetFullRelease.Version?.ToString() ?? "?";
-                    RunUpdateAvailable.Text = $"新しいアップデート(v{version})があります。";
+                    RunUpdateAvailable.Text = string.Format(UiText.Main_UpdateAvailable_WithVersion, version);
                     HlnkUpdateDetails.NavigateUri =
                         new Uri(ReleaseLinks.ReleasePageUrl(AppUpdateService.ReleasesRepoUrl, version));
 
@@ -721,7 +719,7 @@ namespace SCtoolGui
 
             // 更新は再起動を伴い、処理中は操作できないため、実行前に確認する。
             if (!MessageDialog.Confirm(this, LogMessages.UpdateConfirmTitle, LogMessages.UpdateConfirmBody,
-                    "アップデートする", "あとで"))
+                    UiText.Main_UpdateConfirm_Button, UiText.Common_Later))
                 return;
 
             // 押下と同時に（DL開始前に）操作をロックする。DLに時間がかかっても
@@ -748,7 +746,7 @@ namespace SCtoolGui
                 _isUpdating = false;
                 HideUpdateOverlay();
                 BtnUpdate.IsEnabled = true;
-                MessageDialog.ShowError(this, "エラー", $"アップデートに失敗しました:\n{ex.Message}");
+                MessageDialog.ShowError(this, UiText.Common_Error_Title, string.Format(UiText.Main_UpdateFailed_Message, ex.Message));
             }
         }
 
@@ -756,7 +754,7 @@ namespace SCtoolGui
         private void ShowUpdateOverlay()
         {
             UpdateProgressBar.Value = 0;
-            TxtUpdateProgress.Text = "ダウンロード中… 0%";
+            TxtUpdateProgress.Text = UiText.Main_UpdateDownloading_Initial;
             UpdateOverlay.Visibility = Visibility.Visible;
         }
 
@@ -767,8 +765,8 @@ namespace SCtoolGui
         {
             UpdateProgressBar.Value = percent;
             TxtUpdateProgress.Text = percent >= 100
-                ? "適用して再起動しています…"
-                : $"ダウンロード中… {percent}%";
+                ? UiText.Main_UpdateApplying_Message
+                : string.Format(UiText.Main_UpdateDownloading_Progress, percent);
         }
     }
 }

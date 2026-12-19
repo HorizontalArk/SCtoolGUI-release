@@ -152,6 +152,7 @@
 
   <!-- MainWindow.xaml -->
   <data name="Main_UpdateAvailable_Message" xml:space="preserve"><value>新しいアップデートがあります。</value></data>
+  <data name="Main_UpdateDetails_Link" xml:space="preserve"><value>アップデートの詳細はこちら</value></data>
   <data name="Main_Update_Button" xml:space="preserve"><value>更新して再起動</value></data>
   <data name="Main_Target_Title" xml:space="preserve"><value>ウィンドウ指定</value></data>
   <data name="Main_Target_ToolTip" xml:space="preserve"><value>キャプチャ対象のウィンドウを選択します</value></data>
@@ -284,4 +285,191 @@
   <!-- PreviewToastWindow.xaml -->
   <data name="Toast_Title" xml:space="preserve"><value>SCtool プレビュー通知</value></data>
   <data name="Toast_Sample_Badge" xml:space="preserve"><value>プレビュー</value></data>
+
+  <!-- LogFormatter.cs -->
+  <data name="Log_Success" xml:space="preserve"><value>[成功] {0}</value></data>
+  <data name="Log_Warning" xml:space="preserve"><value>[警告] {0}</value></data>
+  <data name="Log_Error" xml:space="preserve"><value>[エラー] {0}</value></data>
+  <data name="Log_NoTarget" xml:space="preserve"><value>[対象未選択]</value></data>
+
+  <!-- ShortcutIconUpdater.cs -->
+  <data name="Icon_FileNotFound_Error" xml:space="preserve"><value>画像ファイルが見つかりません。</value></data>
+
+  <!-- PngDateTakenWriter.cs -->
+  <data name="Png_InvalidFormat_Error" xml:space="preserve"><value>PNG 形式ではありません。</value></data>
+
+  <!-- OverlayAppearance.cs -->
+  <data name="Color_IndigoDefault" xml:space="preserve"><value>青紫（既定）</value></data>
+  <data name="Color_Blue" xml:space="preserve"><value>青</value></data>
+  <data name="Color_LightBlue" xml:space="preserve"><value>水色</value></data>
+  <data name="Color_Green" xml:space="preserve"><value>緑</value></data>
+  <data name="Color_Yellow" xml:space="preserve"><value>黄</value></data>
+  <data name="Color_Orange" xml:space="preserve"><value>オレンジ</value></data>
+  <data name="Color_Red" xml:space="preserve"><value>赤</value></data>
+  <data name="Color_Pink" xml:space="preserve"><value>ピンク</value></data>
+  <data name="Color_Purple" xml:space="preserve"><value>紫</value></data>
+  <data name="Color_White" xml:space="preserve"><value>白</value></data>
+  <data name="Color_Gray" xml:space="preserve"><value>グレー</value></data>
+  <data name="Color_Black" xml:space="preserve"><value>黒</value></data>
+  <data name="Color_BlackDefault" xml:space="preserve"><value>黒（既定）</value></data>
+  <data name="Color_Navy" xml:space="preserve"><value>紺</value></data>
+  <data name="Color_DarkGreen" xml:space="preserve"><value>深緑</value></data>
+  <data name="Color_Maroon" xml:space="preserve"><value>えんじ</value></data>
+
+  <!-- PreviewToastLogic.cs -->
+  <data name="Toast_DetailsHidden_MinSize" xml:space="preserve"><value>この大きさでは詳細を出しません（このモニターでは {0}% 以上で出ます）</value></data>
+  <data name="Toast_DetailsHidden_Monitor" xml:space="preserve"><value>このモニターでは小さすぎて詳細を出せません</value></data>
+
+  <!-- ExternalLauncher.cs -->
+  <data name="Launcher_DesktopNotFound_Error" xml:space="preserve"><value>デスクトップが見つかりません</value></data>
+
+  <!-- MonitorService.cs -->
+  <data name="Monitor_Name" xml:space="preserve"><value>ディスプレイ {0}</value></data>
+  <data name="Monitor_PrimarySuffix" xml:space="preserve"><value>・メイン</value></data>
+
+  <!-- ScreenCapture.cs -->
+  <data name="Capture_ForegroundFailed_Error" xml:space="preserve"><value>対象ウィンドウを前面に表示できなかったため、撮影を中止しました。
+別のウィンドウが写り込むのを防ぐためです。対象をクリックしてから再試行してください。</value></data>
+  <data name="Capture_InvalidSize_Error" xml:space="preserve"><value>ウィンドウサイズが正しく取得できません、またはカット後のサイズが不正です。</value></data>
+
+  <!-- MessageDialog.xaml.cs -->
+  <data name="Common_Close" xml:space="preserve"><value>閉じる</value></data>
+
+  <!-- DeleteConfirmWindow.xaml.cs -->
+  <data name="DeleteConfirm_FileInfo" xml:space="preserve"><value>{0} × {1} ・ {2} ・ {3:yyyy/MM/dd HH:mm:ss}</value></data>
+  <data name="DeleteConfirm_PreviewFailed" xml:space="preserve"><value>プレビューを表示できませんでした</value></data>
+
+  <!-- MainWindow.ActionRow.cs -->
+  <data name="Main_OpenAppFolder_NoTarget" xml:space="preserve"><value>アプリのフォルダを開く（対象が未選択）</value></data>
+  <data name="Main_OpenAppFolder_Menu" xml:space="preserve"><value>「{0}」のフォルダを開く</value></data>
+  <data name="Main_OpenAppFolder_NotYetSuffix" xml:space="preserve"><value>（まだありません）</value></data>
+  <data name="Main_Capture_ToolTip" xml:space="preserve"><value>選択中のウィンドウのスクリーンショットを撮影・保存します
+ホットキー：</value></data>
+
+  <!-- MainWindow.Popout.cs -->
+  <data name="Main_MinimizedOnly_Suffix" xml:space="preserve"><value>（最小化したときに表示）</value></data>
+  <data name="Main_OverlayHidden_ToolTip" xml:space="preserve"><value>オーバーレイ：非表示
+クリックで表示に戻します</value></data>
+  <data name="Main_OverlayShown_ToolTip" xml:space="preserve"><value>オーバーレイ：表示{0}
+クリックで一時的に隠します（設定は変わりません）</value></data>
+
+  <!-- MainWindow.Preview.cs -->
+  <data name="Main_PreviewImage_ToolTip" xml:space="preserve"><value>ダブルクリックで最後に保存した画像を開きます</value></data>
+  <data name="Main_PreviewImage_CutHelp" xml:space="preserve"><value>
+
+【カット位置の調整】
+・ホイール回転で上下
+・境界線をドラッグ＆ドロップ
+・Shift＋クリックで指定位置にワープ</value></data>
+  <data name="Main_CopyTempPreview_ToolTip" xml:space="preserve"><value>一時プレビューをクリップボードにコピーします</value></data>
+  <data name="Main_CopyFreshPreview_ToolTip" xml:space="preserve"><value>最新のプレビューを取得してクリップボードにコピーします</value></data>
+  <data name="Main_CopyLastSaved_ToolTip" xml:space="preserve"><value>最後に保存した画像をクリップボードにコピーします</value></data>
+
+  <!-- MainWindow.Toast.cs -->
+  <data name="Main_ToastHidden_ToolTip" xml:space="preserve"><value>プレビュー通知：非表示
+クリックで表示に戻します</value></data>
+  <data name="Main_ToastShown_ToolTip" xml:space="preserve"><value>プレビュー通知：表示{0}
+クリックで一時的に止めます（設定は変わりません）</value></data>
+
+  <!-- MainWindow.Windows.cs -->
+  <data name="Elevation_Title" xml:space="preserve"><value>管理者権限が必要です</value></data>
+  <data name="Elevation_Message" xml:space="preserve"><value>[{0}] は管理者権限で動作しています。
+最前面固定などを使うには、SCtool を管理者として再起動する必要があります。
+
+管理者として再起動しますか？</value></data>
+  <data name="Elevation_Restart_Button" xml:space="preserve"><value>管理者として再起動</value></data>
+  <data name="Elevation_ClearTarget_Button" xml:space="preserve"><value>対象を外して続ける</value></data>
+  <data name="Elevation_KeepPrevious_Button" xml:space="preserve"><value>元の対象に戻す</value></data>
+  <data name="Orientation_Vertical" xml:space="preserve"><value>縦向き</value></data>
+  <data name="Orientation_Horizontal" xml:space="preserve"><value>横向き</value></data>
+  <data name="Orientation_Title" xml:space="preserve"><value>プレビューの向き</value></data>
+  <data name="Orientation_Message" xml:space="preserve"><value>この画像は{0}です。プレビューを{0}に切り替えますか？</value></data>
+  <data name="Orientation_Switch_Button" xml:space="preserve"><value>切り替える</value></data>
+  <data name="Orientation_Keep_Button" xml:space="preserve"><value>そのまま</value></data>
+  <data name="Main_Status_NoTarget" xml:space="preserve"><value>対象アプリが選択されていません</value></data>
+  <data name="Main_Status_Minimized" xml:space="preserve"><value>{0} は最小化されています</value></data>
+  <data name="Main_Status_Running" xml:space="preserve"><value>{0} は起動中です</value></data>
+  <data name="Main_Status_NotRunning" xml:space="preserve"><value>{0} が起動されていません</value></data>
+  <data name="Main_SavePath_WithPath" xml:space="preserve"><value>現在の保存先: {0}</value></data>
+  <data name="MoveFolder_Title" xml:space="preserve"><value>画像フォルダの移動</value></data>
+  <data name="MoveFolder_Message" xml:space="preserve"><value>既存の画像フォルダ「{0}」を新しい名前「{1}」に移動しますか？
+移動しない場合も、以後は新しい名前のフォルダに保存されます（旧フォルダは残ります）。</value></data>
+  <data name="MoveFolder_Move_Button" xml:space="preserve"><value>移動する</value></data>
+  <data name="MoveFolder_Keep_Button" xml:space="preserve"><value>移動しない</value></data>
+  <data name="Main_TargetName_Placeholder" xml:space="preserve"><value>{登録名}</value></data>
+
+  <!-- MainWindow.xaml.cs -->
+  <data name="Main_Splitter_ToolTip" xml:space="preserve"><value>ドラッグで操作群とプレビューの幅を調整</value></data>
+  <data name="Developer_Status" xml:space="preserve"><value>現在バージョン: {0}
+インストール版: {1}
+設定ファイル: {2}</value></data>
+  <data name="Main_RestartNow_Message" xml:space="preserve"><value>設定を反映するには管理者として再起動する必要があります。
+今すぐ再起動しますか？</value></data>
+  <data name="Main_RestartNow_Button" xml:space="preserve"><value>今すぐ再起動</value></data>
+  <data name="Common_Later" xml:space="preserve"><value>あとで</value></data>
+  <data name="Main_UpdateAvailable_WithVersion" xml:space="preserve"><value>新しいアップデート(v{0})があります。</value></data>
+  <data name="Main_UpdateConfirm_Button" xml:space="preserve"><value>アップデートする</value></data>
+  <data name="Common_Error_Title" xml:space="preserve"><value>エラー</value></data>
+  <data name="Main_UpdateFailed_Message" xml:space="preserve"><value>アップデートに失敗しました:
+{0}</value></data>
+  <data name="Main_UpdateApplying_Message" xml:space="preserve"><value>適用して再起動しています…</value></data>
+  <data name="Main_UpdateDownloading_Progress" xml:space="preserve"><value>ダウンロード中… {0}%</value></data>
+
+  <!-- OverlayAspectDialog.xaml.cs -->
+  <data name="OverlayAspect_Message" xml:space="preserve"><value>{0} は、カスタム位置を設定したときのモニターと縦横比が違うため、位置を右下に戻しました。
+このモニターでカスタム位置を設定し直しますか？</value></data>
+
+  <!-- OverlayColorField.cs -->
+  <data name="Color_Custom" xml:space="preserve"><value>カスタム</value></data>
+
+  <!-- OverlayPlacementWindow.xaml.cs -->
+  <data name="Common_Placement_Monitor" xml:space="preserve"><value>{0} に置きます</value></data>
+
+  <!-- OverlayWindow.xaml.cs -->
+  <data name="Overlay_Pill_ToolTip" xml:space="preserve"><value>クリック：開く
+ダブルクリック：撮影</value></data>
+  <data name="Overlay_ToastVisible_DisabledReason" xml:space="preserve"><value>詳細設定でプレビュー通知を「表示しない」にしています</value></data>
+
+  <!-- PreviewPopoutWindow.xaml.cs -->
+  <data name="Popout_Capture_ToolTip" xml:space="preserve"><value>スクリーンショットを撮る（{0}）</value></data>
+
+  <!-- PreviewToastPlacementWindow.xaml.cs -->
+  <data name="ToastPlacement_SampleFileName" xml:space="preserve"><value>（撮影した画像のファイル名）</value></data>
+  <data name="ToastPlacement_NoOverlay" xml:space="preserve"><value>このモニターにはオーバーレイが出ていません。</value></data>
+  <data name="ToastPlacement_OverlapAvoid" xml:space="preserve"><value>オーバーレイと重なっています。通知はずらして出します。</value></data>
+  <data name="ToastPlacement_OverlapStack" xml:space="preserve"><value>オーバーレイと重なっています。通知を上に重ねて出します。</value></data>
+  <data name="ToastPlacement_NoOverlap" xml:space="preserve"><value>オーバーレイとは重なっていません。</value></data>
+
+  <!-- PreviewToastWindow.xaml.cs -->
+  <data name="Toast_Sample_Title" xml:space="preserve"><value>通知のプレビュー</value></data>
+  <data name="Toast_Sample_Detail" xml:space="preserve"><value>撮影はしていません</value></data>
+
+  <!-- SettingsWindow.PreviewToast.cs -->
+  <data name="Settings_ToastMonitor_Target" xml:space="preserve"><value>撮影したウィンドウのモニター</value></data>
+
+  <!-- SettingsWindow.xaml.cs -->
+  <data name="Developer_NoStatus" xml:space="preserve"><value>（情報なし）</value></data>
+  <data name="Settings_ChangeVersion_Title" xml:space="preserve"><value>バージョン変更</value></data>
+  <data name="Settings_ChangeVersion_Message" xml:space="preserve"><value>バージョン {0} へ変更して再起動します。よろしいですか？</value></data>
+  <data name="Settings_ChangeVersion_Button" xml:space="preserve"><value>変更して再起動</value></data>
+  <data name="Settings_PickIcon_Title" xml:space="preserve"><value>アイコン画像を選択してください</value></data>
+  <data name="Settings_PickIcon_Filter" xml:space="preserve"><value>画像ファイル (*.ico;*.png;*.jpg;*.jpeg;*.bmp)|*.ico;*.png;*.jpg;*.jpeg;*.bmp|すべてのファイル (*.*)|*.*</value></data>
+  <data name="Settings_PickSaveDirectory_Title" xml:space="preserve"><value>保存フォルダを選択してください</value></data>
+  <data name="Settings_RestartAsAdmin_NoteAlways" xml:space="preserve"><value>「常に管理者として起動する」がオンなので、次回からも管理者で起動します。</value></data>
+  <data name="Settings_RestartAsAdmin_NoteOnce" xml:space="preserve"><value>管理者で動くのは今回だけです。次に起動したときは、通常の権限に戻ります。</value></data>
+  <data name="Settings_RestartAsAdmin_Confirm" xml:space="preserve"><value>この画面の変更を保存して、SCtool を管理者として再起動します。よろしいですか？
+
+</value></data>
+  <data name="Settings_RestartAsAdmin_Save_Button" xml:space="preserve"><value>保存して再起動</value></data>
+
+  <!-- SetupWizardWindow.xaml.cs -->
+  <data name="Wizard_Updated_Title" xml:space="preserve"><value>SCtool の新しい設定</value></data>
+  <data name="Wizard_Updated_Heading" xml:space="preserve"><value>新しい設定が増えました</value></data>
+  <data name="Wizard_Updated_Lead" xml:space="preserve"><value>アップデートで選べるようになった設定です。あとから設定でも変更できます。</value></data>
+  <data name="Wizard_PickSaveDirectory_Title" xml:space="preserve"><value>画像の保存先を選択</value></data>
+
+  <!-- RenameWindow.xaml.cs -->
+  <data name="Rename_Empty_Error" xml:space="preserve"><value>登録名を入力してください。</value></data>
+  <data name="Rename_InvalidChars_Error" xml:space="preserve"><value>フォルダ名に使えない文字が含まれています: \ / : * ? " &lt; &gt; |</value></data>
+  <data name="Rename_TooLong_Error" xml:space="preserve"><value>登録名が長すぎます（最大{0}文字）。</value></data>
 </root>

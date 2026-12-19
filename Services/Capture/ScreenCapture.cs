@@ -118,15 +118,14 @@ namespace SCtoolGui
             if (!TryBringToForeground(hwnd))
             {
                 throw new Exception(
-                    "対象ウィンドウを前面に表示できなかったため、撮影を中止しました。\n" +
-                    "別のウィンドウが写り込むのを防ぐためです。対象をクリックしてから再試行してください。");
+                    UiText.Capture_ForegroundFailed_Error);
             }
 
             RECT rect = GetWindowBounds(hwnd);
 
             // 左右・上下からシステム枠分を削った実際のキャプチャサイズを計算する
             var crop = CaptureCropCalculator.Compute(rect.Left, rect.Top, rect.Right, rect.Bottom, topCutPixels);
-            if (!crop.IsValid) throw new Exception("ウィンドウサイズが正しく取得できません、またはカット後のサイズが不正です。");
+            if (!crop.IsValid) throw new Exception(UiText.Capture_InvalidSize_Error);
 
             using (Bitmap fullBmp = new Bitmap(crop.CaptureWidth, crop.CaptureHeight))
             using (Graphics g = Graphics.FromImage(fullBmp))

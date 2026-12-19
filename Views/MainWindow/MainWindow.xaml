@@ -130,7 +130,7 @@
                            Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
                 <TextBlock Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap">
                     <Run x:Name="RunUpdateAvailable" Text="{x:Static local:UiText.Main_UpdateAvailable_Message}"/>
-                    <Hyperlink x:Name="HlnkUpdateDetails" Click="HlnkUpdateDetails_Click">アップデートの詳細はこちら</Hyperlink>
+                    <Hyperlink x:Name="HlnkUpdateDetails" Click="HlnkUpdateDetails_Click"><Run Text="{x:Static local:UiText.Main_UpdateDetails_Link}"/></Hyperlink>
                 </TextBlock>
                 <Button x:Name="BtnUpdate" Grid.Column="2" Content="{x:Static local:UiText.Main_Update_Button}" Padding="14,6" FontWeight="SemiBold"
                         Background="{DynamicResource AccentFillColorDefaultBrush}"

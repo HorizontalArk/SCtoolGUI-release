@@ -27,4 +27,6 @@
     <Compile Include="..\Logic\**\*.cs" LinkBase="Source" />
   </ItemGroup>
 
+  <Import Project="..\Resources\UiText.targets" />
+
 </Project>

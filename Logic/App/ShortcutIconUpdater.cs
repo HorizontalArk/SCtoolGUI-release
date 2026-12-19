@@ -47,7 +47,7 @@ namespace SCtoolGui
             error = "";
             if (string.IsNullOrEmpty(userImagePath) || !File.Exists(userImagePath))
             {
-                error = "画像ファイルが見つかりません。";
+                error = UiText.Icon_FileNotFound_Error;
                 return false;
             }
             if (!IconIcoWriter.TryWriteIco(userImagePath, UserIcoPath, out error))

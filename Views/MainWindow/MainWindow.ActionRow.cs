@@ -56,8 +56,8 @@ namespace SCtoolGui
 
             // 登録名の「_」がアクセスキーとして消えないよう、文字列ではなく TextBlock で渡す
             string appText = appFolder == null
-                ? "アプリのフォルダを開く（対象が未選択）"
-                : $"「{CurrentFolderName}」のフォルダを開く" + (exists ? "" : "（まだありません）");
+                ? UiText.Main_OpenAppFolder_NoTarget
+                : string.Format(UiText.Main_OpenAppFolder_Menu, CurrentFolderName) + (exists ? "" : UiText.Main_OpenAppFolder_NotYetSuffix);
             MenuOpenAppFolder.Header = new TextBlock { Text = appText };
             MenuOpenAppFolder.IsEnabled = exists;
 
@@ -90,8 +90,8 @@ namespace SCtoolGui
         // 撮影ボタン
         // -------------------------------------------------------------------
 
-        private const string CaptureLabelFull = "スクリーンショットを撮る";
-        private const string CaptureLabelShort = "撮影";
+        private static string CaptureLabelFull => UiText.Common_TakeScreenshot;
+        private static string CaptureLabelShort => UiText.Common_Capture;
 
         private void BtnCapture_SizeChanged(object sender, SizeChangedEventArgs e)
         {
@@ -104,7 +104,7 @@ namespace SCtoolGui
         /// </summary>
         private void UpdateCaptureButtonLayout()
         {
-            BtnCapture.ToolTip = "選択中のウィンドウのスクリーンショットを撮影・保存します\nホットキー：" + TxtCaptureHotkey.Text;
+            BtnCapture.ToolTip = UiText.Main_Capture_ToolTip + TxtCaptureHotkey.Text;
 
             if (BtnCapture.ActualWidth <= 0) return; // まだ配置されていない（配置されたら SizeChanged で呼ばれる）
 

@@ -50,7 +50,7 @@ namespace SCtoolGui
 
                 // 先頭は「撮影したウィンドウのモニター」、あとはつながっているモニター
                 CmbToastMonitor.Items.Clear();
-                CmbToastMonitor.Items.Add(new ComboBoxItem { Content = "撮影したウィンドウのモニター", Tag = PreviewToastMonitor.Target });
+                CmbToastMonitor.Items.Add(new ComboBoxItem { Content = UiText.Settings_ToastMonitor_Target, Tag = PreviewToastMonitor.Target });
                 foreach (var m in MonitorService.GetAll(this))
                     CmbToastMonitor.Items.Add(new ComboBoxItem { Content = m.DisplayName, Tag = m.DeviceName });
                 var match = CmbToastMonitor.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == s.PreviewToastMonitor);

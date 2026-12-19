@@ -22,14 +22,14 @@ namespace SCtoolGui
         /// <summary>重大度に応じたプレフィックスを付けて整形する。情報は無印でそのまま返す。</summary>
         public static string Format(LogLevel level, string message) => level switch
         {
-            LogLevel.Success => $"[成功] {message}",
-            LogLevel.Warning => $"[警告] {message}",
-            LogLevel.Error => $"[エラー] {message}",
+            LogLevel.Success => string.Format(UiText.Log_Success, message),
+            LogLevel.Warning => string.Format(UiText.Log_Warning, message),
+            LogLevel.Error => string.Format(UiText.Log_Error, message),
             _ => message,
         };
 
         /// <summary>ログ内で対象（ウィンドウ）名を示す整形。空なら未選択プレースホルダ。</summary>
         public static string Target(string name)
-            => string.IsNullOrEmpty(name) ? "[対象未選択]" : $"[{name}]";
+            => string.IsNullOrEmpty(name) ? UiText.Log_NoTarget : $"[{name}]";
     }
 }

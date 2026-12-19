@@ -51,7 +51,7 @@ namespace SCtoolGui
             double w = PreviewToastLogic.Width(PreviewToastLogic.MaxSizePercent, monitor.Bounds);
             var sample = PreviewToastLayout.LoadImage(samplePath, w, dpiScale);
             string sampleName = string.IsNullOrEmpty(samplePath) || sampleIsTemp
-                ? "（撮影した画像のファイル名）"
+                ? UiText.ToastPlacement_SampleFileName
                 : System.IO.Path.GetFileName(samplePath);
             return new PreviewToastPlacementWindow(monitor, initial, sample, sampleName, overlay);
         }
@@ -87,7 +87,7 @@ namespace SCtoolGui
 
             var b = monitor.Bounds;
             Left = b.Left; Top = b.Top; Width = b.Width; Height = b.Height;
-            TxtMonitor.Text = $"{monitor.DisplayName} に置きます";
+            TxtMonitor.Text = string.Format(UiText.Common_Placement_Monitor, monitor.DisplayName);
             Thumb.Source = sample;
             // 見本の枠も、実際の通知と同じく画像の縦横比に合わせる（画像が無ければ 16:9）
             if (sample is BitmapSource bmp && bmp.PixelHeight > 0) _aspect = (double)bmp.PixelWidth / bmp.PixelHeight;
@@ -199,10 +199,10 @@ namespace SCtoolGui
             }
 
             TxtOverlap.Text = _overlay == null
-                ? "このモニターにはオーバーレイが出ていません。"
+                ? UiText.ToastPlacement_NoOverlay
                 : hit
-                    ? (AvoidOverlay ? "オーバーレイと重なっています。通知はずらして出します。" : "オーバーレイと重なっています。通知を上に重ねて出します。")
-                    : "オーバーレイとは重なっていません。";
+                    ? (AvoidOverlay ? UiText.ToastPlacement_OverlapAvoid : UiText.ToastPlacement_OverlapStack)
+                    : UiText.ToastPlacement_NoOverlap;
             TxtOverlap.Foreground = hit ? new SolidColorBrush(Color.FromRgb(0xFD, 0xE6, 0x8A)) : new SolidColorBrush(Color.FromArgb(0xC8, 0xFF, 0xFF, 0xFF));
         }
 

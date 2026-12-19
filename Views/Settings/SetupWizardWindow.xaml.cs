@@ -30,9 +30,9 @@ namespace SCtoolGui
 
             if (SetupWizardPlan.IsFollowUp(completedVersion))
             {
-                Title = "SCtool の新しい設定";
-                TxtHeading.Text = "新しい設定が増えました";
-                TxtLead.Text = "アップデートで選べるようになった設定です。あとから設定でも変更できます。";
+                Title = UiText.Wizard_Updated_Title;
+                TxtHeading.Text = UiText.Wizard_Updated_Heading;
+                TxtLead.Text = UiText.Wizard_Updated_Lead;
             }
 
             SecShortcuts.Visibility = VisibleIf(SetupSection.Shortcuts);
@@ -126,7 +126,7 @@ namespace SCtoolGui
 
         private void BtnBrowse_Click(object sender, RoutedEventArgs e)
         {
-            var dlg = new OpenFolderDialog { Title = "画像の保存先を選択" };
+            var dlg = new OpenFolderDialog { Title = UiText.Wizard_PickSaveDirectory_Title };
             if (!string.IsNullOrEmpty(_saveDirectory))
                 dlg.InitialDirectory = _saveDirectory;
             if (dlg.ShowDialog() == true)

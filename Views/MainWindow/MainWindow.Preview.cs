@@ -156,8 +156,8 @@ namespace SCtoolGui
         /// <summary>コピー本体を押せないときの理由。既定のコピー対象によって、足りないものが違う。</summary>
         private static string CopyDisabledReason(CopyTarget defaultTarget)
             => defaultTarget == CopyTarget.FreshPreview
-                ? "先に撮影するウィンドウを選んでください"
-                : "まだ画像が保存されていません";
+                ? UiText.Common_NoTarget_DisabledReason
+                : UiText.Common_NoImage_DisabledReason;
 
         /// <summary>
         /// ボタンの IsEnabled と見た目（薄さ）を設定する。
@@ -174,33 +174,33 @@ namespace SCtoolGui
         {
             if (ImgPreview == null) return;
 
-            const string NoImageMessage = "まだ画像が保存されていません";
+            string noImageMessage = UiText.Common_NoImage_DisabledReason;
             bool hasLastCapture = HasLastCapture;
 
             // 一時プレビューかどうかに関わらず、保存された画像があるかどうかで案内を変える
             string imgTooltip = hasLastCapture
-                ? "ダブルクリックで最後に保存した画像を開きます"
-                : NoImageMessage;
+                ? UiText.Main_PreviewImage_ToolTip
+                : noImageMessage;
 
             if (ChkCutTab.IsChecked == true && !_isFinalOutputMode)
             {
-                imgTooltip += "\n\n【カット位置の調整】\n・ホイール回転で上下\n・境界線をドラッグ＆ドロップ\n・Shift＋クリックで指定位置にワープ";
+                imgTooltip += UiText.Main_PreviewImage_CutHelp;
             }
 
             ImgPreview.ToolTip = imgTooltip;
 
-            BtnOpenFile.ToolTip = hasLastCapture ? "最後に保存した画像を既定のアプリで開きます" : NoImageMessage;
-            BtnDeleteFile.ToolTip = hasLastCapture ? "最後に保存した画像をPCから完全に削除します" : NoImageMessage;
+            BtnOpenFile.ToolTip = hasLastCapture ? UiText.Common_OpenLastImage_ToolTip : noImageMessage;
+            BtnDeleteFile.ToolTip = hasLastCapture ? UiText.Common_DeleteLastImage_ToolTip : noImageMessage;
 
             // コピー本体は既定対象(CopySource)に従うため、ToolTip も既定対象に合わせる。
             // 有効/無効判定(CopyButtonState)と文言を一致させ、「無効なのに別案内」を防ぐ。
             var defaultTarget = CopyTargetResolver.Parse(_settingsManager.Current.CopySource);
             BtnCopyClipboard.ToolTip = defaultTarget switch
             {
-                CopyTarget.TempPreview => "一時プレビューをクリップボードにコピーします",
-                CopyTarget.FreshPreview => "最新のプレビューを取得してクリップボードにコピーします",
+                CopyTarget.TempPreview => UiText.Main_CopyTempPreview_ToolTip,
+                CopyTarget.FreshPreview => UiText.Main_CopyFreshPreview_ToolTip,
                 // LastSaved: 保存画像が無いと無効になるため、その場合は理由を示す。
-                _ => hasLastCapture ? "最後に保存した画像をクリップボードにコピーします" : NoImageMessage,
+                _ => hasLastCapture ? UiText.Main_CopyLastSaved_ToolTip : noImageMessage,
             };
         }
 
