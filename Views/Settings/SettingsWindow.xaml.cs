@@ -54,6 +54,7 @@ namespace SCtoolGui
             ChkAppTopmost.IsChecked = settings.AppTopmost;
             ChkSaveInWindowFolder.IsChecked = settings.SaveInWindowNameFolder;
             ChkResetSettingsOnWindowChange.IsChecked = settings.ResetSettingsOnWindowChange;
+            ChkClearTargetOnStartup.IsChecked = settings.ClearTargetOnStartup;
             ChkAutoCopyClipboard.IsChecked = settings.AutoCopyClipboard;
             ChkCopyAsFileToo.IsChecked = settings.CopyAsFileToo;
 
@@ -224,6 +225,7 @@ namespace SCtoolGui
             _settings.AppTopmost = ChkAppTopmost.IsChecked == true;
             _settings.SaveInWindowNameFolder = ChkSaveInWindowFolder.IsChecked == true;
             _settings.ResetSettingsOnWindowChange = ChkResetSettingsOnWindowChange.IsChecked == true;
+            _settings.ClearTargetOnStartup = ChkClearTargetOnStartup.IsChecked == true;
             _settings.AutoCopyClipboard = ChkAutoCopyClipboard.IsChecked == true;
             _settings.CopyAsFileToo = ChkCopyAsFileToo.IsChecked == true;
             _settings.PlayShutterSound = ChkPlayShutterSound.IsChecked == true;

@@ -71,6 +71,7 @@ namespace SCtoolGui
         private void CmbWindows_DropDownOpened(object sender, EventArgs e)
         {
             RefreshWindowList();
+            UpdateClearTargetButton();
         }
 
         /// <summary>
@@ -83,7 +84,7 @@ namespace SCtoolGui
 
             // 昇格インスタンスが単一起動ガードを取得できるよう、先に手放す。
             SingleInstance.Release();
-            if (ProcessElevation.RelaunchAsAdmin())
+            if (ProcessElevation.RelaunchAsAdmin(StartupArgs.KeepTarget))
             {
                 Application.Current.Shutdown();
                 return true;
@@ -132,6 +133,9 @@ namespace SCtoolGui
         private void ClearTarget()
         {
             string name = LogFormatter.Target(TargetLogName);
+            // 対象を外したあとでは解除できないので、掛けた最前面固定を先に解いておく
+            if (ChkAlwaysOnTop.IsChecked == true && FindTargetWindow() is WindowItem window)
+                WindowManager.SetAlwaysOnTop(window.Handle, false);
             _settingsManager.Current.LastSelectedTargetKey = "";
             _settingsManager.Current.LastSelectedWindow = ""; // 残すと、次の起動時に旧形式からの移行で選び直される
             _trackedHandle = IntPtr.Zero;

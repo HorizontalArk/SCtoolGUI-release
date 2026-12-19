@@ -39,6 +39,10 @@ namespace SCtoolGui
         /// </summary>
         public bool SaveInWindowNameFolder { get; set; } = false;
         public bool ResetSettingsOnWindowChange { get; set; } = true;
+
+        /// <summary>起動するたびにウィンドウの指定を外すか。アプリ自身による再起動では外さない（StartupArgs.KeepTarget）。</summary>
+        public bool ClearTargetOnStartup { get; set; } = false;
+
         public bool AutoCopyClipboard { get; set; } = true;
 
         /// <summary>

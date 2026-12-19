@@ -40,6 +40,11 @@ namespace SCtoolGui
                     ? LogMessages.SettingsLoadFailed(backup)
                     : LogMessages.SettingsLoadFailedNoBackup);
             }
+            if (StartupArgs.ShouldClearTarget(_settingsManager.Current.ClearTargetOnStartup, Environment.GetCommandLineArgs()))
+            {
+                _settingsManager.Current.LastSelectedTargetKey = "";
+                _settingsManager.Current.LastSelectedWindow = "";
+            }
             // prerelease 取り込み設定を反映して更新サービスを生成する（開発者モード用）。
             _updateService = new AppUpdateService(_settingsManager.Current.IncludePrereleases);
             ThemeManager.Apply(_settingsManager.Current.Theme);

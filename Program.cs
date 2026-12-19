@@ -28,7 +28,9 @@ namespace SCtoolGui
                 settings.Load();
                 if (settings.Current.AlwaysRunAsAdmin && !ProcessElevation.IsCurrentProcessElevated())
                 {
-                    if (ProcessElevation.RelaunchAsAdmin()) return;
+                    // アップデート後の再起動なら、ウィンドウの指定を引き継ぐ指示も渡し直す
+                    string[] pass = Array.IndexOf(args, StartupArgs.KeepTarget) >= 0 ? [StartupArgs.KeepTarget] : [];
+                    if (ProcessElevation.RelaunchAsAdmin(pass)) return;
                 }
             }
             catch { /* 設定が読めない・昇格できないときも、通常の権限で起動を続ける */ }

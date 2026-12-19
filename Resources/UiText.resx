@@ -477,4 +477,12 @@
   <data name="Common_FolderMissing_DisabledReason" xml:space="preserve"><value>フォルダがまだありません</value></data>
   <data name="Common_ToastBorderOff_DisabledReason" xml:space="preserve"><value>縁を付けると変更できます</value></data>
   <data name="Overlay_SettingsOpen_DisabledReason" xml:space="preserve"><value>詳細設定を開いている間は変更できません</value></data>
+
+  <!-- ウィンドウの指定を外す -->
+  <data name="Main_ClearTarget_Button" xml:space="preserve"><value>ウィンドウの指定を外す</value></data>
+  <data name="Main_ClearTarget_DisabledReason" xml:space="preserve"><value>ウィンドウは指定されていません</value></data>
+  <data name="Settings_ClearTargetOnStartup_Label" xml:space="preserve"><value>起動するたびにウィンドウの指定を外す</value></data>
+  <data name="Settings_ClearTargetOnStartup_ToolTip" xml:space="preserve"><value>オフの場合は、前回のウィンドウを引き継ぎます。
+管理者としての再起動と、アップデート後の再起動では外しません。</value></data>
+  <data name="Settings_ShutterVolume_DisabledReason" xml:space="preserve"><value>シャッター音をオンにすると変更できます</value></data>
 </root>

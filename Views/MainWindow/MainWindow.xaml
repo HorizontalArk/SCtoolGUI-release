@@ -152,6 +152,11 @@
                     <ComboBox x:Name="CmbWindows" Grid.Column="0" DropDownOpened="CmbWindows_DropDownOpened"
                               VerticalContentAlignment="Center" MinHeight="32"
                               ToolTip="{x:Static local:UiText.Main_Target_ToolTip}">
+                        <ComboBox.ContextMenu>
+                            <ContextMenu Opened="TargetMenu_Opened">
+                                <MenuItem x:Name="MenuClearTarget" Header="{x:Static local:UiText.Main_ClearTarget_Button}" Click="ClearTarget_Click"/>
+                            </ContextMenu>
+                        </ComboBox.ContextMenu>
                         <!-- 各行をアイテム幅いっぱいに広げ、余白部分もクリック判定に含める -->
                         <ComboBox.ItemContainerStyle>
                             <Style TargetType="ComboBoxItem">

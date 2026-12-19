@@ -79,19 +79,22 @@ namespace SCtoolGui
         /// 自分自身を管理者として起動し直す。UAC をキャンセルされた等で起動できなければ false。
         /// 成功時（true）は、呼び出し側で速やかにアプリを終了すること。
         /// </summary>
-        public static bool RelaunchAsAdmin()
+        /// <param name="args">次の起動に渡す引数（<see cref="StartupArgs"/>）。</param>
+        public static bool RelaunchAsAdmin(params string[] args)
         {
             try
             {
                 string? exePath = Environment.ProcessPath;
                 if (string.IsNullOrEmpty(exePath)) return false;
 
-                Process.Start(new ProcessStartInfo
+                var info = new ProcessStartInfo
                 {
                     FileName = exePath,
                     UseShellExecute = true, // runas には ShellExecute が必要
                     Verb = "runas",
-                });
+                };
+                foreach (string arg in args) info.ArgumentList.Add(arg);
+                Process.Start(info);
                 return true;
             }
             catch (System.ComponentModel.Win32Exception)
