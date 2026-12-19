@@ -48,7 +48,7 @@ namespace SCtoolGui
             var dialog = new MessageDialog(owner, title, message);
             dialog.SetIcon(ErrorGlyph, "SystemFillColorCriticalBrush");
             dialog.BtnYes.Visibility = Visibility.Collapsed;
-            dialog.BtnNo.Content = "閉じる";
+            dialog.BtnNo.Content = UiText.Common_Close;
             dialog.FocusOnLoad(dialog.BtnNo);
             dialog.ShowDialog();
         }

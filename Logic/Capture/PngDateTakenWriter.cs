@@ -24,7 +24,7 @@ namespace SCtoolGui
             if (png.Length < IhdrEnd || !png.AsSpan(0, 8).SequenceEqual(PngSignature)
                 || Encoding.ASCII.GetString(png, 12, 4) != "IHDR")
             {
-                throw new ArgumentException("PNG 形式ではありません。", nameof(png));
+                throw new ArgumentException(UiText.Png_InvalidFormat_Error, nameof(png));
             }
 
             byte[] exif = BuildChunk("eXIf", BuildExifTiff(taken));

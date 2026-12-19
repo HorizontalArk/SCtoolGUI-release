@@ -12,8 +12,7 @@ namespace SCtoolGui
         {
             InitializeComponent();
             TxtMessage.Text =
-                $"{monitorName} は、カスタム位置を設定したときのモニターと縦横比が違うため、位置を右下に戻しました。\n" +
-                "このモニターでカスタム位置を設定し直しますか？";
+                string.Format(UiText.OverlayAspect_Message, monitorName);
         }
 
         private void BtnReplace_Click(object sender, RoutedEventArgs e) => DialogResult = true;

@@ -1,7 +1,8 @@
 <Window x:Class="SCtoolGui.DeleteConfirmWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="画像の削除確認" Width="480" SizeToContent="Height"
+        xmlns:local="clr-namespace:SCtoolGui"
+        Title="{x:Static local:UiText.DeleteConfirm_Title}" Width="480" SizeToContent="Height"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
         ShowInTaskbar="False"
         Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
@@ -15,7 +16,7 @@
 
         <TextBlock Grid.Row="0" TextWrapping="Wrap"
                    Foreground="{DynamicResource TextFillColorPrimaryBrush}"
-                   Text="次の画像ファイルをPCから完全に削除しますか？（ごみ箱には移動しません）"/>
+                   Text="{x:Static local:UiText.DeleteConfirm_Message}"/>
 
         <!-- 削除対象のプレビュー。縦長・横長どちらでも収まるよう Uniform で縮小表示する -->
         <Border Grid.Row="1" Margin="0,12,0,0" Height="260" CornerRadius="4"
@@ -40,10 +41,10 @@
                     <TextBlock Text="&#xE74D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="15"
                                VerticalAlignment="Center" Margin="0,0,6,0"
                                Foreground="{DynamicResource SystemFillColorCriticalBrush}"/>
-                    <TextBlock Text="削除" VerticalAlignment="Center"/>
+                    <TextBlock Text="{x:Static local:UiText.Common_Delete}" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
-            <Button x:Name="BtnCancel" Content="キャンセル" MinWidth="90" Padding="10,6" IsCancel="True"/>
+            <Button x:Name="BtnCancel" Content="{x:Static local:UiText.Common_Cancel}" MinWidth="90" Padding="10,6" IsCancel="True"/>
         </StackPanel>
     </Grid>
 </Window>

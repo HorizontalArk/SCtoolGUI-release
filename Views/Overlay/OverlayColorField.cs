@@ -68,7 +68,7 @@ namespace SCtoolGui
             _swatchOf = swatchOf;
             _dialogInitialForDefault = dialogInitialForDefault;
 
-            _custom = new ColorChoice("カスタム", "", Brushes.Transparent);
+            _custom = new ColorChoice(UiText.Color_Custom, "", Brushes.Transparent);
             _choices = presets.Select(p => new ColorChoice(p.Name, p.Hex, swatchOf(p.Hex))).ToList();
             _choices.Add(_custom);
 

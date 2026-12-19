@@ -1,7 +1,8 @@
 <Window x:Class="SCtoolGui.OverlayWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="SCtool オーバーレイ"
+        xmlns:local="clr-namespace:SCtoolGui"
+        Title="{x:Static local:UiText.Overlay_Title}"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" ShowActivated="False" ResizeMode="NoResize"
         SizeToContent="WidthAndHeight" WindowStartupLocation="Manual">
@@ -22,27 +23,27 @@
             <!-- 右クリックメニュー。項目の有効/無効とチェックは開くたびに本体の状態で更新する -->
             <Border.ContextMenu>
                 <ContextMenu x:Name="Menu" Opened="Menu_Opened">
-                    <MenuItem Header="開く" Click="MenuOpen_Click"/>
-                    <MenuItem x:Name="MenuCapture" Header="撮影" Click="MenuCapture_Click"/>
+                    <MenuItem Header="{x:Static local:UiText.Common_Open}" Click="MenuOpen_Click"/>
+                    <MenuItem x:Name="MenuCapture" Header="{x:Static local:UiText.Common_Capture}" Click="MenuCapture_Click"/>
                     <Separator/>
-                    <MenuItem x:Name="MenuOpenImage" Header="画像を開く" Click="MenuOpenImage_Click"/>
-                    <MenuItem x:Name="MenuCopy" Header="コピー" Click="MenuCopy_Click"/>
-                    <MenuItem x:Name="MenuDelete" Header="削除" Click="MenuDelete_Click"/>
+                    <MenuItem x:Name="MenuOpenImage" Header="{x:Static local:UiText.Overlay_OpenImage_Menu}" Click="MenuOpenImage_Click"/>
+                    <MenuItem x:Name="MenuCopy" Header="{x:Static local:UiText.Common_Copy}" Click="MenuCopy_Click"/>
+                    <MenuItem x:Name="MenuDelete" Header="{x:Static local:UiText.Common_Delete}" Click="MenuDelete_Click"/>
                     <Separator/>
-                    <MenuItem x:Name="MenuPosition" Header="位置">
-                        <MenuItem Header="左上" Tag="TopLeft" IsCheckable="True" Click="MenuPosition_Click"/>
-                        <MenuItem Header="上中央" Tag="TopCenter" IsCheckable="True" Click="MenuPosition_Click"/>
-                        <MenuItem Header="右上" Tag="TopRight" IsCheckable="True" Click="MenuPosition_Click"/>
-                        <MenuItem Header="左下" Tag="BottomLeft" IsCheckable="True" Click="MenuPosition_Click"/>
-                        <MenuItem Header="右下（既定）" Tag="BottomRight" IsCheckable="True" Click="MenuPosition_Click"/>
-                        <MenuItem Header="カスタム" Tag="Custom" IsCheckable="True" Click="MenuPosition_Click"/>
+                    <MenuItem x:Name="MenuPosition" Header="{x:Static local:UiText.Overlay_Position_Menu}">
+                        <MenuItem Header="{x:Static local:UiText.Common_Position_TopLeft}" Tag="TopLeft" IsCheckable="True" Click="MenuPosition_Click"/>
+                        <MenuItem Header="{x:Static local:UiText.Common_Position_TopCenter}" Tag="TopCenter" IsCheckable="True" Click="MenuPosition_Click"/>
+                        <MenuItem Header="{x:Static local:UiText.Common_Position_TopRight}" Tag="TopRight" IsCheckable="True" Click="MenuPosition_Click"/>
+                        <MenuItem Header="{x:Static local:UiText.Common_Position_BottomLeft}" Tag="BottomLeft" IsCheckable="True" Click="MenuPosition_Click"/>
+                        <MenuItem Header="{x:Static local:UiText.Common_Position_BottomRightDefault}" Tag="BottomRight" IsCheckable="True" Click="MenuPosition_Click"/>
+                        <MenuItem Header="{x:Static local:UiText.Common_Position_Custom}" Tag="Custom" IsCheckable="True" Click="MenuPosition_Click"/>
                         <Separator/>
-                        <MenuItem Header="カスタム位置を設定..." Click="MenuPlaceCustom_Click"/>
+                        <MenuItem Header="{x:Static local:UiText.Overlay_PlaceCustom_Menu}" Click="MenuPlaceCustom_Click"/>
                     </MenuItem>
-                    <MenuItem x:Name="MenuToast" Header="プレビュー通知">
-                        <MenuItem x:Name="MenuToastVisible" Header="表示する" IsCheckable="True" Click="MenuToastVisible_Click"/>
+                    <MenuItem x:Name="MenuToast" Header="{x:Static local:UiText.Settings_Tab_Toast}">
+                        <MenuItem x:Name="MenuToastVisible" Header="{x:Static local:UiText.Overlay_ToastVisible_Menu}" IsCheckable="True" Click="MenuToastVisible_Click"/>
                         <Separator/>
-                        <MenuItem x:Name="MenuPlaceToast" Header="カスタム位置を設定..." Click="MenuPlaceToast_Click"/>
+                        <MenuItem x:Name="MenuPlaceToast" Header="{x:Static local:UiText.Overlay_PlaceCustom_Menu}" Click="MenuPlaceToast_Click"/>
                     </MenuItem>
                 </ContextMenu>
             </Border.ContextMenu>

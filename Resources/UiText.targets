@@ -1,0 +1,25 @@
+<Project>
+  <!-- UiText.resx から UiText クラスをビルド時に作る。存在しない名前を使うとビルドが失敗する。
+       本体とテストの両方から読み込む（Logic が UiText を使うため）。 -->
+  <ItemGroup>
+    <EmbeddedResource Remove="Resources\UiText.resx" />
+    <EmbeddedResource Include="$(MSBuildThisFileDirectory)UiText.resx" Link="Resources\UiText.resx">
+      <LogicalName>SCtoolGui.Resources.UiText.resources</LogicalName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>SCtoolGui</StronglyTypedNamespace>
+      <StronglyTypedClassName>UiText</StronglyTypedClassName>
+      <StronglyTypedManifestPrefix>SCtoolGui.Resources</StronglyTypedManifestPrefix>
+      <StronglyTypedFileName>$(IntermediateOutputPath)UiText.g.cs</StronglyTypedFileName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <!-- 標準の順番では、XAML の処理がクラスの生成より先に走り、型が見つからずに失敗する。
+       リソースの処理を先に済ませ、生成したクラスをコンパイル対象に入れておく。 -->
+  <Target Name="GenerateUiTextBeforeXaml" BeforeTargets="MarkupCompilePass1;CoreCompile" DependsOnTargets="PrepareResourceNames;ResGen">
+    <ItemGroup>
+      <Compile Remove="$(IntermediateOutputPath)UiText.g.cs" />
+      <Compile Include="$(IntermediateOutputPath)UiText.g.cs" />
+    </ItemGroup>
+  </Target>
+</Project>

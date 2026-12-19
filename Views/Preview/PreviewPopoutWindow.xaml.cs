@@ -63,7 +63,7 @@ namespace SCtoolGui
 
         /// <summary>撮影ボタンのツールチップにホットキーを添える。</summary>
         public void SetCaptureHotkeyText(string hotkey)
-            => BtnCapture.ToolTip = $"スクリーンショットを撮る（{hotkey}）";
+            => BtnCapture.ToolTip = string.Format(UiText.Popout_Capture_ToolTip, hotkey);
 
         /// <summary>
         /// ボタン行の表示を切り替える。adjustHeight が true なら、画像のサイズと位置を変えないよう

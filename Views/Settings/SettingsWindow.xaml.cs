@@ -124,7 +124,7 @@ namespace SCtoolGui
 
         private string? _devStatusText;
         private void UpdateDevStatus()
-            => TxtDevStatus.Text = _devStatusText ?? "（情報なし）";
+            => TxtDevStatus.Text = _devStatusText ?? UiText.Developer_NoStatus;
 
         /// <summary>MainWindow から現在バージョン等の状態文言を渡す。</summary>
         public void SetDeveloperStatus(string text) { _devStatusText = text; UpdateDevStatus(); }
@@ -145,8 +145,8 @@ namespace SCtoolGui
         private async void BtnApplyVersion_Click(object sender, RoutedEventArgs e)
         {
             if (ApplyVersion == null || CmbVersions.SelectedItem is not string ver) return;
-            if (!MessageDialog.Confirm(this, "バージョン変更", $"バージョン {ver} へ変更して再起動します。よろしいですか？",
-                    "変更して再起動", "キャンセル"))
+            if (!MessageDialog.Confirm(this, UiText.Settings_ChangeVersion_Title, string.Format(UiText.Settings_ChangeVersion_Message, ver),
+                    UiText.Settings_ChangeVersion_Button, UiText.Common_Cancel))
                 return;
             await ApplyVersion(ver);
         }
@@ -155,8 +155,8 @@ namespace SCtoolGui
         {
             var dialog = new Microsoft.Win32.OpenFileDialog
             {
-                Title = "アイコン画像を選択してください",
-                Filter = "画像ファイル (*.ico;*.png;*.jpg;*.jpeg;*.bmp)|*.ico;*.png;*.jpg;*.jpeg;*.bmp|すべてのファイル (*.*)|*.*",
+                Title = UiText.Settings_PickIcon_Title,
+                Filter = UiText.Settings_PickIcon_Filter,
             };
             if (dialog.ShowDialog() == true)
             {
@@ -173,7 +173,7 @@ namespace SCtoolGui
         {
             var dialog = new Microsoft.Win32.OpenFolderDialog
             {
-                Title = "保存フォルダを選択してください",
+                Title = UiText.Settings_PickSaveDirectory_Title,
             };
 
             // 存在しないパスを渡すとダイアログが既定の場所で開いてしまうため、
@@ -195,11 +195,11 @@ namespace SCtoolGui
         private void BtnRestartAsAdmin_Click(object sender, RoutedEventArgs e)
         {
             string note = ChkAlwaysRunAsAdmin.IsChecked == true
-                ? "「常に管理者として起動する」がオンなので、次回からも管理者で起動します。"
-                : "管理者で動くのは今回だけです。次に起動したときは、通常の権限に戻ります。";
-            if (!MessageDialog.Confirm(this, "管理者として再起動",
-                    "この画面の変更を保存して、SCtool を管理者として再起動します。よろしいですか？\n\n" + note,
-                    "保存して再起動", "キャンセル", focusNo: true))
+                ? UiText.Settings_RestartAsAdmin_NoteAlways
+                : UiText.Settings_RestartAsAdmin_NoteOnce;
+            if (!MessageDialog.Confirm(this, UiText.Elevation_Restart_Button,
+                    UiText.Settings_RestartAsAdmin_Confirm + note,
+                    UiText.Settings_RestartAsAdmin_Save_Button, UiText.Common_Cancel, focusNo: true))
                 return;
 
             RestartAsAdminRequested = true;

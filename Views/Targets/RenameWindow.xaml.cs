@@ -41,21 +41,21 @@ namespace SCtoolGui
 
             if (string.IsNullOrEmpty(name))
             {
-                ShowError("登録名を入力してください。");
+                ShowError(UiText.Rename_Empty_Error);
                 return;
             }
 
             // フォルダ名にも使うため、パスとして成立しない名前は弾く
             if (!FileNameUtil.IsValidFolderName(name))
             {
-                ShowError("フォルダ名に使えない文字が含まれています: \\ / : * ? \" < > |");
+                ShowError(UiText.Rename_InvalidChars_Error);
                 return;
             }
 
             // 表示欄が際限なく伸びるのを防ぐ。保存フォルダ名の上限(FileNameUtil.ToSafeName)とも揃える
             if (name.Length > FileNameUtil.MaxLength)
             {
-                ShowError($"登録名が長すぎます（最大{FileNameUtil.MaxLength}文字）。");
+                ShowError(string.Format(UiText.Rename_TooLong_Error, FileNameUtil.MaxLength));
                 return;
             }
 

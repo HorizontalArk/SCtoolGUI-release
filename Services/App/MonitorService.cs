@@ -26,8 +26,8 @@ namespace SCtoolGui
             get
             {
                 int n = OverlayLogic.MonitorNumber(DeviceName);
-                string name = n > 0 ? $"ディスプレイ {n}" : DeviceName;
-                if (IsPrimary) name += "・メイン";
+                string name = n > 0 ? string.Format(UiText.Monitor_Name, n) : DeviceName;
+                if (IsPrimary) name += UiText.Monitor_PrimarySuffix;
                 return $"{name}（{PixelWidth}×{PixelHeight}）";
             }
         }

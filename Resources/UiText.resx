@@ -1,0 +1,475 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!-- 利用者に見える画面の文言。XAML からは {x:Static local:UiText.名前}、C# からは UiText.名前 で使う。
+       クラスはビルド時に自動で作られる（SCtoolGui.csproj）。ログの文言は LogMessages.resx に置く。 -->
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="Settings_Title" xml:space="preserve"><value>詳細設定</value></data>
+
+  <!-- SettingsWindow.xaml -->
+  <data name="Settings_Tab_Basic" xml:space="preserve"><value>基本</value></data>
+  <data name="Settings_SaveDirectory_Label" xml:space="preserve"><value>保存先フォルダ:</value></data>
+  <data name="Common_Browse" xml:space="preserve"><value>参照...</value></data>
+  <data name="Settings_Hotkey_Label" xml:space="preserve"><value>ホットキー設定 (デフォルト: Ctrl+Shift+S):</value></data>
+  <data name="Settings_HotkeyKey_Label" xml:space="preserve"><value>キー:</value></data>
+  <data name="Settings_AppTopmost_Label" xml:space="preserve"><value>SCtool本体を常に最前面に表示する</value></data>
+  <data name="Settings_SaveInTargetFolder_Label" xml:space="preserve"><value>登録名のフォルダに分類して保存する</value></data>
+  <data name="Settings_SaveInTargetFolder_ToolTip" xml:space="preserve"><value>保存先フォルダの中に、アプリごとのフォルダを登録名で作って保存します。
+登録名はメイン画面の「名前変更」で変えられます。</value></data>
+  <data name="Settings_AlwaysRunAsAdmin_Label" xml:space="preserve"><value>常に管理者として起動する</value></data>
+  <data name="Settings_AlwaysRunAsAdmin_ToolTip" xml:space="preserve"><value>管理者権限で動くアプリを常用する場合だけ、有効にしてください。
+安全のため、普段はオフをおすすめします。
+オフでも、必要なアプリを選んだときに管理者で起動し直すか確認します。</value></data>
+  <data name="Settings_RestartAsAdmin_Button" xml:space="preserve"><value>今すぐ管理者として再起動</value></data>
+  <data name="Settings_RestartAsAdmin_ToolTip" xml:space="preserve"><value>確認のあと、この画面の変更を保存して再起動します。</value></data>
+  <data name="Settings_RestartAsAdmin_DisabledReason" xml:space="preserve"><value>すでに管理者として動いています。</value></data>
+  <data name="Settings_DeveloperMode_Label" xml:space="preserve"><value>開発者モード</value></data>
+  <data name="Settings_DeveloperMode_ToolTip" xml:space="preserve"><value>プレリリースの取り込みや任意バージョンへの変更を有効にします。</value></data>
+  <data name="Settings_Tab_Capture" xml:space="preserve"><value>撮影</value></data>
+  <data name="Settings_UseWindowTitle_Label" xml:space="preserve"><value>ファイル名に実際のウィンドウタイトルを使う</value></data>
+  <data name="Settings_UseWindowTitle_ToolTip" xml:space="preserve"><value>OFFなら登録名（表示名）をファイル名に使います。フォルダ名は設定に関わらず常に登録名です。</value></data>
+  <data name="Settings_SaveFormat_Label" xml:space="preserve"><value>保存形式:</value></data>
+  <data name="Settings_SaveFormat_ToolTip" xml:space="preserve"><value>PNG は劣化しませんがファイルが大きくなります。撮影日時は PNG にも埋め込みます（読めないソフトもあります）。</value></data>
+  <data name="Settings_SaveFormat_Jpeg" xml:space="preserve"><value>JPEG（既定）</value></data>
+  <data name="Settings_FileNameOrder_Label" xml:space="preserve"><value>ファイル名の形式:</value></data>
+  <data name="Settings_FileNameOrder_ToolTip" xml:space="preserve"><value>保存するファイル名の並び順です。日時を先にすると、ファイル名順で撮影順に並びます。</value></data>
+  <data name="Settings_FileNameOrder_NameFirst" xml:space="preserve"><value>{保存名}_{yyyyMMdd_hhmmss}</value></data>
+  <data name="Settings_FileNameOrder_TimeFirst" xml:space="preserve"><value>{yyyyMMdd_hhmmss}_{保存名}（既定）</value></data>
+  <data name="Settings_ResetCutOnSwitch_Label" xml:space="preserve"><value>ウィンドウ切り替え時に上部カットを外す</value></data>
+  <data name="Settings_AutoCopy_Label" xml:space="preserve"><value>キャプチャ時に画像をクリップボードに自動コピーする</value></data>
+  <data name="Settings_CopyAsFile_Label" xml:space="preserve"><value>画像をファイルとしてもコピーする</value></data>
+  <data name="Settings_CopyAsFile_ToolTip" xml:space="preserve"><value>フォルダーにも貼り付けられ、チャットなどでは元のファイル名が付きます。
+一時プレビューは対象外です（画像のみコピーします）。</value></data>
+  <data name="Settings_CopySource_Label" xml:space="preserve"><value>コピーの既定対象:</value></data>
+  <data name="Settings_CopySource_LastSaved" xml:space="preserve"><value>最後に保存した画像</value></data>
+  <data name="Settings_CopySource_TempPreview" xml:space="preserve"><value>一時プレビュー</value></data>
+  <data name="Settings_CopySource_FreshPreview" xml:space="preserve"><value>最新のプレビューを取得してコピー</value></data>
+  <data name="Settings_RestoreFocusOnCapture_Label" xml:space="preserve"><value>キャプチャ後にこのアプリを前面に戻す</value></data>
+  <data name="Settings_RestoreFocusOnCapture_ToolTip" xml:space="preserve"><value>OFF（既定）なら撮影後も対象ウィンドウをアクティブのままにします。</value></data>
+  <data name="Settings_UnifyFocus_Label" xml:space="preserve"><value>プレビューのフォーカスもキャプチャに合わせる</value></data>
+  <data name="Settings_UnifyFocus_ToolTip" xml:space="preserve"><value>ONのとき、プレビュー取得後の挙動は上の「キャプチャ後」の設定に追従します。OFFにすると下で個別に設定できます。</value></data>
+  <data name="Settings_RestoreFocusOnPreview_Label" xml:space="preserve"><value>プレビュー取得後にこのアプリを前面に戻す</value></data>
+  <data name="Settings_RestoreFocusOnPreview_ToolTip" xml:space="preserve"><value>上の「合わせる」がOFFのときのみ有効です。</value></data>
+  <data name="Settings_ShutterSound_Label" xml:space="preserve"><value>シャッター音を鳴らす</value></data>
+  <data name="Settings_ShutterVolume_Label" xml:space="preserve"><value>音量:</value></data>
+  <data name="Settings_Tab_Appearance" xml:space="preserve"><value>外観</value></data>
+  <data name="Settings_Theme_Label" xml:space="preserve"><value>テーマ:</value></data>
+  <data name="Settings_Theme_System" xml:space="preserve"><value>システム（OSに追従）</value></data>
+  <data name="Settings_Theme_Light" xml:space="preserve"><value>ライト</value></data>
+  <data name="Settings_Theme_Dark" xml:space="preserve"><value>ダーク</value></data>
+  <data name="Settings_VerticalPreviewSide_Label" xml:space="preserve"><value>縦モード時のプレビュー位置:</value></data>
+  <data name="Settings_VerticalPreviewSide_Right" xml:space="preserve"><value>右</value></data>
+  <data name="Settings_VerticalPreviewSide_Left" xml:space="preserve"><value>左</value></data>
+  <data name="Settings_AutoSwitch_Label" xml:space="preserve"><value>縦横の自動切替:</value></data>
+  <data name="Settings_AutoSwitch_Off" xml:space="preserve"><value>切り替えない</value></data>
+  <data name="Settings_AutoSwitch_Prompt" xml:space="preserve"><value>確認して切り替え</value></data>
+  <data name="Settings_AutoSwitch_Force" xml:space="preserve"><value>自動で切り替え</value></data>
+  <data name="Settings_Icon_Label" xml:space="preserve"><value>アイコン（空欄で既定）:</value></data>
+  <data name="Settings_Icon_Clear" xml:space="preserve"><value>クリア</value></data>
+  <data name="Settings_Tab_Overlay" xml:space="preserve"><value>オーバーレイ</value></data>
+  <data name="Settings_ShowMode_Label" xml:space="preserve"><value>表示:</value></data>
+  <data name="Settings_OverlayMode_ToolTip" xml:space="preserve"><value>画面の隅に、SCtool を開くボタンと撮影ボタンを出します。
+撮影画像には写りませんが、画面共有や他のスクショツールにも写らなくなります。</value></data>
+  <data name="Common_ShowMode_Off" xml:space="preserve"><value>表示しない</value></data>
+  <data name="Common_ShowMode_MinimizedOnly" xml:space="preserve"><value>最小化したときだけ表示</value></data>
+  <data name="Common_ShowMode_Always" xml:space="preserve"><value>常に表示</value></data>
+  <data name="Settings_Monitor_Label" xml:space="preserve"><value>モニター:</value></data>
+  <data name="Settings_OverlayMonitor_ToolTip" xml:space="preserve"><value>オーバーレイを出すモニターです。つながっていない場合はメインモニターに出します。</value></data>
+  <data name="Settings_Position_Label" xml:space="preserve"><value>位置:</value></data>
+  <data name="Settings_OverlayPosition_ToolTip" xml:space="preserve"><value>選んだモニターの中での位置です</value></data>
+  <data name="Common_Position_TopLeft" xml:space="preserve"><value>左上</value></data>
+  <data name="Common_Position_TopCenter" xml:space="preserve"><value>上中央</value></data>
+  <data name="Common_Position_TopRight" xml:space="preserve"><value>右上</value></data>
+  <data name="Common_Position_BottomLeft" xml:space="preserve"><value>左下</value></data>
+  <data name="Common_Position_BottomRightDefault" xml:space="preserve"><value>右下（既定）</value></data>
+  <data name="Common_Position_Custom" xml:space="preserve"><value>カスタム</value></data>
+  <data name="Settings_PlaceOverlay_Name" xml:space="preserve"><value>カスタム位置を設定</value></data>
+  <data name="Settings_PlaceOverlay_ToolTip" xml:space="preserve"><value>カスタム位置を設定
+選んだモニターを暗くして、オーバーレイをドラッグで置きます</value></data>
+  <data name="Settings_Transparency_Label" xml:space="preserve"><value>透明度:</value></data>
+  <data name="Settings_OverlayTransparency_ToolTip" xml:space="preserve"><value>大きくするほど透けます。
+ポインタを乗せている間と、撮影したときの知らせは、透けさせずに表示します。</value></data>
+  <data name="Settings_OverlayIconColor_Label" xml:space="preserve"><value>アイコンの色:</value></data>
+  <data name="Settings_OverlayIconColor_ToolTip" xml:space="preserve"><value>カメラのアイコンの丸の色です</value></data>
+  <data name="Settings_OverlayIconColor_PickName" xml:space="preserve"><value>オーバーレイの色を自由に選ぶ</value></data>
+  <data name="Settings_PickColor_ToolTip" xml:space="preserve"><value>色を自由に選びます</value></data>
+  <data name="Settings_OverlayBackColor_Label" xml:space="preserve"><value>背景の色:</value></data>
+  <data name="Settings_OverlayBackColor_ToolTip" xml:space="preserve"><value>アイコンの外側の丸の色です</value></data>
+  <data name="Settings_OverlayBackColor_PickName" xml:space="preserve"><value>オーバーレイの背景を自由に選ぶ</value></data>
+  <data name="Settings_Tab_Toast" xml:space="preserve"><value>プレビュー通知</value></data>
+  <data name="Settings_PreviewToast_Button" xml:space="preserve"><value>通知をプレビュー</value></data>
+  <data name="Settings_PreviewToast_ToolTip" xml:space="preserve"><value>いまの設定で通知を試しに出します（保存前の変更も反映します）。
+続けて押すと、続けて撮ったときの動きも確かめられます。</value></data>
+  <data name="Settings_ToastMode_ToolTip" xml:space="preserve"><value>撮影したとき、撮った画像を画面の端に小さく出します。
+撮影画像には写りませんが、画面共有や他のスクショツールにも写らなくなります。</value></data>
+  <data name="Settings_ToastWhenPoppedOut_Label" xml:space="preserve"><value>プレビューをポップアウトしているときも表示する</value></data>
+  <data name="Settings_ToastWhenPoppedOut_ToolTip" xml:space="preserve"><value>オフなら、ポップアウトしたプレビューが見えている間は通知を出しません。</value></data>
+  <data name="Settings_ToastMonitor_ToolTip" xml:space="preserve"><value>通知を出すモニターです。つながっていない場合はメインモニターに出します。</value></data>
+  <data name="Settings_ToastPosition_ToolTip" xml:space="preserve"><value>選んだモニターの中での位置です。通知は画面の端にくっつきます</value></data>
+  <data name="Common_Position_BottomCenter" xml:space="preserve"><value>下中央</value></data>
+  <data name="Settings_PlaceToast_Name" xml:space="preserve"><value>通知の配置を設定</value></data>
+  <data name="Settings_PlaceToast_ToolTip" xml:space="preserve"><value>配置を設定
+選んだモニターを暗くして、通知をドラッグで置きます。
+大きさ・透明度・重なり方もその場で変えられます</value></data>
+  <data name="Settings_ToastSize_Label" xml:space="preserve"><value>大きさ:</value></data>
+  <data name="Settings_ToastSize_ToolTip" xml:space="preserve"><value>モニターの幅に対する割合です</value></data>
+  <data name="Settings_ToastTransparency_ToolTip" xml:space="preserve"><value>大きくするほど透けます。ポインタを乗せている間は透けさせずに表示します。</value></data>
+  <data name="Settings_ToastDetails_Label" xml:space="preserve"><value>詳細（「保存しました」とファイル名）を表示する</value></data>
+  <data name="Settings_ToastDetails_ToolTip" xml:space="preserve"><value>通知が小さいときは、オンでも文字を出さずに画像だけにします。</value></data>
+  <data name="Settings_ToastBorder_Label" xml:space="preserve"><value>縁を付ける</value></data>
+  <data name="Settings_ToastBorder_ToolTip" xml:space="preserve"><value>通知のまわりに縁を付けます。太さは下で選べます。</value></data>
+  <data name="Settings_ToastBorderWidth_Label" xml:space="preserve"><value>縁の太さ:</value></data>
+  <data name="Settings_ToastOverlap_Label" xml:space="preserve"><value>重なったとき:</value></data>
+  <data name="Settings_ToastOverlap_ToolTip" xml:space="preserve"><value>オーバーレイと重なったときの動きです。ずらすときは、くっついている端に沿ってオーバーレイから離します。</value></data>
+  <data name="Settings_ToastOverlap_Avoid" xml:space="preserve"><value>オーバーレイを避けてずらす</value></data>
+  <data name="Settings_ToastOverlap_Overlap" xml:space="preserve"><value>重ねて出す</value></data>
+  <data name="Settings_ToastAnimation_Label" xml:space="preserve"><value>表示のしかた:</value></data>
+  <data name="Settings_ToastAnimation_ToolTip" xml:space="preserve"><value>スライドインは、くっついている端から入ってきます。</value></data>
+  <data name="Common_ToastAnimation_Slide" xml:space="preserve"><value>スライドイン</value></data>
+  <data name="Common_ToastAnimation_Fade" xml:space="preserve"><value>フェードイン</value></data>
+  <data name="Common_ToastAnimation_None" xml:space="preserve"><value>なし</value></data>
+  <data name="Settings_ToastDuration_Label" xml:space="preserve"><value>表示する時間:</value></data>
+  <data name="Settings_ToastDuration_ToolTip" xml:space="preserve"><value>ポインタを乗せている間は消えません。</value></data>
+  <data name="Settings_Seconds_Unit" xml:space="preserve"><value>秒</value></data>
+  <data name="Settings_ToastBurst_Label" xml:space="preserve"><value>続けて撮ったとき:</value></data>
+  <data name="Settings_ToastBurst_Replace" xml:space="preserve"><value>差し替える</value></data>
+  <data name="Settings_ToastBurst_Stack" xml:space="preserve"><value>積み重ねる（3枚まで）</value></data>
+  <data name="Settings_ToastClick_Label" xml:space="preserve"><value>クリックしたとき:</value></data>
+  <data name="Settings_ToastClick_OpenImage" xml:space="preserve"><value>画像を開く</value></data>
+  <data name="Settings_ToastClick_OpenFolder" xml:space="preserve"><value>フォルダを開く</value></data>
+  <data name="Settings_ToastClick_None" xml:space="preserve"><value>何もしない</value></data>
+  <data name="Settings_Tab_Developer" xml:space="preserve"><value>開発者</value></data>
+  <data name="Settings_IncludePrereleases_Label" xml:space="preserve"><value>プレリリースも更新対象にする</value></data>
+  <data name="Settings_IncludePrereleases_ToolTip" xml:space="preserve"><value>ONで起動時の自動更新チェックとバージョン一覧が prerelease を対象にします。</value></data>
+  <data name="Settings_Versions_Label" xml:space="preserve"><value>バージョンを選んで変更:</value></data>
+  <data name="Settings_Versions_Reload" xml:space="preserve"><value>一覧取得</value></data>
+  <data name="Settings_Versions_Apply" xml:space="preserve"><value>適用</value></data>
+  <data name="Settings_DeveloperStatus_Label" xml:space="preserve"><value>状態:</value></data>
+  <data name="Common_Save" xml:space="preserve"><value>保存</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>キャンセル</value></data>
+
+  <!-- MainWindow.xaml -->
+  <data name="Main_UpdateAvailable_Message" xml:space="preserve"><value>新しいアップデートがあります。</value></data>
+  <data name="Main_UpdateDetails_Link" xml:space="preserve"><value>アップデートの詳細はこちら</value></data>
+  <data name="Main_Update_Button" xml:space="preserve"><value>更新して再起動</value></data>
+  <data name="Main_Target_Title" xml:space="preserve"><value>ウィンドウ指定</value></data>
+  <data name="Main_Target_ToolTip" xml:space="preserve"><value>キャプチャ対象のウィンドウを選択します</value></data>
+  <data name="Main_Target_Placeholder" xml:space="preserve"><value>撮影するウィンドウを選んでください</value></data>
+  <data name="Main_RenameTarget_ToolTip" xml:space="preserve"><value>このアプリの登録名を変更します
+保存フォルダ名にも使われます</value></data>
+  <data name="Main_RenameTarget_Button" xml:space="preserve"><value>名前変更</value></data>
+  <data name="Common_NoTarget_DisabledReason" xml:space="preserve"><value>先に撮影するウィンドウを選んでください</value></data>
+  <data name="Main_AlwaysOnTop_Label" xml:space="preserve"><value>最前面固定</value></data>
+  <data name="Main_AlwaysOnTop_ToolTip" xml:space="preserve"><value>選択したウィンドウを常に他の画面より手前に表示します</value></data>
+  <data name="Main_TopCut_Label" xml:space="preserve"><value>上部カット</value></data>
+  <data name="Main_TopCut_ToolTip" xml:space="preserve"><value>キャプチャ時に画像の上部を指定ピクセル分カットして保存します</value></data>
+  <data name="Main_TopCutPixels_ToolTip" xml:space="preserve"><value>カットするピクセル数
+・ホイール回転で増減
+・ダブルクリックで 0 にリセット</value></data>
+  <data name="Main_WindowStatus_Loading" xml:space="preserve"><value>ウィンドウ状態: 取得中...</value></data>
+  <data name="Main_SavePath_Label" xml:space="preserve"><value>現在の保存先: </value></data>
+  <data name="Main_Settings_ToolTip" xml:space="preserve"><value>ホットキーや保存先などの詳細設定を開きます</value></data>
+  <data name="Main_OpenFolder_ToolTip" xml:space="preserve"><value>画像の保存先フォルダをエクスプローラーで開きます</value></data>
+  <data name="Main_OpenFolder_Button" xml:space="preserve"><value>フォルダ</value></data>
+  <data name="Main_OpenFolderDropdown_Name" xml:space="preserve"><value>開くフォルダを選ぶ</value></data>
+  <data name="Main_OpenFolderDropdown_ToolTip" xml:space="preserve"><value>開くフォルダを選びます</value></data>
+  <data name="Main_OpenParentFolder_Menu" xml:space="preserve"><value>親フォルダを開く（すべてのアプリの保存先）</value></data>
+  <data name="Main_OverlayVisible_Name" xml:space="preserve"><value>オーバーレイの表示</value></data>
+  <data name="Main_ToastVisible_Name" xml:space="preserve"><value>プレビュー通知の表示</value></data>
+  <data name="Common_TakeScreenshot" xml:space="preserve"><value>スクリーンショットを撮る</value></data>
+  <data name="Main_LogExpand_ToolTip" xml:space="preserve"><value>ログを展開／折りたたむ</value></data>
+  <data name="Main_Preview_Title" xml:space="preserve"><value>プレビュー</value></data>
+  <data name="Main_PopoutPreview_ToolTip" xml:space="preserve"><value>プレビューを本体から切り離し、常に最前面の小さなウィンドウで表示します</value></data>
+  <data name="Main_TogglePreviewOrientation_ToolTip" xml:space="preserve"><value>プレビューの縦／横を切り替えます</value></data>
+  <data name="Main_TogglePreviewOrientation_Button" xml:space="preserve"><value>縦⇄横</value></data>
+  <data name="Main_TempPreview_Watermark" xml:space="preserve"><value>一時プレビュー (未保存)</value></data>
+  <data name="Main_ImageDeleted_Message" xml:space="preserve"><value>画像を削除しました</value></data>
+  <data name="Common_RefreshPreview_ToolTip" xml:space="preserve"><value>現在のウィンドウの最新状態を一時プレビューとして再取得します</value></data>
+  <data name="Main_RefreshPreview_Button" xml:space="preserve"><value>更新</value></data>
+  <data name="Common_OpenLastImage_ToolTip" xml:space="preserve"><value>最後に保存した画像を既定のアプリで開きます</value></data>
+  <data name="Common_Open" xml:space="preserve"><value>開く</value></data>
+  <data name="Common_NoImage_DisabledReason" xml:space="preserve"><value>まだ画像が保存されていません</value></data>
+  <data name="Common_CopyDefault_ToolTip" xml:space="preserve"><value>既定の対象をクリップボードにコピーします</value></data>
+  <data name="Common_Copy" xml:space="preserve"><value>コピー</value></data>
+  <data name="Common_CopyDropdown_ToolTip" xml:space="preserve"><value>コピーする対象を選びます</value></data>
+  <data name="Common_CopyFreshPreview_Menu" xml:space="preserve"><value>最新のプレビューを取得してコピー</value></data>
+  <data name="Common_CopyTempPreview_Menu" xml:space="preserve"><value>一時プレビューをコピー</value></data>
+  <data name="Common_CopyLastSaved_Menu" xml:space="preserve"><value>最後に保存した画像をコピー</value></data>
+  <data name="Common_DeleteLastImage_ToolTip" xml:space="preserve"><value>最後に保存した画像をPCから完全に削除します</value></data>
+  <data name="Common_Delete" xml:space="preserve"><value>削除</value></data>
+  <data name="Main_PreviewPoppedOut_Message" xml:space="preserve"><value>プレビューはポップアウトウィンドウに表示中</value></data>
+  <data name="Main_DockPreview_ToolTip" xml:space="preserve"><value>ポップアウトウィンドウを閉じて、プレビューを本体に戻します</value></data>
+  <data name="Main_DockPreview_Button" xml:space="preserve"><value>戻す</value></data>
+  <data name="Main_UpdatePreparing_Message" xml:space="preserve"><value>アップデートを準備しています…</value></data>
+  <data name="Main_UpdateRestart_Message" xml:space="preserve"><value>完了すると自動で再起動します。しばらくお待ちください。</value></data>
+  <data name="Main_UpdateDownloading_Initial" xml:space="preserve"><value>ダウンロード中… 0%</value></data>
+
+  <!-- SetupWizardWindow.xaml -->
+  <data name="Wizard_Title" xml:space="preserve"><value>SCtool のセットアップ</value></data>
+  <data name="Wizard_Welcome_Title" xml:space="preserve"><value>ようこそ</value></data>
+  <data name="Wizard_Welcome_Lead" xml:space="preserve"><value>はじめに使い方に関わる設定を選んでください。あとから設定でも変更できます。</value></data>
+  <data name="Wizard_Shortcuts_Title" xml:space="preserve"><value>ショートカットを作成</value></data>
+  <data name="Wizard_Shortcuts_Desktop" xml:space="preserve"><value>デスクトップに作成</value></data>
+  <data name="Wizard_Shortcuts_StartMenu" xml:space="preserve"><value>スタートメニューに作成</value></data>
+  <data name="Wizard_SaveDirectory_Title" xml:space="preserve"><value>画像の保存先</value></data>
+  <data name="Wizard_SaveDirectory_Browse" xml:space="preserve"><value>参照</value></data>
+  <data name="Wizard_SaveInTargetFolder_Label" xml:space="preserve"><value>アプリごとにフォルダを分けて保存する</value></data>
+  <data name="Wizard_FileName_Title" xml:space="preserve"><value>保存形式とファイル名</value></data>
+  <data name="Wizard_SaveFormat_ToolTip" xml:space="preserve"><value>PNG は劣化しませんがファイルが大きくなります。</value></data>
+  <data name="Wizard_FileNameOrder_Label" xml:space="preserve"><value>ファイル名:</value></data>
+  <data name="Wizard_FileNameOrder_ToolTip" xml:space="preserve"><value>日時を先にすると、ファイル名順で撮影順に並びます。</value></data>
+  <data name="Wizard_FileNameOrder_TimeFirst" xml:space="preserve"><value>{yyyyMMdd_hhmmss}_{保存名}</value></data>
+  <data name="Wizard_Hotkey_Title" xml:space="preserve"><value>撮影ホットキー</value></data>
+  <data name="Wizard_Appearance_Title" xml:space="preserve"><value>見た目</value></data>
+  <data name="Wizard_PreviewOrientation_Label" xml:space="preserve"><value>プレビューの向き:</value></data>
+  <data name="Wizard_PreviewOrientation_ToolTip" xml:space="preserve"><value>縦長の画面を撮ることが多いなら縦がおすすめです。</value></data>
+  <data name="Wizard_PreviewOrientation_Horizontal" xml:space="preserve"><value>横（下に表示）</value></data>
+  <data name="Wizard_PreviewOrientation_Vertical" xml:space="preserve"><value>縦（横に表示）</value></data>
+  <data name="Wizard_Overlay_Description" xml:space="preserve"><value>画面の隅に、SCtool を開くボタンと撮影ボタンを出します。位置や見た目は設定で変えられます。</value></data>
+  <data name="Wizard_Toast_Title" xml:space="preserve"><value>撮影後のプレビュー通知</value></data>
+  <data name="Wizard_Toast_Description" xml:space="preserve"><value>撮影したとき、撮った画像を画面の端に小さく出します。位置や大きさは設定で変えられます。</value></data>
+  <data name="Wizard_Finish_Button" xml:space="preserve"><value>完了</value></data>
+
+  <!-- PreviewToastPlacementWindow.xaml -->
+  <data name="ToastPlacement_Title" xml:space="preserve"><value>プレビュー通知の配置</value></data>
+  <data name="ToastPlacement_ActualPosition" xml:space="preserve"><value>実際はここに出ます</value></data>
+  <data name="Common_ToastSaved_Title" xml:space="preserve"><value>保存しました</value></data>
+  <data name="ToastPlacement_Instruction" xml:space="preserve"><value>通知をドラッグして置き場所を決めてください</value></data>
+  <data name="ToastPlacement_EdgeNote" xml:space="preserve"><value>通知は一番近い画面の端にくっつき、端に沿って動きます</value></data>
+  <data name="Common_Placement_KeyHelp" xml:space="preserve"><value>Enter・ダブルクリック：決定（すぐ保存されます）　　Esc：取り消し</value></data>
+  <data name="Common_Placement_Commit" xml:space="preserve"><value>決定</value></data>
+  <data name="Common_Placement_Cancel" xml:space="preserve"><value>取り消し</value></data>
+  <data name="ToastPlacement_Size_Label" xml:space="preserve"><value>大きさ</value></data>
+  <data name="ToastPlacement_Transparency_Label" xml:space="preserve"><value>透明度</value></data>
+  <data name="ToastPlacement_Overlap_Label" xml:space="preserve"><value>重なったとき</value></data>
+  <data name="ToastPlacement_Details_Label" xml:space="preserve"><value>詳細を表示する（「保存しました」とファイル名）</value></data>
+  <data name="ToastPlacement_Border_Label" xml:space="preserve"><value>縁</value></data>
+  <data name="ToastPlacement_Animation_Label" xml:space="preserve"><value>表示のしかた</value></data>
+  <data name="ToastPlacement_Try_Button" xml:space="preserve"><value>試しに出す</value></data>
+
+  <!-- OverlayWindow.xaml -->
+  <data name="Overlay_Title" xml:space="preserve"><value>SCtool オーバーレイ</value></data>
+  <data name="Common_Capture" xml:space="preserve"><value>撮影</value></data>
+  <data name="Overlay_OpenImage_Menu" xml:space="preserve"><value>画像を開く</value></data>
+  <data name="Overlay_Position_Menu" xml:space="preserve"><value>位置</value></data>
+  <data name="Overlay_PlaceCustom_Menu" xml:space="preserve"><value>カスタム位置を設定...</value></data>
+  <data name="Overlay_ToastVisible_Menu" xml:space="preserve"><value>表示する</value></data>
+
+  <!-- PreviewPopoutWindow.xaml -->
+  <data name="Popout_Title" xml:space="preserve"><value>SCtool プレビュー</value></data>
+  <data name="Popout_ShowToolbar_ToolTip" xml:space="preserve"><value>ボタンを表示</value></data>
+  <data name="Popout_HideToolbar_ToolTip" xml:space="preserve"><value>ボタンを隠す（プレビューのみ表示）</value></data>
+
+  <!-- OverlayPlacementWindow.xaml -->
+  <data name="OverlayPlacement_Title" xml:space="preserve"><value>オーバーレイの配置</value></data>
+  <data name="OverlayPlacement_Instruction" xml:space="preserve"><value>オーバーレイをドラッグして置き場所を決めてください</value></data>
+
+  <!-- OverlayAspectDialog.xaml -->
+  <data name="OverlayAspect_Title" xml:space="preserve"><value>オーバーレイの位置</value></data>
+  <data name="OverlayAspect_Changed_Message" xml:space="preserve"><value>モニターの縦横比が変わりました</value></data>
+  <data name="OverlayAspect_PlaceAgain_Button" xml:space="preserve"><value>カスタム位置を設定し直す</value></data>
+  <data name="OverlayAspect_KeepDefault_Button" xml:space="preserve"><value>右下のままにする</value></data>
+
+  <!-- RenameWindow.xaml -->
+  <data name="Rename_Title" xml:space="preserve"><value>登録名の変更</value></data>
+  <data name="Rename_Description" xml:space="preserve"><value>一覧の表示と保存フォルダ名に使う登録名です。アプリ側でウィンドウ名が変わっても、この名前は変わりません。</value></data>
+  <data name="Rename_Reset_Button" xml:space="preserve"><value>既定に戻す</value></data>
+  <data name="Rename_Reset_ToolTip" xml:space="preserve"><value>実行ファイル名を元にした既定の登録名に戻します</value></data>
+
+  <!-- DeleteConfirmWindow.xaml -->
+  <data name="DeleteConfirm_Title" xml:space="preserve"><value>画像の削除確認</value></data>
+  <data name="DeleteConfirm_Message" xml:space="preserve"><value>次の画像ファイルをPCから完全に削除しますか？（ごみ箱には移動しません）</value></data>
+
+  <!-- PreviewToastWindow.xaml -->
+  <data name="Toast_Title" xml:space="preserve"><value>SCtool プレビュー通知</value></data>
+  <data name="Toast_Sample_Badge" xml:space="preserve"><value>プレビュー</value></data>
+
+  <!-- LogFormatter.cs -->
+  <data name="Log_Success" xml:space="preserve"><value>[成功] {0}</value></data>
+  <data name="Log_Warning" xml:space="preserve"><value>[警告] {0}</value></data>
+  <data name="Log_Error" xml:space="preserve"><value>[エラー] {0}</value></data>
+  <data name="Log_NoTarget" xml:space="preserve"><value>[対象未選択]</value></data>
+
+  <!-- ShortcutIconUpdater.cs -->
+  <data name="Icon_FileNotFound_Error" xml:space="preserve"><value>画像ファイルが見つかりません。</value></data>
+
+  <!-- PngDateTakenWriter.cs -->
+  <data name="Png_InvalidFormat_Error" xml:space="preserve"><value>PNG 形式ではありません。</value></data>
+
+  <!-- OverlayAppearance.cs -->
+  <data name="Color_IndigoDefault" xml:space="preserve"><value>青紫（既定）</value></data>
+  <data name="Color_Blue" xml:space="preserve"><value>青</value></data>
+  <data name="Color_LightBlue" xml:space="preserve"><value>水色</value></data>
+  <data name="Color_Green" xml:space="preserve"><value>緑</value></data>
+  <data name="Color_Yellow" xml:space="preserve"><value>黄</value></data>
+  <data name="Color_Orange" xml:space="preserve"><value>オレンジ</value></data>
+  <data name="Color_Red" xml:space="preserve"><value>赤</value></data>
+  <data name="Color_Pink" xml:space="preserve"><value>ピンク</value></data>
+  <data name="Color_Purple" xml:space="preserve"><value>紫</value></data>
+  <data name="Color_White" xml:space="preserve"><value>白</value></data>
+  <data name="Color_Gray" xml:space="preserve"><value>グレー</value></data>
+  <data name="Color_Black" xml:space="preserve"><value>黒</value></data>
+  <data name="Color_BlackDefault" xml:space="preserve"><value>黒（既定）</value></data>
+  <data name="Color_Navy" xml:space="preserve"><value>紺</value></data>
+  <data name="Color_DarkGreen" xml:space="preserve"><value>深緑</value></data>
+  <data name="Color_Maroon" xml:space="preserve"><value>えんじ</value></data>
+
+  <!-- PreviewToastLogic.cs -->
+  <data name="Toast_DetailsHidden_MinSize" xml:space="preserve"><value>この大きさでは詳細を出しません（このモニターでは {0}% 以上で出ます）</value></data>
+  <data name="Toast_DetailsHidden_Monitor" xml:space="preserve"><value>このモニターでは小さすぎて詳細を出せません</value></data>
+
+  <!-- ExternalLauncher.cs -->
+  <data name="Launcher_DesktopNotFound_Error" xml:space="preserve"><value>デスクトップが見つかりません</value></data>
+
+  <!-- MonitorService.cs -->
+  <data name="Monitor_Name" xml:space="preserve"><value>ディスプレイ {0}</value></data>
+  <data name="Monitor_PrimarySuffix" xml:space="preserve"><value>・メイン</value></data>
+
+  <!-- ScreenCapture.cs -->
+  <data name="Capture_ForegroundFailed_Error" xml:space="preserve"><value>対象ウィンドウを前面に表示できなかったため、撮影を中止しました。
+別のウィンドウが写り込むのを防ぐためです。対象をクリックしてから再試行してください。</value></data>
+  <data name="Capture_InvalidSize_Error" xml:space="preserve"><value>ウィンドウサイズが正しく取得できません、またはカット後のサイズが不正です。</value></data>
+
+  <!-- MessageDialog.xaml.cs -->
+  <data name="Common_Close" xml:space="preserve"><value>閉じる</value></data>
+
+  <!-- DeleteConfirmWindow.xaml.cs -->
+  <data name="DeleteConfirm_FileInfo" xml:space="preserve"><value>{0} × {1} ・ {2} ・ {3:yyyy/MM/dd HH:mm:ss}</value></data>
+  <data name="DeleteConfirm_PreviewFailed" xml:space="preserve"><value>プレビューを表示できませんでした</value></data>
+
+  <!-- MainWindow.ActionRow.cs -->
+  <data name="Main_OpenAppFolder_NoTarget" xml:space="preserve"><value>アプリのフォルダを開く（対象が未選択）</value></data>
+  <data name="Main_OpenAppFolder_Menu" xml:space="preserve"><value>「{0}」のフォルダを開く</value></data>
+  <data name="Main_OpenAppFolder_NotYetSuffix" xml:space="preserve"><value>（まだありません）</value></data>
+  <data name="Main_Capture_ToolTip" xml:space="preserve"><value>選択中のウィンドウのスクリーンショットを撮影・保存します
+ホットキー：</value></data>
+
+  <!-- MainWindow.Popout.cs -->
+  <data name="Main_MinimizedOnly_Suffix" xml:space="preserve"><value>（最小化したときに表示）</value></data>
+  <data name="Main_OverlayHidden_ToolTip" xml:space="preserve"><value>オーバーレイ：非表示
+クリックで表示に戻します</value></data>
+  <data name="Main_OverlayShown_ToolTip" xml:space="preserve"><value>オーバーレイ：表示{0}
+クリックで一時的に隠します（設定は変わりません）</value></data>
+
+  <!-- MainWindow.Preview.cs -->
+  <data name="Main_PreviewImage_ToolTip" xml:space="preserve"><value>ダブルクリックで最後に保存した画像を開きます</value></data>
+  <data name="Main_PreviewImage_CutHelp" xml:space="preserve"><value>
+
+【カット位置の調整】
+・ホイール回転で上下
+・境界線をドラッグ＆ドロップ
+・Shift＋クリックで指定位置にワープ</value></data>
+  <data name="Main_CopyTempPreview_ToolTip" xml:space="preserve"><value>一時プレビューをクリップボードにコピーします</value></data>
+  <data name="Main_CopyFreshPreview_ToolTip" xml:space="preserve"><value>最新のプレビューを取得してクリップボードにコピーします</value></data>
+  <data name="Main_CopyLastSaved_ToolTip" xml:space="preserve"><value>最後に保存した画像をクリップボードにコピーします</value></data>
+
+  <!-- MainWindow.Toast.cs -->
+  <data name="Main_ToastHidden_ToolTip" xml:space="preserve"><value>プレビュー通知：非表示
+クリックで表示に戻します</value></data>
+  <data name="Main_ToastShown_ToolTip" xml:space="preserve"><value>プレビュー通知：表示{0}
+クリックで一時的に止めます（設定は変わりません）</value></data>
+
+  <!-- MainWindow.Windows.cs -->
+  <data name="Elevation_Title" xml:space="preserve"><value>管理者権限が必要です</value></data>
+  <data name="Elevation_Message" xml:space="preserve"><value>[{0}] は管理者権限で動作しています。
+最前面固定などを使うには、SCtool を管理者として再起動する必要があります。
+
+管理者として再起動しますか？</value></data>
+  <data name="Elevation_Restart_Button" xml:space="preserve"><value>管理者として再起動</value></data>
+  <data name="Elevation_ClearTarget_Button" xml:space="preserve"><value>対象を外して続ける</value></data>
+  <data name="Elevation_KeepPrevious_Button" xml:space="preserve"><value>元の対象に戻す</value></data>
+  <data name="Orientation_Vertical" xml:space="preserve"><value>縦向き</value></data>
+  <data name="Orientation_Horizontal" xml:space="preserve"><value>横向き</value></data>
+  <data name="Orientation_Title" xml:space="preserve"><value>プレビューの向き</value></data>
+  <data name="Orientation_Message" xml:space="preserve"><value>この画像は{0}です。プレビューを{0}に切り替えますか？</value></data>
+  <data name="Orientation_Switch_Button" xml:space="preserve"><value>切り替える</value></data>
+  <data name="Orientation_Keep_Button" xml:space="preserve"><value>そのまま</value></data>
+  <data name="Main_Status_NoTarget" xml:space="preserve"><value>対象アプリが選択されていません</value></data>
+  <data name="Main_Status_Minimized" xml:space="preserve"><value>{0} は最小化されています</value></data>
+  <data name="Main_Status_Running" xml:space="preserve"><value>{0} は起動中です</value></data>
+  <data name="Main_Status_NotRunning" xml:space="preserve"><value>{0} が起動されていません</value></data>
+  <data name="Main_SavePath_WithPath" xml:space="preserve"><value>現在の保存先: {0}</value></data>
+  <data name="MoveFolder_Title" xml:space="preserve"><value>画像フォルダの移動</value></data>
+  <data name="MoveFolder_Message" xml:space="preserve"><value>既存の画像フォルダ「{0}」を新しい名前「{1}」に移動しますか？
+移動しない場合も、以後は新しい名前のフォルダに保存されます（旧フォルダは残ります）。</value></data>
+  <data name="MoveFolder_Move_Button" xml:space="preserve"><value>移動する</value></data>
+  <data name="MoveFolder_Keep_Button" xml:space="preserve"><value>移動しない</value></data>
+  <data name="Main_TargetName_Placeholder" xml:space="preserve"><value>{登録名}</value></data>
+
+  <!-- MainWindow.xaml.cs -->
+  <data name="Main_Splitter_ToolTip" xml:space="preserve"><value>ドラッグで操作群とプレビューの幅を調整</value></data>
+  <data name="Developer_Status" xml:space="preserve"><value>現在バージョン: {0}
+インストール版: {1}
+設定ファイル: {2}</value></data>
+  <data name="Main_RestartNow_Message" xml:space="preserve"><value>設定を反映するには管理者として再起動する必要があります。
+今すぐ再起動しますか？</value></data>
+  <data name="Main_RestartNow_Button" xml:space="preserve"><value>今すぐ再起動</value></data>
+  <data name="Common_Later" xml:space="preserve"><value>あとで</value></data>
+  <data name="Main_UpdateAvailable_WithVersion" xml:space="preserve"><value>新しいアップデート(v{0})があります。</value></data>
+  <data name="Main_UpdateConfirm_Button" xml:space="preserve"><value>アップデートする</value></data>
+  <data name="Common_Error_Title" xml:space="preserve"><value>エラー</value></data>
+  <data name="Main_UpdateFailed_Message" xml:space="preserve"><value>アップデートに失敗しました:
+{0}</value></data>
+  <data name="Main_UpdateApplying_Message" xml:space="preserve"><value>適用して再起動しています…</value></data>
+  <data name="Main_UpdateDownloading_Progress" xml:space="preserve"><value>ダウンロード中… {0}%</value></data>
+
+  <!-- OverlayAspectDialog.xaml.cs -->
+  <data name="OverlayAspect_Message" xml:space="preserve"><value>{0} は、カスタム位置を設定したときのモニターと縦横比が違うため、位置を右下に戻しました。
+このモニターでカスタム位置を設定し直しますか？</value></data>
+
+  <!-- OverlayColorField.cs -->
+  <data name="Color_Custom" xml:space="preserve"><value>カスタム</value></data>
+
+  <!-- OverlayPlacementWindow.xaml.cs -->
+  <data name="Common_Placement_Monitor" xml:space="preserve"><value>{0} に置きます</value></data>
+
+  <!-- OverlayWindow.xaml.cs -->
+  <data name="Overlay_Pill_ToolTip" xml:space="preserve"><value>クリック：開く
+ダブルクリック：撮影</value></data>
+  <data name="Overlay_ToastVisible_DisabledReason" xml:space="preserve"><value>詳細設定でプレビュー通知を「表示しない」にしています</value></data>
+
+  <!-- PreviewPopoutWindow.xaml.cs -->
+  <data name="Popout_Capture_ToolTip" xml:space="preserve"><value>スクリーンショットを撮る（{0}）</value></data>
+
+  <!-- PreviewToastPlacementWindow.xaml.cs -->
+  <data name="ToastPlacement_SampleFileName" xml:space="preserve"><value>（撮影した画像のファイル名）</value></data>
+  <data name="ToastPlacement_NoOverlay" xml:space="preserve"><value>このモニターにはオーバーレイが出ていません。</value></data>
+  <data name="ToastPlacement_OverlapAvoid" xml:space="preserve"><value>オーバーレイと重なっています。通知はずらして出します。</value></data>
+  <data name="ToastPlacement_OverlapStack" xml:space="preserve"><value>オーバーレイと重なっています。通知を上に重ねて出します。</value></data>
+  <data name="ToastPlacement_NoOverlap" xml:space="preserve"><value>オーバーレイとは重なっていません。</value></data>
+
+  <!-- PreviewToastWindow.xaml.cs -->
+  <data name="Toast_Sample_Title" xml:space="preserve"><value>通知のプレビュー</value></data>
+  <data name="Toast_Sample_Detail" xml:space="preserve"><value>撮影はしていません</value></data>
+
+  <!-- SettingsWindow.PreviewToast.cs -->
+  <data name="Settings_ToastMonitor_Target" xml:space="preserve"><value>撮影したウィンドウのモニター</value></data>
+
+  <!-- SettingsWindow.xaml.cs -->
+  <data name="Developer_NoStatus" xml:space="preserve"><value>（情報なし）</value></data>
+  <data name="Settings_ChangeVersion_Title" xml:space="preserve"><value>バージョン変更</value></data>
+  <data name="Settings_ChangeVersion_Message" xml:space="preserve"><value>バージョン {0} へ変更して再起動します。よろしいですか？</value></data>
+  <data name="Settings_ChangeVersion_Button" xml:space="preserve"><value>変更して再起動</value></data>
+  <data name="Settings_PickIcon_Title" xml:space="preserve"><value>アイコン画像を選択してください</value></data>
+  <data name="Settings_PickIcon_Filter" xml:space="preserve"><value>画像ファイル (*.ico;*.png;*.jpg;*.jpeg;*.bmp)|*.ico;*.png;*.jpg;*.jpeg;*.bmp|すべてのファイル (*.*)|*.*</value></data>
+  <data name="Settings_PickSaveDirectory_Title" xml:space="preserve"><value>保存フォルダを選択してください</value></data>
+  <data name="Settings_RestartAsAdmin_NoteAlways" xml:space="preserve"><value>「常に管理者として起動する」がオンなので、次回からも管理者で起動します。</value></data>
+  <data name="Settings_RestartAsAdmin_NoteOnce" xml:space="preserve"><value>管理者で動くのは今回だけです。次に起動したときは、通常の権限に戻ります。</value></data>
+  <data name="Settings_RestartAsAdmin_Confirm" xml:space="preserve"><value>この画面の変更を保存して、SCtool を管理者として再起動します。よろしいですか？
+
+</value></data>
+  <data name="Settings_RestartAsAdmin_Save_Button" xml:space="preserve"><value>保存して再起動</value></data>
+
+  <!-- SetupWizardWindow.xaml.cs -->
+  <data name="Wizard_Updated_Title" xml:space="preserve"><value>SCtool の新しい設定</value></data>
+  <data name="Wizard_Updated_Heading" xml:space="preserve"><value>新しい設定が増えました</value></data>
+  <data name="Wizard_Updated_Lead" xml:space="preserve"><value>アップデートで選べるようになった設定です。あとから設定でも変更できます。</value></data>
+  <data name="Wizard_PickSaveDirectory_Title" xml:space="preserve"><value>画像の保存先を選択</value></data>
+
+  <!-- RenameWindow.xaml.cs -->
+  <data name="Rename_Empty_Error" xml:space="preserve"><value>登録名を入力してください。</value></data>
+  <data name="Rename_InvalidChars_Error" xml:space="preserve"><value>フォルダ名に使えない文字が含まれています: \ / : * ? " &lt; &gt; |</value></data>
+  <data name="Rename_TooLong_Error" xml:space="preserve"><value>登録名が長すぎます（最大{0}文字）。</value></data>
+</root>

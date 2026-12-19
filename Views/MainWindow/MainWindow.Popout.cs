@@ -319,10 +319,10 @@ namespace SCtoolGui
             OverlayToggleBadge.Background = OverlayBrushes.Icon(s.OverlayIconColor);
             OverlayToggleGlyph.Foreground = OverlayBrushes.Glyph(s.OverlayIconColor);
 
-            string when = s.OverlayMode == OverlayMode.MinimizedOnly ? "（最小化したときに表示）" : "";
+            string when = s.OverlayMode == OverlayMode.MinimizedOnly ? UiText.Main_MinimizedOnly_Suffix : "";
             BtnOverlayVisible.ToolTip = _overlayHiddenByUser
-                ? "オーバーレイ：非表示\nクリックで表示に戻します"
-                : $"オーバーレイ：表示{when}\nクリックで一時的に隠します（設定は変わりません）";
+                ? UiText.Main_OverlayHidden_ToolTip
+                : string.Format(UiText.Main_OverlayShown_ToolTip, when);
         }
 
         /// <summary>オーバーレイの右クリックメニューを開いたとき、項目の有効/無効と位置のチェックを合わせる。</summary>

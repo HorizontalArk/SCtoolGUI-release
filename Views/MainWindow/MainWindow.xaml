@@ -129,10 +129,10 @@
                 <TextBlock Grid.Column="0" Style="{StaticResource Icon}" Text="&#xE946;" Margin="0,0,10,0"
                            Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
                 <TextBlock Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap">
-                    <Run x:Name="RunUpdateAvailable" Text="新しいアップデートがあります。"/>
-                    <Hyperlink x:Name="HlnkUpdateDetails" Click="HlnkUpdateDetails_Click">アップデートの詳細はこちら</Hyperlink>
+                    <Run x:Name="RunUpdateAvailable" Text="{x:Static local:UiText.Main_UpdateAvailable_Message}"/>
+                    <Hyperlink x:Name="HlnkUpdateDetails" Click="HlnkUpdateDetails_Click"><Run Text="{x:Static local:UiText.Main_UpdateDetails_Link}"/></Hyperlink>
                 </TextBlock>
-                <Button x:Name="BtnUpdate" Grid.Column="2" Content="更新して再起動" Padding="14,6" FontWeight="SemiBold"
+                <Button x:Name="BtnUpdate" Grid.Column="2" Content="{x:Static local:UiText.Main_Update_Button}" Padding="14,6" FontWeight="SemiBold"
                         Background="{DynamicResource AccentFillColorDefaultBrush}"
                         Foreground="{DynamicResource TextOnAccentFillColorPrimaryBrush}"
                         Click="BtnUpdate_Click"/>
@@ -142,7 +142,7 @@
         <!-- ウィンドウ指定 -->
         <Border Style="{StaticResource Card}" Margin="0,0,0,12">
             <StackPanel>
-                <TextBlock Style="{StaticResource CardTitle}" Text="ウィンドウ指定"/>
+                <TextBlock Style="{StaticResource CardTitle}" Text="{x:Static local:UiText.Main_Target_Title}"/>
 
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -151,7 +151,7 @@
                     </Grid.ColumnDefinitions>
                     <ComboBox x:Name="CmbWindows" Grid.Column="0" DropDownOpened="CmbWindows_DropDownOpened"
                               VerticalContentAlignment="Center" MinHeight="32"
-                              ToolTip="キャプチャ対象のウィンドウを選択します">
+                              ToolTip="{x:Static local:UiText.Main_Target_ToolTip}">
                         <!-- 各行をアイテム幅いっぱいに広げ、余白部分もクリック判定に含める -->
                         <ComboBox.ItemContainerStyle>
                             <Style TargetType="ComboBoxItem">
@@ -171,7 +171,7 @@
                         </ComboBox.ItemTemplate>
                     </ComboBox>
                     <!-- 何も選んでいないときの案内。クリックは下のコンボボックスへ通す -->
-                    <TextBlock Grid.Column="0" Text="撮影するウィンドウを選んでください" IsHitTestVisible="False"
+                    <TextBlock Grid.Column="0" Text="{x:Static local:UiText.Main_Target_Placeholder}" IsHitTestVisible="False"
                                VerticalAlignment="Center" Margin="12,0,36,0" TextTrimming="CharacterEllipsis"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}">
                         <TextBlock.Style>
@@ -186,32 +186,32 @@
                         </TextBlock.Style>
                     </TextBlock>
                     <Button x:Name="BtnRenameTarget" Grid.Column="1" Margin="8,0,0,0" Padding="10,4" Click="BtnRenameTarget_Click"
-                            ToolTip="このアプリの登録名を変更します&#x0a;保存フォルダ名にも使われます">
+                            ToolTip="{x:Static local:UiText.Main_RenameTarget_ToolTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE70F;" Margin="0,0,6,0"/>
-                            <TextBlock Text="名前変更" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static local:UiText.Main_RenameTarget_Button}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
-                    <local:DisabledMask Grid.Column="1" Target="{Binding ElementName=BtnRenameTarget}" ToolTip="先に撮影するウィンドウを選んでください"/>
+                    <local:DisabledMask Grid.Column="1" Target="{Binding ElementName=BtnRenameTarget}" ToolTip="{x:Static local:UiText.Common_NoTarget_DisabledReason}"/>
                 </Grid>
 
                 <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                     <Grid VerticalAlignment="Center">
-                        <CheckBox x:Name="ChkAlwaysOnTop" Style="{StaticResource ToggleSwitch}" Content="最前面固定" Margin="0,0,24,0" Click="ChkAlwaysOnTop_Click"
-                                  ToolTip="選択したウィンドウを常に他の画面より手前に表示します"/>
-                        <local:DisabledMask Target="{Binding ElementName=ChkAlwaysOnTop}" ToolTip="先に撮影するウィンドウを選んでください"/>
+                        <CheckBox x:Name="ChkAlwaysOnTop" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Main_AlwaysOnTop_Label}" Margin="0,0,24,0" Click="ChkAlwaysOnTop_Click"
+                                  ToolTip="{x:Static local:UiText.Main_AlwaysOnTop_ToolTip}"/>
+                        <local:DisabledMask Target="{Binding ElementName=ChkAlwaysOnTop}" ToolTip="{x:Static local:UiText.Common_NoTarget_DisabledReason}"/>
                     </Grid>
-                    <CheckBox x:Name="ChkCutTab" Style="{StaticResource ToggleSwitch}" Content="上部カット" VerticalAlignment="Center" Margin="0,0,10,0" IsChecked="False" Click="ChkCutTab_Click"
-                              ToolTip="キャプチャ時に画像の上部を指定ピクセル分カットして保存します"/>
+                    <CheckBox x:Name="ChkCutTab" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Main_TopCut_Label}" VerticalAlignment="Center" Margin="0,0,10,0" IsChecked="False" Click="ChkCutTab_Click"
+                              ToolTip="{x:Static local:UiText.Main_TopCut_ToolTip}"/>
                     <TextBox x:Name="TxtTopCut" Text="35" Width="44" MinHeight="30" VerticalContentAlignment="Center" HorizontalContentAlignment="Right"
                              PreviewMouseWheel="TxtTopCut_PreviewMouseWheel" TextChanged="TxtTopCut_TextChanged" MouseDoubleClick="TxtTopCut_MouseDoubleClick"
-                             ToolTip="カットするピクセル数&#x0a;・ホイール回転で増減&#x0a;・ダブルクリックで 0 にリセット"/>
+                             ToolTip="{x:Static local:UiText.Main_TopCutPixels_ToolTip}"/>
                     <TextBlock Text="px" VerticalAlignment="Center" Margin="6,0,0,0" Foreground="{DynamicResource TextFillColorTertiaryBrush}"/>
                 </StackPanel>
 
                 <TextBlock x:Name="TxtWindowStatus" Margin="0,12,0,0" FontWeight="SemiBold" Foreground="Gray"
-                           TextWrapping="Wrap" Text="ウィンドウ状態: 取得中..."/>
-                <TextBlock x:Name="TxtCurrentSavePath" Margin="0,6,0,0" TextWrapping="Wrap" Text="現在の保存先: "
+                           TextWrapping="Wrap" Text="{x:Static local:UiText.Main_WindowStatus_Loading}"/>
+                <TextBlock x:Name="TxtCurrentSavePath" Margin="0,6,0,0" TextWrapping="Wrap" Text="{x:Static local:UiText.Main_SavePath_Label}"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
             </StackPanel>
         </Border>
@@ -226,10 +226,10 @@
             </Grid.ColumnDefinitions>
 
             <Button x:Name="BtnSettings" Grid.Column="0" Height="44" Padding="14,0" Margin="0,0,10,0" Click="BtnSettings_Click"
-                    ToolTip="ホットキーや保存先などの詳細設定を開きます">
+                    ToolTip="{x:Static local:UiText.Main_Settings_ToolTip}">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Style="{StaticResource Icon}" Text="&#xE713;" Margin="0,0,8,0"/>
-                    <TextBlock Text="詳細設定" VerticalAlignment="Center"/>
+                    <TextBlock Text="{x:Static local:UiText.Settings_Title}" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
 
@@ -241,22 +241,22 @@
                 <StackPanel Orientation="Horizontal">
                     <Button x:Name="BtnOpenFolder" Padding="13,0" VerticalAlignment="Stretch" Click="BtnOpenFolder_Click"
                             BorderThickness="0" Background="Transparent"
-                            ToolTip="画像の保存先フォルダをエクスプローラーで開きます">
+                            ToolTip="{x:Static local:UiText.Main_OpenFolder_ToolTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE8B7;" Margin="0,0,8,0"/>
-                            <TextBlock Text="フォルダ" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static local:UiText.Main_OpenFolder_Button}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                     <Border x:Name="FolderDropdownSeparator" Width="1" Margin="0,6"
                             Background="{DynamicResource ControlElevationBorderBrush}"/>
                     <Button x:Name="BtnOpenFolderDropdown" Padding="7,0" VerticalAlignment="Stretch" Click="BtnOpenFolderDropdown_Click"
                             BorderThickness="0" Background="Transparent"
-                            AutomationProperties.Name="開くフォルダを選ぶ" ToolTip="開くフォルダを選びます">
+                            AutomationProperties.Name="{x:Static local:UiText.Main_OpenFolderDropdown_Name}" ToolTip="{x:Static local:UiText.Main_OpenFolderDropdown_ToolTip}">
                         <TextBlock Text="&#xE70D;" Style="{StaticResource Icon}" FontSize="10"/>
                         <Button.ContextMenu>
                             <ContextMenu Opened="FolderMenu_Opened">
                                 <MenuItem x:Name="MenuOpenAppFolder" Click="MenuOpenAppFolder_Click"/>
-                                <MenuItem x:Name="MenuOpenParentFolder" Header="親フォルダを開く（すべてのアプリの保存先）" Click="MenuOpenParentFolder_Click"/>
+                                <MenuItem x:Name="MenuOpenParentFolder" Header="{x:Static local:UiText.Main_OpenParentFolder_Menu}" Click="MenuOpenParentFolder_Click"/>
                             </ContextMenu>
                         </Button.ContextMenu>
                     </Button>
@@ -269,7 +269,7 @@
             <ToggleButton x:Name="BtnOverlayVisible" Width="44" Height="44" Margin="0,0,10,0"
                           Style="{StaticResource OverlayToggle}" IsChecked="True"
                           Checked="BtnOverlayVisible_Changed" Unchecked="BtnOverlayVisible_Changed"
-                          AutomationProperties.Name="オーバーレイの表示">
+                          AutomationProperties.Name="{x:Static local:UiText.Main_OverlayVisible_Name}">
                 <Border x:Name="OverlayToggleBadge" Width="24" Height="24" CornerRadius="12">
                     <TextBlock x:Name="OverlayToggleGlyph" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE722;"
                                FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -281,7 +281,7 @@
             <ToggleButton x:Name="BtnToastVisible" Width="44" Height="44" Margin="0,0,10,0"
                           Style="{StaticResource OverlayToggle}" IsChecked="True"
                           Checked="BtnToastVisible_Changed" Unchecked="BtnToastVisible_Changed"
-                          AutomationProperties.Name="プレビュー通知の表示">
+                          AutomationProperties.Name="{x:Static local:UiText.Main_ToastVisible_Name}">
                 <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xEA8F;"
                            FontSize="16" HorizontalAlignment="Center" VerticalAlignment="Center"
                            Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
@@ -307,13 +307,13 @@
                         </Style>
                     </StackPanel.Style>
                     <TextBlock x:Name="CaptureIcon" Style="{StaticResource Icon}" Text="&#xE722;" FontSize="17" Margin="0,0,10,0"/>
-                    <TextBlock x:Name="TxtCaptureLabel" Text="スクリーンショットを撮る" FontSize="15" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="TxtCaptureLabel" Text="{x:Static local:UiText.Common_TakeScreenshot}" FontSize="15" VerticalAlignment="Center"/>
                     <Border x:Name="CaptureHotkeyBadge" Margin="12,0,0,0" Padding="7,2" CornerRadius="4" Background="#33FFFFFF">
                         <TextBlock x:Name="TxtCaptureHotkey" FontFamily="Consolas" FontSize="12" VerticalAlignment="Center"/>
                     </Border>
                 </StackPanel>
             </Button>
-            <local:DisabledMask Grid.Column="3" Target="{Binding ElementName=BtnCapture}" ToolTip="先に撮影するウィンドウを選んでください"/>
+            <local:DisabledMask Grid.Column="3" Target="{Binding ElementName=BtnCapture}" ToolTip="{x:Static local:UiText.Common_NoTarget_DisabledReason}"/>
         </Grid>
 
         <!-- ログ（コンパクトなストリップ。最新行が常に見える／右のボタンで展開）。
@@ -341,7 +341,7 @@
                 </TextBox>
 
                 <ToggleButton x:Name="BtnLogExpand" Grid.Column="1" VerticalAlignment="Top" Margin="8,0,0,0" Padding="6,4"
-                              Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="ログを展開／折りたたむ">
+                              Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="{x:Static local:UiText.Main_LogExpand_ToolTip}">
                     <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="12" Text="&#xE70D;" RenderTransformOrigin="0.5,0.5">
                         <TextBlock.Style>
                             <Style TargetType="TextBlock">
@@ -377,18 +377,18 @@
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
-                    <TextBlock Grid.Column="0" Style="{StaticResource CardTitle}" Text="プレビュー" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="0" Style="{StaticResource CardTitle}" Text="{x:Static local:UiText.Main_Preview_Title}" VerticalAlignment="Center"/>
                     <Button x:Name="BtnPopoutPreview" Grid.Column="1" Padding="8,3" Margin="0,0,6,0"
                             Click="BtnPopoutPreview_Click"
-                            ToolTip="プレビューを本体から切り離し、常に最前面の小さなウィンドウで表示します">
+                            ToolTip="{x:Static local:UiText.Main_PopoutPreview_ToolTip}">
                         <TextBlock Style="{StaticResource Icon}" Text="&#xE8A7;"/>
                     </Button>
                     <Button x:Name="BtnTogglePreviewOrientation" Grid.Column="2" Padding="8,3"
                             Click="BtnTogglePreviewOrientation_Click"
-                            ToolTip="プレビューの縦／横を切り替えます">
+                            ToolTip="{x:Static local:UiText.Main_TogglePreviewOrientation_ToolTip}">
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Style="{StaticResource Icon}" Text="&#xE745;" Margin="0,0,6,0"/>
-                            <TextBlock Text="縦⇄横" VerticalAlignment="Center"/>
+                            <TextBlock Text="{x:Static local:UiText.Main_TogglePreviewOrientation_Button}" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
                 </Grid>
@@ -425,10 +425,10 @@
                             VerticalAlignment="Top" HorizontalAlignment="Right" Margin="10"
                             Background="#80000000" CornerRadius="12" Padding="12,5"
                             IsHitTestVisible="False" Visibility="Collapsed">
-                        <TextBlock Text="一時プレビュー (未保存)" FontSize="12" FontWeight="Normal" Foreground="#F0F0F0"/>
+                        <TextBlock Text="{x:Static local:UiText.Main_TempPreview_Watermark}" FontSize="12" FontWeight="Normal" Foreground="#F0F0F0"/>
                     </Border>
 
-                    <TextBlock x:Name="TxtDeleteMessage" Text="画像を削除しました" VerticalAlignment="Center" HorizontalAlignment="Center"
+                    <TextBlock x:Name="TxtDeleteMessage" Text="{x:Static local:UiText.Main_ImageDeleted_Message}" VerticalAlignment="Center" HorizontalAlignment="Center"
                                FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextFillColorTertiaryBrush}" Visibility="Collapsed"/>
                 </Grid>
 
@@ -436,23 +436,23 @@
                     <!-- 無効になるボタンは Grid で包み、DisabledMask（禁止カーソルと押せない理由）を重ねる -->
                     <Grid>
                         <Button x:Name="BtnRefreshPreview" Padding="12,6" Margin="0,0,16,0" Click="BtnRefreshPreview_Click"
-                                ToolTip="現在のウィンドウの最新状態を一時プレビューとして再取得します">
+                                ToolTip="{x:Static local:UiText.Common_RefreshPreview_ToolTip}">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Style="{StaticResource Icon}" Text="&#xE72C;" Margin="0,0,6,0"/>
-                                <TextBlock Text="更新" VerticalAlignment="Center"/>
+                                <TextBlock Text="{x:Static local:UiText.Main_RefreshPreview_Button}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <local:DisabledMask Target="{Binding ElementName=BtnRefreshPreview}" ToolTip="先に撮影するウィンドウを選んでください"/>
+                        <local:DisabledMask Target="{Binding ElementName=BtnRefreshPreview}" ToolTip="{x:Static local:UiText.Common_NoTarget_DisabledReason}"/>
                     </Grid>
                     <Grid Margin="0,0,6,0">
                         <Button x:Name="BtnOpenFile" Padding="10,6" IsEnabled="False" Click="BtnOpenFile_Click"
-                                ToolTip="最後に保存した画像を既定のアプリで開きます" ToolTipService.ShowOnDisabled="True">
+                                ToolTip="{x:Static local:UiText.Common_OpenLastImage_ToolTip}" ToolTipService.ShowOnDisabled="True">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Style="{StaticResource Icon}" Text="&#xE8E5;" Margin="0,0,6,0"/>
-                                <TextBlock Text="開く" VerticalAlignment="Center"/>
+                                <TextBlock Text="{x:Static local:UiText.Common_Open}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <local:DisabledMask Target="{Binding ElementName=BtnOpenFile}" ToolTip="まだ画像が保存されていません"/>
+                        <local:DisabledMask Target="{Binding ElementName=BtnOpenFile}" ToolTip="{x:Static local:UiText.Common_NoImage_DisabledReason}"/>
                     </Grid>
                     <Grid Margin="0,0,6,0">
                         <Border CornerRadius="4"
@@ -460,23 +460,23 @@
                             <StackPanel Orientation="Horizontal">
                                 <Button x:Name="BtnCopyClipboard" Padding="10,6" IsEnabled="False"
                                         Click="BtnCopyClipboard_Click" BorderThickness="0" Background="Transparent"
-                                        ToolTip="既定の対象をクリップボードにコピーします" ToolTipService.ShowOnDisabled="True">
+                                        ToolTip="{x:Static local:UiText.Common_CopyDefault_ToolTip}" ToolTipService.ShowOnDisabled="True">
                                     <StackPanel Orientation="Horizontal">
                                         <TextBlock Style="{StaticResource Icon}" Text="&#xE8C8;" Margin="0,0,6,0"/>
-                                        <TextBlock Text="コピー" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{x:Static local:UiText.Common_Copy}" VerticalAlignment="Center"/>
                                     </StackPanel>
                                 </Button>
                                 <Border Width="1" Background="{DynamicResource ControlElevationBorderBrush}" Margin="0,4"/>
                                 <Button x:Name="BtnCopyDropdown" Padding="6,6" IsEnabled="False"
                                         Click="BtnCopyDropdown_Click" BorderThickness="0" Background="Transparent"
-                                        ToolTip="コピーする対象を選びます" ToolTipService.ShowOnDisabled="True">
+                                        ToolTip="{x:Static local:UiText.Common_CopyDropdown_ToolTip}" ToolTipService.ShowOnDisabled="True">
                                     <TextBlock Text="&#xE70D;" Style="{StaticResource Icon}" FontSize="10"
                                                VerticalAlignment="Center"/>
                                     <Button.ContextMenu>
                                         <ContextMenu>
-                                            <MenuItem x:Name="MenuCopyFreshPreview" Header="最新のプレビューを取得してコピー" Click="MenuCopyFreshPreview_Click"/>
-                                            <MenuItem Header="一時プレビューをコピー" Click="MenuCopyTempPreview_Click"/>
-                                            <MenuItem x:Name="MenuCopyLastSaved" Header="最後に保存した画像をコピー" Click="MenuCopyLastSaved_Click"/>
+                                            <MenuItem x:Name="MenuCopyFreshPreview" Header="{x:Static local:UiText.Common_CopyFreshPreview_Menu}" Click="MenuCopyFreshPreview_Click"/>
+                                            <MenuItem Header="{x:Static local:UiText.Common_CopyTempPreview_Menu}" Click="MenuCopyTempPreview_Click"/>
+                                            <MenuItem x:Name="MenuCopyLastSaved" Header="{x:Static local:UiText.Common_CopyLastSaved_Menu}" Click="MenuCopyLastSaved_Click"/>
                                         </ContextMenu>
                                     </Button.ContextMenu>
                                 </Button>
@@ -491,14 +491,14 @@
                     </Grid>
                     <Grid>
                         <Button x:Name="BtnDeleteFile" Padding="10,6" IsEnabled="False" Click="BtnDeleteFile_Click"
-                                ToolTip="最後に保存した画像をPCから完全に削除します" ToolTipService.ShowOnDisabled="True">
+                                ToolTip="{x:Static local:UiText.Common_DeleteLastImage_ToolTip}" ToolTipService.ShowOnDisabled="True">
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Style="{StaticResource Icon}" Text="&#xE74D;" Margin="0,0,6,0"
                                            Foreground="{DynamicResource SystemFillColorCriticalBrush}"/>
-                                <TextBlock Text="削除" VerticalAlignment="Center"/>
+                                <TextBlock Text="{x:Static local:UiText.Common_Delete}" VerticalAlignment="Center"/>
                             </StackPanel>
                         </Button>
-                        <local:DisabledMask Target="{Binding ElementName=BtnDeleteFile}" ToolTip="まだ画像が保存されていません"/>
+                        <local:DisabledMask Target="{Binding ElementName=BtnDeleteFile}" ToolTip="{x:Static local:UiText.Common_NoImage_DisabledReason}"/>
                     </Grid>
                 </StackPanel>
             </Grid>
@@ -514,13 +514,13 @@
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Style="{StaticResource Icon}" Text="&#xE8A7;" Margin="0,0,8,0"
                            Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}"/>
-                <TextBlock Grid.Column="1" Text="プレビューはポップアウトウィンドウに表示中" VerticalAlignment="Center"
+                <TextBlock Grid.Column="1" Text="{x:Static local:UiText.Main_PreviewPoppedOut_Message}" VerticalAlignment="Center"
                            Foreground="{DynamicResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
                 <Button x:Name="BtnDockPreview" Grid.Column="2" Padding="10,3" Click="BtnDockPreview_Click"
-                        ToolTip="ポップアウトウィンドウを閉じて、プレビューを本体に戻します">
+                        ToolTip="{x:Static local:UiText.Main_DockPreview_ToolTip}">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Style="{StaticResource Icon}" Text="&#xE73F;" FontSize="12" Margin="0,0,6,0"/>
-                        <TextBlock Text="戻す" VerticalAlignment="Center"/>
+                        <TextBlock Text="{x:Static local:UiText.Main_DockPreview_Button}" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
             </Grid>
@@ -536,13 +536,13 @@
                 Background="#B0000000" Panel.ZIndex="100">
             <Border Style="{StaticResource Card}" MaxWidth="360" VerticalAlignment="Center" HorizontalAlignment="Center">
                 <StackPanel Margin="8">
-                    <TextBlock Text="アップデートを準備しています…" FontWeight="SemiBold" FontSize="14"
+                    <TextBlock Text="{x:Static local:UiText.Main_UpdatePreparing_Message}" FontWeight="SemiBold" FontSize="14"
                                HorizontalAlignment="Center" Margin="0,0,0,4"/>
-                    <TextBlock Text="完了すると自動で再起動します。しばらくお待ちください。"
+                    <TextBlock Text="{x:Static local:UiText.Main_UpdateRestart_Message}"
                                Foreground="{DynamicResource TextFillColorTertiaryBrush}" FontSize="12"
                                TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,12"/>
                     <ProgressBar x:Name="UpdateProgressBar" Height="8" Minimum="0" Maximum="100" Value="0"/>
-                    <TextBlock x:Name="TxtUpdateProgress" Text="ダウンロード中… 0%"
+                    <TextBlock x:Name="TxtUpdateProgress" Text="{x:Static local:UiText.Main_UpdateDownloading_Initial}"
                                Foreground="{DynamicResource TextFillColorSecondaryBrush}" FontSize="12"
                                HorizontalAlignment="Center" Margin="0,8,0,0"/>
                 </StackPanel>

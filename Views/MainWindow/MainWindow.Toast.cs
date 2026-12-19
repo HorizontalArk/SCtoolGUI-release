@@ -43,10 +43,10 @@ namespace SCtoolGui
                 ? Visibility.Visible : Visibility.Collapsed;
             BtnToastVisible.IsChecked = !_toastHiddenByUser;
 
-            string when = s.PreviewToastMode == PreviewToastMode.MinimizedOnly ? "（最小化したときに表示）" : "";
+            string when = s.PreviewToastMode == PreviewToastMode.MinimizedOnly ? UiText.Main_MinimizedOnly_Suffix : "";
             BtnToastVisible.ToolTip = _toastHiddenByUser
-                ? "プレビュー通知：非表示\nクリックで表示に戻します"
-                : $"プレビュー通知：表示{when}\nクリックで一時的に止めます（設定は変わりません）";
+                ? UiText.Main_ToastHidden_ToolTip
+                : string.Format(UiText.Main_ToastShown_ToolTip, when);
         }
 
         /// <summary>

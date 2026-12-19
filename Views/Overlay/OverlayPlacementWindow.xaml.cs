@@ -38,7 +38,7 @@ namespace SCtoolGui
 
             var b = monitor.Bounds;
             Left = b.Left; Top = b.Top; Width = b.Width; Height = b.Height;
-            TxtMonitor.Text = $"{monitor.DisplayName} に置きます";
+            TxtMonitor.Text = string.Format(UiText.Common_Placement_Monitor, monitor.DisplayName);
 
             SetHandle(collapsedLeft - b.Left, collapsedTop - b.Top);
             Loaded += (_, _) =>

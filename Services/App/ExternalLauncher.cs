@@ -48,7 +48,7 @@ namespace SCtoolGui
             dynamic windows = Activator.CreateInstance(type)!;
             int hwnd = 0;
             dynamic? desktop = windows.FindWindowSW(0, 0, DesktopWindowClass, ref hwnd, NeedDispatch);
-            if (desktop == null) throw new InvalidOperationException("デスクトップが見つかりません");
+            if (desktop == null) throw new InvalidOperationException(UiText.Launcher_DesktopNotFound_Error);
             desktop.Document.Application.ShellExecute(target);
         }
     }

@@ -61,4 +61,7 @@
     <PackageReference Include="Velopack" Version="1.2.0" />
   </ItemGroup>
 
+  <!-- 画面の文言（UiText クラスの生成）。テストプロジェクトと共用する -->
+  <Import Project="Resources\UiText.targets" />
+
 </Project>

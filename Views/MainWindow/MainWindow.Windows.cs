@@ -106,11 +106,9 @@ namespace SCtoolGui
 
         /// <param name="noLabel">断るボタンの文言。断ったときにどうなるかを書く。</param>
         private bool AskRestartAsAdminFor(string title, string noLabel)
-            => MessageDialog.Confirm(this, "管理者権限が必要です",
-                $"[{title}] は管理者権限で動作しています。\n" +
-                "最前面固定などを使うには、SCtool を管理者として再起動する必要があります。\n\n" +
-                "管理者として再起動しますか？",
-                "管理者として再起動", noLabel);
+            => MessageDialog.Confirm(this, UiText.Elevation_Title,
+                string.Format(UiText.Elevation_Message, title),
+                UiText.Elevation_Restart_Button, noLabel);
 
         /// <summary>
         /// 起動時：前回から引き継いだ対象が管理者で動いていれば、昇格するか確認する。断られたら対象の指定を外す。
@@ -126,7 +124,7 @@ namespace SCtoolGui
             _elevationCheckedHandle = window.Handle;
 
             if (!NeedsElevationFor(window.Handle)) return;
-            if (AskRestartAsAdminFor(window.Title, "対象を外して続ける") && TryRestartAsAdmin()) return;
+            if (AskRestartAsAdminFor(window.Title, UiText.Elevation_ClearTarget_Button) && TryRestartAsAdmin()) return;
             ClearTarget();
         }
 
@@ -167,7 +165,7 @@ namespace SCtoolGui
         /// </summary>
         private bool ConfirmAndElevateForTarget(WindowItem selected, SelectionChangedEventArgs e)
         {
-            if (AskRestartAsAdminFor(selected.Title, "元の対象に戻す"))
+            if (AskRestartAsAdminFor(selected.Title, UiText.Elevation_KeepPrevious_Button))
             {
                 // 昇格後にも同じ対象を復元できるよう、先に登録・保存してから再起動する。
                 var t = TargetRegistry.GetOrAdd(
@@ -263,9 +261,9 @@ namespace SCtoolGui
             if (_autoSwitchPromptedTargets.Contains(target.Key)) return;
             _autoSwitchPromptedTargets.Add(target.Key);
 
-            string dir = imageMode == PreviewMode.Vertical ? "縦向き" : "横向き";
-            if (MessageDialog.Confirm(this, "プレビューの向き",
-                    $"この画像は{dir}です。プレビューを{dir}に切り替えますか？", "切り替える", "そのまま"))
+            string dir = imageMode == PreviewMode.Vertical ? UiText.Orientation_Vertical : UiText.Orientation_Horizontal;
+            if (MessageDialog.Confirm(this, UiText.Orientation_Title,
+                    string.Format(UiText.Orientation_Message, dir), UiText.Orientation_Switch_Button, UiText.Orientation_Keep_Button))
                 SwitchOrientationTo(imageMode);
         }
 
@@ -332,7 +330,7 @@ namespace SCtoolGui
         {
             var target = CurrentTarget;
             if (target == null) {
-                TxtWindowStatus.Text = "対象アプリが選択されていません";
+                TxtWindowStatus.Text = UiText.Main_Status_NoTarget;
                 TxtWindowStatus.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorTertiaryBrush");
                 UpdateCurrentSavePathDisplay();
                 return;
@@ -355,10 +353,10 @@ namespace SCtoolGui
                 }
 
                 if (WindowManager.IsWindowMinimized(targetWindow.Handle)) {
-                    TxtWindowStatus.Text = $"{name} は最小化されています";
+                    TxtWindowStatus.Text = string.Format(UiText.Main_Status_Minimized, name);
                     TxtWindowStatus.SetResourceReference(TextBlock.ForegroundProperty, "SystemFillColorCautionBrush");
                 } else {
-                    TxtWindowStatus.Text = $"{name} は起動中です";
+                    TxtWindowStatus.Text = string.Format(UiText.Main_Status_Running, name);
                     TxtWindowStatus.SetResourceReference(TextBlock.ForegroundProperty, "SystemFillColorSuccessBrush");
 
                     if (ChkAlwaysOnTop.IsChecked == true)
@@ -371,7 +369,7 @@ namespace SCtoolGui
                 {
                     selected.Handle = IntPtr.Zero;
                 }
-                TxtWindowStatus.Text = $"{name} が起動されていません";
+                TxtWindowStatus.Text = string.Format(UiText.Main_Status_NotRunning, name);
                 TxtWindowStatus.SetResourceReference(TextBlock.ForegroundProperty, "SystemFillColorCriticalBrush");
 
                 if (ChkAlwaysOnTop.IsChecked == true)
@@ -458,7 +456,7 @@ namespace SCtoolGui
 
             if (TxtCurrentSavePath != null)
             {
-                TxtCurrentSavePath.Text = $"現在の保存先: {displayPath}";
+                TxtCurrentSavePath.Text = string.Format(UiText.Main_SavePath_WithPath, displayPath);
             }
         }
 
@@ -488,10 +486,9 @@ namespace SCtoolGui
 
             if (plan.Action == FolderRenameAction.Move)
             {
-                if (MessageDialog.Confirm(this, "画像フォルダの移動",
-                        $"既存の画像フォルダ「{oldName}」を新しい名前「{newName}」に移動しますか？\n" +
-                        "移動しない場合も、以後は新しい名前のフォルダに保存されます（旧フォルダは残ります）。",
-                        "移動する", "移動しない"))
+                if (MessageDialog.Confirm(this, UiText.MoveFolder_Title,
+                        string.Format(UiText.MoveFolder_Message, oldName, newName),
+                        UiText.MoveFolder_Move_Button, UiText.MoveFolder_Keep_Button))
                 {
                     try
                     {
@@ -530,7 +527,7 @@ namespace SCtoolGui
             get
             {
                 string name = CurrentTarget?.DisplayName ?? "";
-                return string.IsNullOrEmpty(name) ? "{登録名}" : FileNameUtil.ToSafeName(name);
+                return string.IsNullOrEmpty(name) ? UiText.Main_TargetName_Placeholder : FileNameUtil.ToSafeName(name);
             }
         }
 

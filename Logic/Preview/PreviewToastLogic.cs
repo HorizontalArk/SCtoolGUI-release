@@ -144,8 +144,8 @@ namespace SCtoolGui
         {
             if (!detailsSetting || ShowsDetails(true, Width(sizePercent, monitor))) return null;
             return MinSizeForDetails(monitor) is int min
-                ? $"この大きさでは詳細を出しません（このモニターでは {min}% 以上で出ます）"
-                : "このモニターでは小さすぎて詳細を出せません";
+                ? string.Format(UiText.Toast_DetailsHidden_MinSize, min)
+                : UiText.Toast_DetailsHidden_Monitor;
         }
 
         /// <summary>画像の枠をここまで縦長にする（幅÷高さ）。これより縦長の画像は左右に余白を付けて収める。</summary>

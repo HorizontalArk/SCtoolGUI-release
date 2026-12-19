@@ -76,7 +76,7 @@ namespace SCtoolGui
             Pill.MouseLeave += (_, _) => UpdateOpacity();
             Menu.Closed += (_, _) => UpdateOpacity();
 
-            Pill.ToolTip = "クリック：開く\nダブルクリック：撮影";
+            Pill.ToolTip = UiText.Overlay_Pill_ToolTip;
         }
 
         protected override void OnSourceInitialized(EventArgs e)
@@ -131,7 +131,7 @@ namespace SCtoolGui
             MenuToast.IsEnabled = positionEditable;
             MenuToastVisible.IsEnabled = toastToggleable;
             MenuToastVisible.IsChecked = toastToggleable && toastShown;
-            MenuToastVisible.ToolTip = toastToggleable ? null : "詳細設定でプレビュー通知を「表示しない」にしています";
+            MenuToastVisible.ToolTip = toastToggleable ? null : UiText.Overlay_ToastVisible_DisabledReason;
             ToolTipService.SetShowOnDisabled(MenuToastVisible, true);
             foreach (var item in MenuPosition.Items)
             {

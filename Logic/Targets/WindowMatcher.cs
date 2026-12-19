@@ -117,13 +117,13 @@ namespace SCtoolGui
         }
 
         /// <summary>自アプリの詳細設定ウィンドウのタイトル。SettingsWindow.xamlのTitleと一致させる。</summary>
-        public const string SettingsWindowTitle = "詳細設定";
+        public static string SettingsWindowTitle => UiText.Settings_Title;
 
         /// <summary>プレビューのポップアウトウィンドウのタイトル。PreviewPopoutWindow.xamlのTitleと一致させる。</summary>
-        public const string PopoutWindowTitle = "SCtool プレビュー";
+        public static string PopoutWindowTitle => UiText.Popout_Title;
 
         /// <summary>オーバーレイのタイトル（画面には出ない）。OverlayWindow.xamlのTitleと一致させる。</summary>
-        public const string OverlayWindowTitle = "SCtool オーバーレイ";
+        public static string OverlayWindowTitle => UiText.Overlay_Title;
 
         /// <summary>
         /// 自アプリのウィンドウ(メイン画面・詳細設定)かどうか。列挙対象から除外するのに使う。

@@ -48,8 +48,8 @@ namespace SCtoolGui
             {
                 // 本当に撮影・保存されたと思わせないよう、詳細を出さない大きさでも見える目印を画像の上に付ける
                 SampleBadge.Visibility = Visibility.Visible;
-                TxtTitle.Text = "通知のプレビュー";
-                TxtName.Text = "撮影はしていません";
+                TxtTitle.Text = UiText.Toast_Sample_Title;
+                TxtName.Text = UiText.Toast_Sample_Detail;
             }
             Details.Visibility = showDetails ? Visibility.Visible : Visibility.Collapsed;
             _border = borderThickness;
