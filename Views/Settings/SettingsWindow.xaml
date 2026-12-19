@@ -213,9 +213,12 @@
                         <CheckBox x:Name="ChkUnifyFocus" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_UnifyFocus_Label}" Margin="0,4,0,10"
                                   ToolTip="{x:Static local:UiText.Settings_UnifyFocus_ToolTip}"/>
 
-                        <CheckBox x:Name="ChkRestoreFocusOnPreview" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_RestoreFocusOnPreview_Label}" Margin="20,0,0,10"
-                                  IsEnabled="{Binding IsChecked, ElementName=ChkUnifyFocus, Converter={StaticResource InverseBoolConverter}}"
-                                  ToolTip="{x:Static local:UiText.Settings_RestoreFocusOnPreview_ToolTip}"/>
+                        <Grid HorizontalAlignment="Left">
+                            <CheckBox x:Name="ChkRestoreFocusOnPreview" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_RestoreFocusOnPreview_Label}" Margin="20,0,0,10"
+                                      IsEnabled="{Binding IsChecked, ElementName=ChkUnifyFocus, Converter={StaticResource InverseBoolConverter}}"
+                                      ToolTip="{x:Static local:UiText.Settings_RestoreFocusOnPreview_ToolTip}"/>
+                            <local:DisabledMask Target="{Binding ElementName=ChkRestoreFocusOnPreview}" ToolTip="{x:Static local:UiText.Settings_RestoreFocusOnPreview_ToolTip}"/>
+                        </Grid>
 
                         <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                             <CheckBox x:Name="ChkPlayShutterSound" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_ShutterSound_Label}" VerticalAlignment="Center" Margin="0,0,15,0"/>
@@ -446,13 +449,26 @@
                         <CheckBox x:Name="ChkToastBorder" Style="{StaticResource ToggleSwitch}" Margin="0,0,0,10"
                                   Content="{x:Static local:UiText.Settings_ToastBorder_Label}"
                                   ToolTip="{x:Static local:UiText.Settings_ToastBorder_ToolTip}"/>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center"
-                                    IsEnabled="{Binding IsChecked, ElementName=ChkToastBorder}">
-                            <TextBlock Text="{x:Static local:UiText.Settings_ToastBorderWidth_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <Slider x:Name="SldToastBorderWidth" Width="140" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
-                            <TextBlock Text="{Binding ElementName=SldToastBorderWidth, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
-                            <TextBlock Text="px" VerticalAlignment="Center"/>
-                        </StackPanel>
+                        <Grid HorizontalAlignment="Left">
+                            <StackPanel x:Name="PnlToastBorderWidth" Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center"
+                                        IsEnabled="{Binding IsChecked, ElementName=ChkToastBorder}">
+                                <StackPanel.Style>
+                                    <!-- パネルは無効にしても中のラベルが薄くならないので、全体を薄くする -->
+                                    <Style TargetType="StackPanel">
+                                        <Style.Triggers>
+                                            <Trigger Property="IsEnabled" Value="False">
+                                                <Setter Property="Opacity" Value="0.4"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </StackPanel.Style>
+                                <TextBlock Text="{x:Static local:UiText.Settings_ToastBorderWidth_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <Slider x:Name="SldToastBorderWidth" Width="140" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
+                                <TextBlock Text="{Binding ElementName=SldToastBorderWidth, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
+                                <TextBlock Text="px" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <local:DisabledMask Target="{Binding ElementName=PnlToastBorderWidth}" ToolTip="{x:Static local:UiText.Common_ToastBorderOff_DisabledReason}"/>
+                        </Grid>
 
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
                             <TextBlock Text="{x:Static local:UiText.Settings_ToastOverlap_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
