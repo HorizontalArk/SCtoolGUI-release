@@ -71,6 +71,13 @@ foreach ($proj in 'SCtoolGui.csproj', 'Tests/SCtoolGui.Tests.csproj') {
 }
 Write-Check '依存パッケージの脆弱性' @($problems | Select-Object -Unique)
 
+# ===== 本体のビルド =====
+# テストは Logic しか取り込まないため、画面も含めた本体の警告はここで見る（警告もエラー扱い）。
+& dotnet build SCtoolGui.csproj -c Release --no-incremental --verbosity quiet | Out-Host
+$problems = @()
+if ($LASTEXITCODE -ne 0) { $problems += '上の出力を確認してください' }
+Write-Check '本体のビルドと静的解析' $problems
+
 # ===== テスト =====
 & dotnet test Tests/SCtoolGui.Tests.csproj --verbosity quiet | Out-Host
 $problems = @()
