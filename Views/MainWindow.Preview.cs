@@ -291,10 +291,26 @@ namespace SCtoolGui
                     return;
                 }
 
-                Clipboard.SetImage(LoadBitmap(path));
+                var image = LoadBitmap(path);
+                if (CopyTargetResolver.ShouldIncludeFile(target, _settingsManager.Current.CopyAsFileToo))
+                    SetImageAndFileToClipboard(image, path);
+                else
+                    Clipboard.SetImage(image);
                 Log(isAuto ? LogMessages.ClipboardCopiedAuto : LogMessages.ClipboardCopied);
             }
             catch (Exception ex) { Log(LogLevel.Error, LogMessages.ClipboardCopyFailed(ex.Message)); }
+        }
+
+        /// <summary>画像とファイルの両方をクリップボードに載せる。どちらを受け取るかは貼り付け先のアプリが決める。</summary>
+        private static void SetImageAndFileToClipboard(BitmapSource image, string path)
+        {
+            var data = new DataObject();
+            data.SetImage(image);
+            data.SetFileDropList(new System.Collections.Specialized.StringCollection { Path.GetFullPath(path) });
+            // 貼り付けで元のファイルが移動されないよう、コピーであることを明示する
+            data.SetData("Preferred DropEffect", new MemoryStream(BitConverter.GetBytes((int)DragDropEffects.Copy)));
+            // copy: true でアプリを閉じた後も貼り付けられるようにする
+            Clipboard.SetDataObject(data, copy: true);
         }
 
         // スプリットボタン右「▽」：付属の ContextMenu をボタン位置に開く。

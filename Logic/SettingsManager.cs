@@ -40,6 +40,12 @@ namespace SCtoolGui
         public bool ResetSettingsOnWindowChange { get; set; } = true;
         public bool AutoCopyClipboard { get; set; } = true;
 
+        /// <summary>
+        /// 保存済みの画像をコピーするとき、画像に加えてファイルとしても載せるか。
+        /// ON ならエクスプローラーにも貼れ、ファイルを受け取るアプリには元のファイル名が伝わる。
+        /// </summary>
+        public bool CopyAsFileToo { get; set; } = false;
+
         /// <summary>キャプチャとプレビューのフォーカス復帰設定を統一するか。ON ならプレビューはキャプチャ側に追従する。</summary>
         public bool UnifyCaptureAndPreviewFocus { get; set; } = true;
 
