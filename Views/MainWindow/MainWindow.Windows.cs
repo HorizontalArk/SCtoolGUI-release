@@ -104,16 +104,17 @@ namespace SCtoolGui
         private static bool NeedsElevationFor(IntPtr handle)
             => !ProcessElevation.IsCurrentProcessElevated() && ProcessElevation.IsWindowProcessElevated(handle);
 
-        private static bool AskRestartAsAdminFor(string title)
+        /// <param name="ifNo">「いいえ」を選んだときにどうなるか。</param>
+        private static bool AskRestartAsAdminFor(string title, string ifNo)
             => MessageBox.Show(
                 $"[{title}] は管理者権限で動作しています。\n" +
                 "最前面固定などを使うには、SCtool を管理者として再起動する必要があります。\n\n" +
-                "管理者として再起動しますか？",
+                "管理者として再起動しますか？\n" + ifNo,
                 "管理者権限が必要です",
                 MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
 
         /// <summary>
-        /// 起動時：前回から引き継いだ対象が管理者で動いていれば、昇格するか確認する。
+        /// 起動時：前回から引き継いだ対象が管理者で動いていれば、昇格するか確認する。断られたら対象の指定を外す。
         /// 引き継ぐときは選択変更の処理（CmbWindows_SelectionChanged）を通らないため、ここで確かめる。
         /// </summary>
         private void ConfirmElevationAtStartup()
@@ -125,9 +126,26 @@ namespace SCtoolGui
             if (window == null) return;
             _elevationCheckedHandle = window.Handle;
 
-            // 「常に管理者として起動」なら起動時に UAC で聞いている。断った直後に重ねて聞かない
-            if (_settingsManager.Current.AlwaysRunAsAdmin) return;
-            if (NeedsElevationFor(window.Handle) && AskRestartAsAdminFor(window.Title)) TryRestartAsAdmin();
+            if (!NeedsElevationFor(window.Handle)) return;
+            if (AskRestartAsAdminFor(window.Title, "（「いいえ」を選ぶと、対象の指定を外します）") && TryRestartAsAdmin()) return;
+            ClearTarget();
+        }
+
+        /// <summary>対象の指定を外し、何も選んでいない状態にする。登録名やカット設定などの登録内容は残す。</summary>
+        private void ClearTarget()
+        {
+            string name = LogFormatter.Target(TargetLogName);
+            _settingsManager.Current.LastSelectedTargetKey = "";
+            _settingsManager.Current.LastSelectedWindow = ""; // 残すと、次の起動時に旧形式からの移行で選び直される
+            _trackedHandle = IntPtr.Zero;
+            _elevationCheckedHandle = IntPtr.Zero;
+            ChkAlwaysOnTop.IsChecked = false;
+            ChkCutTab.IsChecked = false;
+            SaveAndLog(LogMessages.TargetCleared(name));
+
+            RefreshWindowList();
+            UpdateCurrentSavePathDisplay();
+            UpdateFolderButton();
         }
 
         /// <summary>
@@ -149,7 +167,7 @@ namespace SCtoolGui
         /// </summary>
         private bool ConfirmAndElevateForTarget(WindowItem selected, SelectionChangedEventArgs e)
         {
-            if (AskRestartAsAdminFor(selected.Title))
+            if (AskRestartAsAdminFor(selected.Title, "（「いいえ」を選ぶと、元の対象に戻します）"))
             {
                 // 昇格後にも同じ対象を復元できるよう、先に登録・保存してから再起動する。
                 var t = TargetRegistry.GetOrAdd(
@@ -299,7 +317,8 @@ namespace SCtoolGui
                 }
 
                 CmbWindows.ItemsSource = activeWindows;
-                CmbWindows.SelectedItem = matched ?? CmbWindows.Items.Cast<WindowItem>().FirstOrDefault();
+                // 対象が無ければ何も選ばない。先頭を選んだように見せると、選んでいないウィンドウを撮ってしまう
+                CmbWindows.SelectedItem = matched;
 
                 UpdateWindowStatus();
             }

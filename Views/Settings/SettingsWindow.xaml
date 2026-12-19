@@ -137,7 +137,7 @@
                         <CheckBox x:Name="ChkAlwaysRunAsAdmin" Style="{StaticResource ToggleSwitch}" Content="常に管理者として起動する" Margin="0,0,0,10"
                                   ToolTip="管理者権限で動くアプリを常用する場合だけ、有効にしてください。&#x0a;安全のため、普段はオフをおすすめします。&#x0a;オフでも、必要なアプリを選んだときに管理者で起動し直すか確認します。"/>
                         <!-- 今回だけ管理者で使いたいとき用。すでに管理者なら押せない -->
-                        <Button x:Name="BtnRestartAsAdmin" Content="今すぐ管理者として再起動..." HorizontalAlignment="Left"
+                        <Button x:Name="BtnRestartAsAdmin" Content="今すぐ管理者として再起動" HorizontalAlignment="Left"
                                 Padding="12,5" Margin="0,0,0,10" Click="BtnRestartAsAdmin_Click"
                                 ToolTipService.ShowOnDisabled="True"
                                 ToolTip="確認のあと、この画面の変更を保存して再起動します。"/>
