@@ -192,6 +192,17 @@
   <data name="SettingsSaveFailed" xml:space="preserve">
     <value>設定の保存に失敗しました。</value>
   </data>
+  <data name="SettingsLoadFailed" xml:space="preserve">
+    <value>設定ファイルを読み込めなかったため、初期設定で起動しました。元のファイルの控え: {0}</value>
+    <comment>{0}=控えのパス</comment>
+  </data>
+  <data name="SettingsLoadFailedNoBackup" xml:space="preserve">
+    <value>設定ファイルを読み込めなかったため、初期設定で起動しました。元のファイルの控えを残せるまで、設定は保存されません。</value>
+  </data>
+  <data name="OpenLinkFailed" xml:space="preserve">
+    <value>リンクを開けませんでした（{0}）。</value>
+    <comment>{0}=詳細</comment>
+  </data>
   <data name="SettingsUpdated" xml:space="preserve">
     <value>詳細設定を更新しました。</value>
   </data>

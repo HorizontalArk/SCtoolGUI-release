@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Text.Json;
 
@@ -214,11 +215,16 @@ namespace SCtoolGui
     {
         // 開発版は別フォルダ（SCtoolGui-dev）に設定を持ち、リリース版の設定を書き換えない。
         // 初回だけリリース版の設定を引き継ぐ。
-        private readonly string _settingsFile = ResolveSettingsFile(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            AppDomain.CurrentDomain.BaseDirectory,
-            AppIdentity.DataFolderName,
-            AppIdentity.IsDevBuild ? AppIdentity.ReleaseDataFolderName : null);
+        private readonly string _settingsFile;
+
+        /// <summary>読み込めなかった設定ファイルの控えを、まだ残せていないか。残すまでは上書き保存しない。</summary>
+        private bool _needsBackup;
+
+        /// <summary>設定ファイルがあるのに読み込めなかったか（初期設定で動いている）。</summary>
+        public bool LoadFailed { get; private set; }
+
+        /// <summary>読み込めなかった設定ファイルの控え。残せていなければ null。</summary>
+        public string? BackupPath { get; private set; }
 
         /// <summary>開発者モードのマーカーファイル(developer.key)のパスを解決する。</summary>
         public static string ResolveDeveloperKeyPath(string appDataRoot)
@@ -248,7 +254,8 @@ namespace SCtoolGui
                 foreach (string source in candidates)
                 {
                     if (!File.Exists(source)) continue;
-                    try { File.Copy(source, newPath); } catch { }
+                    try { File.Copy(source, newPath); }
+                    catch { /* 引き継げなくても、初期設定で起動はできる */ }
                     break;
                 }
             }
@@ -257,8 +264,18 @@ namespace SCtoolGui
 
         public AppSettings Current { get; private set; }
 
-        public SettingsManager()
+        public SettingsManager() : this(ResolveSettingsFile(
+            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
+            AppDomain.CurrentDomain.BaseDirectory,
+            AppIdentity.DataFolderName,
+            AppIdentity.IsDevBuild ? AppIdentity.ReleaseDataFolderName : null))
         {
+        }
+
+        /// <summary>設定ファイルの場所を指定して作る（テスト用）。</summary>
+        public SettingsManager(string settingsFile)
+        {
+            _settingsFile = settingsFile;
             Current = CreateFreshSettings();
         }
 
@@ -281,11 +298,43 @@ namespace SCtoolGui
                     string json = File.ReadAllText(_settingsFile);
                     var loaded = JsonSerializer.Deserialize<AppSettings>(json);
                     if (loaded != null) Current = loaded;
+                    else OnLoadFailed();
                 }
-                catch { }
+                catch { OnLoadFailed(); }
             }
 
             Migrate(Current);
+        }
+
+        private void OnLoadFailed()
+        {
+            LoadFailed = true;
+            _needsBackup = true;
+            TryBackup();
+        }
+
+        /// <summary>
+        /// 読み込めなかった設定ファイルを、同じフォルダに控えとして残す。初期設定での保存で、元の内容が失われないようにするため。
+        /// 名前は元のファイルの更新日時から決めるので、同じ壊れたファイルを何度読んでも控えは1つで済む。
+        /// </summary>
+        private bool TryBackup()
+        {
+            if (!_needsBackup) return true;
+            try
+            {
+                string stamp = File.GetLastWriteTime(_settingsFile).ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture);
+                string backup = Path.Combine(Path.GetDirectoryName(_settingsFile)!,
+                    $"{Path.GetFileNameWithoutExtension(_settingsFile)}.broken-{stamp}.json");
+                if (!File.Exists(backup)) File.Copy(_settingsFile, backup);
+                BackupPath = backup;
+                _needsBackup = false;
+                return true;
+            }
+            catch
+            {
+                // 他のアプリがファイルを掴んでいるなど。次に保存するときにもう一度試す
+                return false;
+            }
         }
 
         /// <summary>
@@ -338,9 +387,13 @@ namespace SCtoolGui
 
         public bool Save()
         {
+            if (!TryBackup()) return false;
             try
             {
-                File.WriteAllText(_settingsFile, JsonSerializer.Serialize(Current));
+                // 書き込みの途中で落ちても元の設定が壊れないよう、別のファイルに書き終えてから置き換える
+                string temp = _settingsFile + ".tmp";
+                File.WriteAllText(temp, JsonSerializer.Serialize(Current));
+                File.Move(temp, _settingsFile, overwrite: true);
                 return true;
             }
             catch
