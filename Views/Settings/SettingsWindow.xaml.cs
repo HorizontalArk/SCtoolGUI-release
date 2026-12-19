@@ -41,6 +41,7 @@ namespace SCtoolGui
         {
             _settings = settings;
             InitializeComponent();
+            RestoreSize();
             TxtSaveDir.Text = settings.SaveDirectory;
             ChkCtrl.IsChecked = (settings.HotkeyModifiers & 0x0002) != 0;
             ChkShift.IsChecked = (settings.HotkeyModifiers & 0x0004) != 0;
@@ -205,6 +206,25 @@ namespace SCtoolGui
 
             RestartAsAdminRequested = true;
             SaveAndClose();
+        }
+
+        /// <summary>前回の大きさで開く。画面からはみ出す大きさなら、画面に収める（モニターを替えたときなど）。</summary>
+        private void RestoreSize()
+        {
+            if (_settings.SettingsWindowWidth is double width)
+                Width = System.Math.Clamp(width, MinWidth, System.Math.Max(MinWidth, SystemParameters.WorkArea.Width));
+            if (_settings.SettingsWindowHeight is double height)
+                Height = System.Math.Clamp(height, MinHeight, System.Math.Max(MinHeight, SystemParameters.WorkArea.Height));
+        }
+
+        /// <summary>大きさは、キャンセルで閉じても覚える（設定の中身ではなく、画面の使い方なので）。</summary>
+        protected override void OnClosing(System.ComponentModel.CancelEventArgs e)
+        {
+            base.OnClosing(e);
+            // 最大化したまま閉じたときは、元に戻したときの大きさを覚える
+            Size size = WindowState == WindowState.Normal ? new Size(ActualWidth, ActualHeight) : RestoreBounds.Size;
+            _settings.SettingsWindowWidth = size.Width;
+            _settings.SettingsWindowHeight = size.Height;
         }
 
         private void BtnSave_Click(object sender, RoutedEventArgs e) => SaveAndClose();

@@ -31,6 +31,10 @@ namespace SCtoolGui
         /// <summary>最後に最大化状態で終了したか。true なら次回起動時に最大化して復元する。</summary>
         public bool WindowMaximized { get; set; } = false;
 
+        /// <summary>詳細設定のウィンドウの大きさ。一度も変えていなければ null（既定の大きさで開く）。</summary>
+        public double? SettingsWindowWidth { get; set; }
+        public double? SettingsWindowHeight { get; set; }
+
         public bool AppTopmost { get; set; } = false;
 
         /// <summary>

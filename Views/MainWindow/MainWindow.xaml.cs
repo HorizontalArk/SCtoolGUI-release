@@ -611,7 +611,11 @@ namespace SCtoolGui
 
             // 仮表示を終える。取り消した場合は保存済みの設定でオーバーレイを置き直す
             _overlayDraft = null;
-            if (!saved) RefreshAppOverlay();
+            if (!saved)
+            {
+                RefreshAppOverlay();
+                _settingsManager.Save(); // 取り消しても、ウィンドウの大きさだけは覚える（ほかの項目は書き戻されていない）
+            }
 
             if (saved) {
                 // _settingsManager.Current は保存時に既に更新済み(SettingsWindowが直接書き戻す)。

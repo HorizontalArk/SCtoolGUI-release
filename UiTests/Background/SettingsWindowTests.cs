@@ -46,6 +46,37 @@ public class SettingsWindowTests
     });
 
     [Fact]
+    public void 取り消して閉じても大きさを覚え設定の中身は変えない() => HiddenDesktop.Run(() =>
+    {
+        var main = Ui.OpenMain();
+        string before = TestData.Load().SaveFormat;
+        HiddenDesktop.WithDialog<SettingsWindow>(
+            () => TestData.Call(main, "BtnSettings_Click", main, new RoutedEventArgs()),
+            dialog =>
+            {
+                dialog.Width = 720;
+                dialog.Height = 640;
+                dialog.CmbSaveFormat.SelectedIndex = 1;
+                HiddenDesktop.Settle();
+                dialog.Close();
+            });
+        Assert.Equal(before, TestData.Load().SaveFormat);
+
+        var reopened = Ui.OpenSettings();
+        Assert.Equal(720, reopened.ActualWidth);
+        Assert.Equal(640, reopened.ActualHeight);
+    });
+
+    [Fact]
+    public void 画面より大きい値を覚えていても画面に収める() => HiddenDesktop.Run(() =>
+    {
+        TestData.Save(s => { s.SettingsWindowWidth = 99999; s.SettingsWindowHeight = 10; });
+        var window = Ui.OpenSettings();
+        Assert.True(window.ActualWidth <= SystemParameters.WorkArea.Width);
+        Assert.Equal(560, window.ActualHeight);
+    });
+
+    [Fact]
     public void 文字を入力しないプルダウンに入力用の右クリックメニューが出ない() => HiddenDesktop.Run(() =>
     {
         var window = Ui.OpenSettings();

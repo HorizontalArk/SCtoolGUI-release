@@ -498,4 +498,15 @@
   <data name="Settings_Basic_Startup_Title" xml:space="preserve"><value>起動</value></data>
   <data name="Settings_Basic_OverlayMode_Label" xml:space="preserve"><value>オーバーレイ:</value></data>
   <data name="Settings_Basic_ToastMode_Label" xml:space="preserve"><value>プレビュー通知:</value></data>
+
+  <!-- 詳細設定の各タブのまとまりの見出し -->
+  <data name="Settings_Section_File" xml:space="preserve"><value>保存形式とファイル名</value></data>
+  <data name="Settings_Section_Copy" xml:space="preserve"><value>コピー</value></data>
+  <data name="Settings_Section_CaptureAction" xml:space="preserve"><value>撮影時の動作</value></data>
+  <data name="Settings_Section_Focus" xml:space="preserve"><value>撮影後の前面表示</value></data>
+  <data name="Settings_Section_Look" xml:space="preserve"><value>テーマとアイコン</value></data>
+  <data name="Settings_Section_Preview" xml:space="preserve"><value>プレビュー</value></data>
+  <data name="Settings_Section_Placement" xml:space="preserve"><value>表示と位置</value></data>
+  <data name="Settings_Section_Style" xml:space="preserve"><value>見た目</value></data>
+  <data name="Settings_Section_Motion" xml:space="preserve"><value>動作</value></data>
 </root>

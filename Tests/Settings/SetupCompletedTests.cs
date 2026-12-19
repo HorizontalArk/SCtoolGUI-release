@@ -109,7 +109,7 @@ namespace SCtoolGui.Tests
         {
             // 内部状態・自動保存（ユーザーが選ぶものではない）
             "CutSettings", "Targets", "LastSelectedTargetKey", "LastSelectedWindow",
-            "WindowLeft", "WindowTop", "WindowMaximized",
+            "WindowLeft", "WindowTop", "WindowMaximized", "SettingsWindowWidth", "SettingsWindowHeight",
             "HorizontalWindowWidth", "HorizontalWindowHeight", "VerticalWindowWidth", "VerticalWindowHeight",
             "VerticalOperationsWidth", "PopoutLeft", "PopoutTop", "PopoutWidth", "PopoutHeight",
             "PopoutToolbarCollapsed", "OverlayCustomX", "OverlayCustomY", "OverlayCustomAspect",

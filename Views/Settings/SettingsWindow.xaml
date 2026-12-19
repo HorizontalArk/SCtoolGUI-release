@@ -243,81 +243,101 @@
             <TabItem Header="{x:Static local:UiText.Settings_Tab_Capture}" Style="{StaticResource ThemedTab}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,8,8,4">
                     <StackPanel>
-                        <CheckBox x:Name="ChkUseWindowTitleForFileName" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_UseWindowTitle_Label}" Margin="0,0,0,10"
-                                  ToolTip="{x:Static local:UiText.Settings_UseWindowTitle_ToolTip}"/>
-
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static local:UiText.Settings_SaveFormat_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbSaveFormat" Width="190"
-                                      ToolTip="{x:Static local:UiText.Settings_SaveFormat_ToolTip}">
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_SaveFormat_Jpeg}"/>
-                                <ComboBoxItem Content="PNG"/>
-                            </ComboBox>
-                        </StackPanel>
-
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static local:UiText.Settings_FileNameOrder_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbFileNameOrder" Width="240"
-                                      ToolTip="{x:Static local:UiText.Settings_FileNameOrder_ToolTip}">
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_FileNameOrder_NameFirst}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_FileNameOrder_TimeFirst}"/>
-                            </ComboBox>
-                        </StackPanel>
-
-                        <CheckBox x:Name="ChkResetSettingsOnWindowChange" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_ResetCutOnSwitch_Label}" Margin="0,0,0,10"/>
-
-                        <CheckBox x:Name="ChkAutoCopyClipboard" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_AutoCopy_Label}" Margin="0,0,0,10"/>
-
-                        <CheckBox x:Name="ChkCopyAsFileToo" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_CopyAsFile_Label}" Margin="0,0,0,10"
-                                  ToolTip="{x:Static local:UiText.Settings_CopyAsFile_ToolTip}"/>
-
-                        <!-- 選択肢の文言が長い（「最新のプレビューを取得してコピー」）ため、固定幅だと
-                             見切れる。ラベルは Auto、コンボは残り幅いっぱい(*)に広げて見切れを防ぐ。 -->
-                        <Grid Margin="0,0,0,15">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="{x:Static local:UiText.Settings_CopySource_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbCopySource" Grid.Column="1" HorizontalAlignment="Stretch">
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_CopySource_LastSaved}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_CopySource_TempPreview}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_CopySource_FreshPreview}"/>
-                            </ComboBox>
-                        </Grid>
-
-                        <!-- フォーカス設定は2つの独立したトップレベル項目で構成する。
-                             (1) キャプチャ後の前面復帰（独立した基準設定）。
-                             (2) 「プレビューをキャプチャに合わせる」＝プレビューグループの親トグル。
-                                 その子として「プレビュー取得後の前面復帰」を置き、(2)がOFFのときだけ有効化する。
-                             インデントは実際の追従関係（子は親に追従）に一致させる：(1)と(2)は同階層、
-                             (3)だけ(2)の子としてインデントする。 -->
-                        <CheckBox x:Name="ChkRestoreFocusOnCapture" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_RestoreFocusOnCapture_Label}" Margin="0,0,0,10"
-                                  ToolTip="{x:Static local:UiText.Settings_RestoreFocusOnCapture_ToolTip}"/>
-
-                        <CheckBox x:Name="ChkUnifyFocus" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_UnifyFocus_Label}" Margin="0,4,0,10"
-                                  ToolTip="{x:Static local:UiText.Settings_UnifyFocus_ToolTip}"/>
-
-                        <Grid HorizontalAlignment="Left">
-                            <CheckBox x:Name="ChkRestoreFocusOnPreview" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_RestoreFocusOnPreview_Label}" Margin="20,0,0,10"
-                                      IsEnabled="{Binding IsChecked, ElementName=ChkUnifyFocus, Converter={StaticResource InverseBoolConverter}}"
-                                      ToolTip="{x:Static local:UiText.Settings_RestoreFocusOnPreview_ToolTip}"/>
-                            <local:DisabledMask Target="{Binding ElementName=ChkRestoreFocusOnPreview}" ToolTip="{x:Static local:UiText.Settings_RestoreFocusOnPreview_ToolTip}"/>
-                        </Grid>
-
-                        <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                            <CheckBox x:Name="ChkPlayShutterSound" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_ShutterSound_Label}" VerticalAlignment="Center" Margin="0,0,15,0"/>
-                            <Grid>
-                                <StackPanel x:Name="PnlShutterVolume" Style="{StaticResource DimWhenDisabled}" Orientation="Horizontal"
-                                            IsEnabled="{Binding IsChecked, ElementName=ChkPlayShutterSound}">
-                                    <TextBlock Text="{x:Static local:UiText.Settings_ShutterVolume_Label}" VerticalAlignment="Center" Margin="0,0,5,0" Foreground="Gray"/>
-                                    <Slider x:Name="SldVolume" Width="100" Minimum="0" Maximum="100" Value="100" TickFrequency="10" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
-                                    <TextBlock Text="{Binding ElementName=SldVolume, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
-                                    <TextBlock Text="%" VerticalAlignment="Center"/>
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <TextBlock Text="{x:Static local:UiText.Settings_Section_File}" Style="{StaticResource SectionTitle}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_SaveFormat_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="CmbSaveFormat" Width="190"
+                                              ToolTip="{x:Static local:UiText.Settings_SaveFormat_ToolTip}">
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_SaveFormat_Jpeg}"/>
+                                        <ComboBoxItem Content="PNG"/>
+                                    </ComboBox>
                                 </StackPanel>
-                                <local:DisabledMask Target="{Binding ElementName=PnlShutterVolume}" ToolTip="{x:Static local:UiText.Settings_ShutterVolume_DisabledReason}"/>
-                            </Grid>
-                        </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_FileNameOrder_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="CmbFileNameOrder" Width="240"
+                                              ToolTip="{x:Static local:UiText.Settings_FileNameOrder_ToolTip}">
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_FileNameOrder_NameFirst}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_FileNameOrder_TimeFirst}"/>
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <CheckBox x:Name="ChkUseWindowTitleForFileName" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_UseWindowTitle_Label}" Margin="0,0,0,10"
+                                          ToolTip="{x:Static local:UiText.Settings_UseWindowTitle_ToolTip}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <TextBlock Text="{x:Static local:UiText.Settings_Section_Copy}" Style="{StaticResource SectionTitle}"/>
+                                <CheckBox x:Name="ChkAutoCopyClipboard" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_AutoCopy_Label}" Margin="0,0,0,10"/>
+
+                                <CheckBox x:Name="ChkCopyAsFileToo" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_CopyAsFile_Label}" Margin="0,0,0,10"
+                                          ToolTip="{x:Static local:UiText.Settings_CopyAsFile_ToolTip}"/>
+
+                                <!-- 選択肢の文言が長い（「最新のプレビューを取得してコピー」）ため、固定幅だと
+                                     見切れる。ラベルは Auto、コンボは残り幅いっぱい(*)に広げて見切れを防ぐ。 -->
+                                <Grid Margin="0,0,0,15">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{x:Static local:UiText.Settings_CopySource_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="CmbCopySource" Grid.Column="1" HorizontalAlignment="Stretch">
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_CopySource_LastSaved}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_CopySource_TempPreview}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_CopySource_FreshPreview}"/>
+                                    </ComboBox>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <TextBlock Text="{x:Static local:UiText.Settings_Section_CaptureAction}" Style="{StaticResource SectionTitle}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                    <CheckBox x:Name="ChkPlayShutterSound" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_ShutterSound_Label}" VerticalAlignment="Center" Margin="0,0,15,0"/>
+                                    <Grid>
+                                        <StackPanel x:Name="PnlShutterVolume" Style="{StaticResource DimWhenDisabled}" Orientation="Horizontal"
+                                                    IsEnabled="{Binding IsChecked, ElementName=ChkPlayShutterSound}">
+                                            <TextBlock Text="{x:Static local:UiText.Settings_ShutterVolume_Label}" VerticalAlignment="Center" Margin="0,0,5,0" Foreground="Gray"/>
+                                            <Slider x:Name="SldVolume" Width="100" Minimum="0" Maximum="100" Value="100" TickFrequency="10" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
+                                            <TextBlock Text="{Binding ElementName=SldVolume, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
+                                            <TextBlock Text="%" VerticalAlignment="Center"/>
+                                        </StackPanel>
+                                        <local:DisabledMask Target="{Binding ElementName=PnlShutterVolume}" ToolTip="{x:Static local:UiText.Settings_ShutterVolume_DisabledReason}"/>
+                                    </Grid>
+                                </StackPanel>
+
+                                <CheckBox x:Name="ChkResetSettingsOnWindowChange" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_ResetCutOnSwitch_Label}" Margin="0,0,0,10"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <TextBlock Text="{x:Static local:UiText.Settings_Section_Focus}" Style="{StaticResource SectionTitle}"/>
+                                <!-- フォーカス設定は2つの独立したトップレベル項目で構成する。
+                                     (1) キャプチャ後の前面復帰（独立した基準設定）。
+                                     (2) 「プレビューをキャプチャに合わせる」＝プレビューグループの親トグル。
+                                         その子として「プレビュー取得後の前面復帰」を置き、(2)がOFFのときだけ有効化する。
+                                     インデントは実際の追従関係（子は親に追従）に一致させる：(1)と(2)は同階層、
+                                     (3)だけ(2)の子としてインデントする。 -->
+                                <CheckBox x:Name="ChkRestoreFocusOnCapture" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_RestoreFocusOnCapture_Label}" Margin="0,0,0,10"
+                                          ToolTip="{x:Static local:UiText.Settings_RestoreFocusOnCapture_ToolTip}"/>
+
+                                <CheckBox x:Name="ChkUnifyFocus" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_UnifyFocus_Label}" Margin="0,4,0,10"
+                                          ToolTip="{x:Static local:UiText.Settings_UnifyFocus_ToolTip}"/>
+
+                                <Grid HorizontalAlignment="Left">
+                                    <CheckBox x:Name="ChkRestoreFocusOnPreview" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_RestoreFocusOnPreview_Label}" Margin="20,0,0,10"
+                                              IsEnabled="{Binding IsChecked, ElementName=ChkUnifyFocus, Converter={StaticResource InverseBoolConverter}}"
+                                              ToolTip="{x:Static local:UiText.Settings_RestoreFocusOnPreview_ToolTip}"/>
+                                    <local:DisabledMask Target="{Binding ElementName=ChkRestoreFocusOnPreview}" ToolTip="{x:Static local:UiText.Settings_RestoreFocusOnPreview_ToolTip}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -326,43 +346,53 @@
             <TabItem Header="{x:Static local:UiText.Settings_Tab_Appearance}" Style="{StaticResource ThemedTab}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,8,8,4">
                     <StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,15" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static local:UiText.Settings_Theme_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbTheme" Width="190">
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_Theme_System}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_Theme_Light}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_Theme_Dark}"/>
-                            </ComboBox>
-                        </StackPanel>
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <TextBlock Text="{x:Static local:UiText.Settings_Section_Look}" Style="{StaticResource SectionTitle}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,15" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_Theme_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="CmbTheme" Width="190">
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_Theme_System}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_Theme_Light}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_Theme_Dark}"/>
+                                    </ComboBox>
+                                </StackPanel>
 
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static local:UiText.Settings_VerticalPreviewSide_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbVerticalSide" Width="120">
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_VerticalPreviewSide_Right}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_VerticalPreviewSide_Left}"/>
-                            </ComboBox>
-                        </StackPanel>
+                                <TextBlock Text="{x:Static local:UiText.Settings_Icon_Label}" Margin="0,0,0,5"/>
+                                <Grid Margin="0,0,0,15">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="TxtIconPath" Grid.Column="0" VerticalContentAlignment="Center" Padding="5" IsReadOnly="True"/>
+                                    <Button Grid.Column="1" Content="{x:Static local:UiText.Common_Browse}" Margin="5,0,0,0" Padding="10,0" Click="BtnBrowseIcon_Click"/>
+                                    <Button Grid.Column="2" Content="{x:Static local:UiText.Settings_Icon_Clear}" Margin="5,0,0,0" Padding="10,0" Click="BtnClearIcon_Click"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
 
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,15" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static local:UiText.Settings_AutoSwitch_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbAutoSwitch" Width="200">
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_AutoSwitch_Off}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_AutoSwitch_Prompt}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_AutoSwitch_Force}"/>
-                            </ComboBox>
-                        </StackPanel>
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <TextBlock Text="{x:Static local:UiText.Settings_Section_Preview}" Style="{StaticResource SectionTitle}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_VerticalPreviewSide_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="CmbVerticalSide" Width="120">
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_VerticalPreviewSide_Right}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_VerticalPreviewSide_Left}"/>
+                                    </ComboBox>
+                                </StackPanel>
 
-                        <TextBlock Text="{x:Static local:UiText.Settings_Icon_Label}" Margin="0,0,0,5"/>
-                        <Grid Margin="0,0,0,15">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <TextBox x:Name="TxtIconPath" Grid.Column="0" VerticalContentAlignment="Center" Padding="5" IsReadOnly="True"/>
-                            <Button Grid.Column="1" Content="{x:Static local:UiText.Common_Browse}" Margin="5,0,0,0" Padding="10,0" Click="BtnBrowseIcon_Click"/>
-                            <Button Grid.Column="2" Content="{x:Static local:UiText.Settings_Icon_Clear}" Margin="5,0,0,0" Padding="10,0" Click="BtnClearIcon_Click"/>
-                        </Grid>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,15" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_AutoSwitch_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="CmbAutoSwitch" Width="200">
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_AutoSwitch_Off}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_AutoSwitch_Prompt}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_AutoSwitch_Force}"/>
+                                    </ComboBox>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -371,92 +401,102 @@
             <TabItem Header="{x:Static local:UiText.Settings_Tab_Overlay}" Style="{StaticResource ThemedTab}">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,8,8,4">
                     <StackPanel>
-                        <!-- オーバーレイ：画面の隅に出す小さなボタン。押すと SCtool を開き、乗せると撮影ボタンが出る -->
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static local:UiText.Settings_ShowMode_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbOverlayMode" Width="200" SelectionChanged="CmbOverlayMode_SelectionChanged"
-                                      ToolTip="{x:Static local:UiText.Settings_OverlayMode_ToolTip}">
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_ShowMode_Off}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_ShowMode_MinimizedOnly}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_ShowMode_Always}"/>
-                            </ComboBox>
-                        </StackPanel>
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <TextBlock Text="{x:Static local:UiText.Settings_Section_Placement}" Style="{StaticResource SectionTitle}"/>
+                                <!-- オーバーレイ：画面の隅に出す小さなボタン。押すと SCtool を開き、乗せると撮影ボタンが出る -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_ShowMode_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="CmbOverlayMode" Width="200" SelectionChanged="CmbOverlayMode_SelectionChanged"
+                                              ToolTip="{x:Static local:UiText.Settings_OverlayMode_ToolTip}">
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_ShowMode_Off}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_ShowMode_MinimizedOnly}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_ShowMode_Always}"/>
+                                    </ComboBox>
+                                </StackPanel>
 
-                        <!-- まず出すモニターを選び、その中での位置を決める -->
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static local:UiText.Settings_Monitor_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbOverlayMonitor" Width="250" DisplayMemberPath="DisplayName"
-                                      SelectionChanged="CmbOverlayMonitor_SelectionChanged"
-                                      ToolTip="{x:Static local:UiText.Settings_OverlayMonitor_ToolTip}"/>
-                        </StackPanel>
+                                <!-- まず出すモニターを選び、その中での位置を決める -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_Monitor_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="CmbOverlayMonitor" Width="250" DisplayMemberPath="DisplayName"
+                                              SelectionChanged="CmbOverlayMonitor_SelectionChanged"
+                                              ToolTip="{x:Static local:UiText.Settings_OverlayMonitor_ToolTip}"/>
+                                </StackPanel>
 
-                        <!-- 窓幅(440)に収まるよう、「カスタム位置を設定」はアイコンだけのボタンにする -->
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,15" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static local:UiText.Settings_Position_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbOverlayPosition" Width="130"
-                                      SelectionChanged="CmbOverlayPosition_SelectionChanged"
-                                      ToolTip="{x:Static local:UiText.Settings_OverlayPosition_ToolTip}">
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_Position_TopLeft}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_Position_TopCenter}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_Position_TopRight}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_Position_BottomLeft}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_Position_BottomRightDefault}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_Position_Custom}"/>
-                            </ComboBox>
-                            <Button x:Name="BtnPlaceOverlay" Margin="6,0,0,0" Width="36"
-                                    Height="{Binding ActualHeight, ElementName=CmbOverlayPosition}" Padding="0"
-                                    Click="BtnPlaceOverlay_Click" AutomationProperties.Name="{x:Static local:UiText.Settings_PlaceOverlay_Name}"
-                                    ToolTip="{x:Static local:UiText.Settings_PlaceOverlay_ToolTip}">
-                                <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE7C2;" FontSize="14"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Button>
-                        </StackPanel>
+                                <!-- 窓幅(440)に収まるよう、「カスタム位置を設定」はアイコンだけのボタンにする -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,15" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_Position_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="CmbOverlayPosition" Width="130"
+                                              SelectionChanged="CmbOverlayPosition_SelectionChanged"
+                                              ToolTip="{x:Static local:UiText.Settings_OverlayPosition_ToolTip}">
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_Position_TopLeft}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_Position_TopCenter}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_Position_TopRight}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_Position_BottomLeft}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_Position_BottomRightDefault}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_Position_Custom}"/>
+                                    </ComboBox>
+                                    <Button x:Name="BtnPlaceOverlay" Margin="6,0,0,0" Width="36"
+                                            Height="{Binding ActualHeight, ElementName=CmbOverlayPosition}" Padding="0"
+                                            Click="BtnPlaceOverlay_Click" AutomationProperties.Name="{x:Static local:UiText.Settings_PlaceOverlay_Name}"
+                                            ToolTip="{x:Static local:UiText.Settings_PlaceOverlay_ToolTip}">
+                                        <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE7C2;" FontSize="14"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Button>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
 
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static local:UiText.Settings_Transparency_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <!-- 上限は OverlayAppearanceLogic.MaxTransparency（コードで設定する） -->
-                            <Slider x:Name="SldOverlayTransparency" Width="140" Minimum="0" TickFrequency="5" IsSnapToTickEnabled="True"
-                                    VerticalAlignment="Center" ValueChanged="SldOverlayTransparency_ValueChanged"
-                                    ToolTip="{x:Static local:UiText.Settings_OverlayTransparency_ToolTip}"/>
-                            <TextBlock Text="{Binding ElementName=SldOverlayTransparency, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
-                            <TextBlock Text="%" VerticalAlignment="Center"/>
-                        </StackPanel>
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <TextBlock Text="{x:Static local:UiText.Settings_Section_Style}" Style="{StaticResource SectionTitle}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_Transparency_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <!-- 上限は OverlayAppearanceLogic.MaxTransparency（コードで設定する） -->
+                                    <Slider x:Name="SldOverlayTransparency" Width="140" Minimum="0" TickFrequency="5" IsSnapToTickEnabled="True"
+                                            VerticalAlignment="Center" ValueChanged="SldOverlayTransparency_ValueChanged"
+                                            ToolTip="{x:Static local:UiText.Settings_OverlayTransparency_ToolTip}"/>
+                                    <TextBlock Text="{Binding ElementName=SldOverlayTransparency, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
+                                    <TextBlock Text="%" VerticalAlignment="Center"/>
+                                </StackPanel>
 
-                        <!-- 色は見本つきの選択肢から選ぶ。右のボタン（または「カスタム」）で自由に選べる -->
-                        <Grid Margin="0,0,0,15">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="Auto"/>
-                                <ColumnDefinition Width="Auto"/>
-                            </Grid.ColumnDefinitions>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="10"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
+                                <!-- 色は見本つきの選択肢から選ぶ。右のボタン（または「カスタム」）で自由に選べる -->
+                                <Grid Margin="0,0,0,15">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="10"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
 
-                            <TextBlock Grid.Row="0" Text="{x:Static local:UiText.Settings_OverlayIconColor_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbOverlayIconColor" Grid.Row="0" Grid.Column="1" Width="170"
-                                      ItemTemplate="{StaticResource ColorChoiceTemplate}"
-                                      ToolTip="{x:Static local:UiText.Settings_OverlayIconColor_ToolTip}"/>
-                            <Button x:Name="BtnOverlayIconColor" Grid.Row="0" Grid.Column="2" Margin="6,0,0,0" Width="36" Padding="0"
-                                    Height="{Binding ActualHeight, ElementName=CmbOverlayIconColor}"
-                                    AutomationProperties.Name="{x:Static local:UiText.Settings_OverlayIconColor_PickName}" ToolTip="{x:Static local:UiText.Settings_PickColor_ToolTip}">
-                                <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE790;" FontSize="14"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Button>
+                                    <TextBlock Grid.Row="0" Text="{x:Static local:UiText.Settings_OverlayIconColor_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="CmbOverlayIconColor" Grid.Row="0" Grid.Column="1" Width="170"
+                                              ItemTemplate="{StaticResource ColorChoiceTemplate}"
+                                              ToolTip="{x:Static local:UiText.Settings_OverlayIconColor_ToolTip}"/>
+                                    <Button x:Name="BtnOverlayIconColor" Grid.Row="0" Grid.Column="2" Margin="6,0,0,0" Width="36" Padding="0"
+                                            Height="{Binding ActualHeight, ElementName=CmbOverlayIconColor}"
+                                            AutomationProperties.Name="{x:Static local:UiText.Settings_OverlayIconColor_PickName}" ToolTip="{x:Static local:UiText.Settings_PickColor_ToolTip}">
+                                        <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE790;" FontSize="14"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Button>
 
-                            <TextBlock Grid.Row="2" Text="{x:Static local:UiText.Settings_OverlayBackColor_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbOverlayBackColor" Grid.Row="2" Grid.Column="1" Width="170"
-                                      ItemTemplate="{StaticResource ColorChoiceTemplate}"
-                                      ToolTip="{x:Static local:UiText.Settings_OverlayBackColor_ToolTip}"/>
-                            <Button x:Name="BtnOverlayBackColor" Grid.Row="2" Grid.Column="2" Margin="6,0,0,0" Width="36" Padding="0"
-                                    Height="{Binding ActualHeight, ElementName=CmbOverlayBackColor}"
-                                    AutomationProperties.Name="{x:Static local:UiText.Settings_OverlayBackColor_PickName}" ToolTip="{x:Static local:UiText.Settings_PickColor_ToolTip}">
-                                <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE790;" FontSize="14"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Button>
-                        </Grid>
+                                    <TextBlock Grid.Row="2" Text="{x:Static local:UiText.Settings_OverlayBackColor_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="CmbOverlayBackColor" Grid.Row="2" Grid.Column="1" Width="170"
+                                              ItemTemplate="{StaticResource ColorChoiceTemplate}"
+                                              ToolTip="{x:Static local:UiText.Settings_OverlayBackColor_ToolTip}"/>
+                                    <Button x:Name="BtnOverlayBackColor" Grid.Row="2" Grid.Column="2" Margin="6,0,0,0" Width="36" Padding="0"
+                                            Height="{Binding ActualHeight, ElementName=CmbOverlayBackColor}"
+                                            AutomationProperties.Name="{x:Static local:UiText.Settings_OverlayBackColor_PickName}" ToolTip="{x:Static local:UiText.Settings_PickColor_ToolTip}">
+                                        <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE790;" FontSize="14"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Button>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>
@@ -470,130 +510,147 @@
                         ToolTip="{x:Static local:UiText.Settings_PreviewToast_ToolTip}"/>
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="4,8,8,4">
                     <StackPanel>
-                        <!-- 撮影後のプレビュー通知：撮った画像を画面の端に一時的に出す（Windows の通知のような小さなカード） -->
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static local:UiText.Settings_ShowMode_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbToastMode" Width="200"
-                                      ToolTip="{x:Static local:UiText.Settings_ToastMode_ToolTip}">
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_ShowMode_Off}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_ShowMode_MinimizedOnly}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_ShowMode_Always}"/>
-                            </ComboBox>
-                        </StackPanel>
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <TextBlock Text="{x:Static local:UiText.Settings_Section_Placement}" Style="{StaticResource SectionTitle}"/>
+                                <!-- 撮影後のプレビュー通知：撮った画像を画面の端に一時的に出す（Windows の通知のような小さなカード） -->
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_ShowMode_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="CmbToastMode" Width="200"
+                                              ToolTip="{x:Static local:UiText.Settings_ToastMode_ToolTip}">
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_ShowMode_Off}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_ShowMode_MinimizedOnly}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_ShowMode_Always}"/>
+                                    </ComboBox>
+                                </StackPanel>
 
-                        <CheckBox x:Name="ChkToastPopout" Style="{StaticResource ToggleSwitch}" Margin="0,0,0,10"
-                                  Content="{x:Static local:UiText.Settings_ToastWhenPoppedOut_Label}"
-                                  ToolTip="{x:Static local:UiText.Settings_ToastWhenPoppedOut_ToolTip}"/>
+                                <CheckBox x:Name="ChkToastPopout" Style="{StaticResource ToggleSwitch}" Margin="0,0,0,10"
+                                          Content="{x:Static local:UiText.Settings_ToastWhenPoppedOut_Label}"
+                                          ToolTip="{x:Static local:UiText.Settings_ToastWhenPoppedOut_ToolTip}"/>
 
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static local:UiText.Settings_Monitor_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbToastMonitor" Width="250" SelectionChanged="ToastDetailsNote_Changed"
-                                      ToolTip="{x:Static local:UiText.Settings_ToastMonitor_ToolTip}"/>
-                        </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_Monitor_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="CmbToastMonitor" Width="250" SelectionChanged="ToastDetailsNote_Changed"
+                                              ToolTip="{x:Static local:UiText.Settings_ToastMonitor_ToolTip}"/>
+                                </StackPanel>
 
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static local:UiText.Settings_Position_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbToastPosition" Width="130" SelectionChanged="CmbToastPosition_SelectionChanged"
-                                      ToolTip="{x:Static local:UiText.Settings_ToastPosition_ToolTip}">
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_Position_TopLeft}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_Position_TopCenter}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_Position_TopRight}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_Position_BottomLeft}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_Position_BottomCenter}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_Position_BottomRightDefault}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_Position_Custom}"/>
-                            </ComboBox>
-                            <Button x:Name="BtnPlaceToast" Margin="6,0,0,0" Width="36"
-                                    Height="{Binding ActualHeight, ElementName=CmbToastPosition}" Padding="0"
-                                    Click="BtnPlaceToast_Click" AutomationProperties.Name="{x:Static local:UiText.Settings_PlaceToast_Name}"
-                                    ToolTip="{x:Static local:UiText.Settings_PlaceToast_ToolTip}">
-                                <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE7C2;" FontSize="14"
-                                           HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Button>
-                        </StackPanel>
-
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static local:UiText.Settings_ToastSize_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <Slider x:Name="SldToastSize" Width="140" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
-                                    ValueChanged="ToastDetailsNote_Changed"
-                                    ToolTip="{x:Static local:UiText.Settings_ToastSize_ToolTip}"/>
-                            <TextBlock Text="{Binding ElementName=SldToastSize, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
-                            <TextBlock Text="%" VerticalAlignment="Center"/>
-                        </StackPanel>
-
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static local:UiText.Settings_Transparency_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <Slider x:Name="SldToastTransparency" Width="140" Minimum="0" TickFrequency="5" IsSnapToTickEnabled="True" VerticalAlignment="Center"
-                                    ToolTip="{x:Static local:UiText.Settings_ToastTransparency_ToolTip}"/>
-                            <TextBlock Text="{Binding ElementName=SldToastTransparency, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
-                            <TextBlock Text="%" VerticalAlignment="Center"/>
-                        </StackPanel>
-
-                        <CheckBox x:Name="ChkToastDetails" Style="{StaticResource ToggleSwitch}" Margin="0,0,0,10"
-                                  Content="{x:Static local:UiText.Settings_ToastDetails_Label}"
-                                  Checked="ToastDetailsNote_Changed" Unchecked="ToastDetailsNote_Changed"
-                                  ToolTip="{x:Static local:UiText.Settings_ToastDetails_ToolTip}"/>
-                        <!-- 詳細がオンでも、小さくて出さないときに知らせる -->
-                        <TextBlock x:Name="TxtToastDetailsNote" TextWrapping="Wrap" Margin="0,-4,0,10" Visibility="Collapsed"
-                                   Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
-
-                        <CheckBox x:Name="ChkToastBorder" Style="{StaticResource ToggleSwitch}" Margin="0,0,0,10"
-                                  Content="{x:Static local:UiText.Settings_ToastBorder_Label}"
-                                  ToolTip="{x:Static local:UiText.Settings_ToastBorder_ToolTip}"/>
-                        <Grid HorizontalAlignment="Left">
-                            <StackPanel x:Name="PnlToastBorderWidth" Style="{StaticResource DimWhenDisabled}" Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center"
-                                        IsEnabled="{Binding IsChecked, ElementName=ChkToastBorder}">
-                                <TextBlock Text="{x:Static local:UiText.Settings_ToastBorderWidth_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                                <Slider x:Name="SldToastBorderWidth" Width="140" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
-                                <TextBlock Text="{Binding ElementName=SldToastBorderWidth, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
-                                <TextBlock Text="px" VerticalAlignment="Center"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_Position_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="CmbToastPosition" Width="130" SelectionChanged="CmbToastPosition_SelectionChanged"
+                                              ToolTip="{x:Static local:UiText.Settings_ToastPosition_ToolTip}">
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_Position_TopLeft}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_Position_TopCenter}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_Position_TopRight}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_Position_BottomLeft}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_Position_BottomCenter}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_Position_BottomRightDefault}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_Position_Custom}"/>
+                                    </ComboBox>
+                                    <Button x:Name="BtnPlaceToast" Margin="6,0,0,0" Width="36"
+                                            Height="{Binding ActualHeight, ElementName=CmbToastPosition}" Padding="0"
+                                            Click="BtnPlaceToast_Click" AutomationProperties.Name="{x:Static local:UiText.Settings_PlaceToast_Name}"
+                                            ToolTip="{x:Static local:UiText.Settings_PlaceToast_ToolTip}">
+                                        <TextBlock FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" Text="&#xE7C2;" FontSize="14"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Button>
+                                </StackPanel>
                             </StackPanel>
-                            <local:DisabledMask Target="{Binding ElementName=PnlToastBorderWidth}" ToolTip="{x:Static local:UiText.Common_ToastBorderOff_DisabledReason}"/>
-                        </Grid>
+                        </Border>
 
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static local:UiText.Settings_ToastOverlap_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbToastOverlap" Width="220"
-                                      ToolTip="{x:Static local:UiText.Settings_ToastOverlap_ToolTip}">
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_ToastOverlap_Avoid}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_ToastOverlap_Overlap}"/>
-                            </ComboBox>
-                        </StackPanel>
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <TextBlock Text="{x:Static local:UiText.Settings_Section_Style}" Style="{StaticResource SectionTitle}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_ToastSize_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <Slider x:Name="SldToastSize" Width="140" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                                            ValueChanged="ToastDetailsNote_Changed"
+                                            ToolTip="{x:Static local:UiText.Settings_ToastSize_ToolTip}"/>
+                                    <TextBlock Text="{Binding ElementName=SldToastSize, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
+                                    <TextBlock Text="%" VerticalAlignment="Center"/>
+                                </StackPanel>
 
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static local:UiText.Settings_ToastAnimation_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbToastAnimation" Width="160"
-                                      ToolTip="{x:Static local:UiText.Settings_ToastAnimation_ToolTip}">
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_ToastAnimation_Slide}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_ToastAnimation_Fade}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Common_ToastAnimation_None}"/>
-                            </ComboBox>
-                        </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_Transparency_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <Slider x:Name="SldToastTransparency" Width="140" Minimum="0" TickFrequency="5" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                                            ToolTip="{x:Static local:UiText.Settings_ToastTransparency_ToolTip}"/>
+                                    <TextBlock Text="{Binding ElementName=SldToastTransparency, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
+                                    <TextBlock Text="%" VerticalAlignment="Center"/>
+                                </StackPanel>
 
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static local:UiText.Settings_ToastDuration_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <Slider x:Name="SldToastDuration" Width="140" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
-                                    ToolTip="{x:Static local:UiText.Settings_ToastDuration_ToolTip}"/>
-                            <TextBlock Text="{Binding ElementName=SldToastDuration, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
-                            <TextBlock Text="{x:Static local:UiText.Settings_Seconds_Unit}" VerticalAlignment="Center"/>
-                        </StackPanel>
+                                <CheckBox x:Name="ChkToastDetails" Style="{StaticResource ToggleSwitch}" Margin="0,0,0,10"
+                                          Content="{x:Static local:UiText.Settings_ToastDetails_Label}"
+                                          Checked="ToastDetailsNote_Changed" Unchecked="ToastDetailsNote_Changed"
+                                          ToolTip="{x:Static local:UiText.Settings_ToastDetails_ToolTip}"/>
 
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static local:UiText.Settings_ToastBurst_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbToastBurst" Width="200">
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_ToastBurst_Replace}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_ToastBurst_Stack}"/>
-                            </ComboBox>
-                        </StackPanel>
+                                <!-- 詳細がオンでも、小さくて出さないときに知らせる -->
+                                <TextBlock x:Name="TxtToastDetailsNote" TextWrapping="Wrap" Margin="0,-4,0,10" Visibility="Collapsed"
+                                           Foreground="{DynamicResource TextFillColorSecondaryBrush}"/>
 
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,15" VerticalAlignment="Center">
-                            <TextBlock Text="{x:Static local:UiText.Settings_ToastClick_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                            <ComboBox x:Name="CmbToastClick" Width="160">
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_ToastClick_OpenImage}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_ToastClick_OpenFolder}"/>
-                                <ComboBoxItem Content="{x:Static local:UiText.Settings_ToastClick_None}"/>
-                            </ComboBox>
-                        </StackPanel>
+                                <CheckBox x:Name="ChkToastBorder" Style="{StaticResource ToggleSwitch}" Margin="0,0,0,10"
+                                          Content="{x:Static local:UiText.Settings_ToastBorder_Label}"
+                                          ToolTip="{x:Static local:UiText.Settings_ToastBorder_ToolTip}"/>
+
+                                <Grid HorizontalAlignment="Left">
+                                    <StackPanel x:Name="PnlToastBorderWidth" Style="{StaticResource DimWhenDisabled}" Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center"
+                                                IsEnabled="{Binding IsChecked, ElementName=ChkToastBorder}">
+                                        <TextBlock Text="{x:Static local:UiText.Settings_ToastBorderWidth_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                        <Slider x:Name="SldToastBorderWidth" Width="140" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding ElementName=SldToastBorderWidth, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
+                                        <TextBlock Text="px" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <local:DisabledMask Target="{Binding ElementName=PnlToastBorderWidth}" ToolTip="{x:Static local:UiText.Common_ToastBorderOff_DisabledReason}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource SectionCard}">
+                            <StackPanel>
+                                <TextBlock Text="{x:Static local:UiText.Settings_Section_Motion}" Style="{StaticResource SectionTitle}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_ToastOverlap_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="CmbToastOverlap" Width="220"
+                                              ToolTip="{x:Static local:UiText.Settings_ToastOverlap_ToolTip}">
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_ToastOverlap_Avoid}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_ToastOverlap_Overlap}"/>
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_ToastAnimation_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="CmbToastAnimation" Width="160"
+                                              ToolTip="{x:Static local:UiText.Settings_ToastAnimation_ToolTip}">
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_ToastAnimation_Slide}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_ToastAnimation_Fade}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Common_ToastAnimation_None}"/>
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_ToastDuration_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <Slider x:Name="SldToastDuration" Width="140" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center"
+                                            ToolTip="{x:Static local:UiText.Settings_ToastDuration_ToolTip}"/>
+                                    <TextBlock Text="{Binding ElementName=SldToastDuration, Path=Value}" VerticalAlignment="Center" Margin="5,0,0,0" Width="25" TextAlignment="Right"/>
+                                    <TextBlock Text="{x:Static local:UiText.Settings_Seconds_Unit}" VerticalAlignment="Center"/>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,10" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_ToastBurst_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="CmbToastBurst" Width="200">
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_ToastBurst_Replace}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_ToastBurst_Stack}"/>
+                                    </ComboBox>
+                                </StackPanel>
+
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,15" VerticalAlignment="Center">
+                                    <TextBlock Text="{x:Static local:UiText.Settings_ToastClick_Label}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <ComboBox x:Name="CmbToastClick" Width="160">
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_ToastClick_OpenImage}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_ToastClick_OpenFolder}"/>
+                                        <ComboBoxItem Content="{x:Static local:UiText.Settings_ToastClick_None}"/>
+                                    </ComboBox>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
                 </DockPanel>
