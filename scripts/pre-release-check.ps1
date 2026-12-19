@@ -30,6 +30,16 @@ if ($Tag) {
     if (-not (Test-Path -LiteralPath $note)) { $problems += "$note がありません" }
     elseif ([string]::IsNullOrWhiteSpace([IO.File]::ReadAllText((Join-Path $root $note)))) { $problems += "$note が空です" }
     Write-Check 'リリースノート' $problems
+
+    # README は変えなくてよいリリースも多いので、失敗にはせず、見直しを促すだけにする。
+    # CI ではタグの履歴を取得していないので、前回のタグが見つからなければ何もしない。
+    $previous = @(& git tag --list 'v*' --sort=-creatordate | Where-Object { $_ -ne $Tag -and $_ -notlike '*-*' })[0]
+    if ($previous) {
+        & git diff --quiet $previous -- README.md
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host "[確認] README は $previous から変わっていません。機能やインストール手順の説明が今のままでよいか見直してください"
+        }
+    }
 }
 
 # ===== 秘密情報・個人設定の混入 =====
