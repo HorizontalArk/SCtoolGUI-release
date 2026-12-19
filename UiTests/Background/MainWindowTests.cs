@@ -9,8 +9,6 @@ namespace SCtoolGui.UiTests.Background;
 
 public class MainWindowTests
 {
-    private const string TargetTitle = "SCtool テスト用ウィンドウ";
-
     [DllImport("user32.dll")]
     private static extern bool IsWindowEnabled(IntPtr hWnd);
 
@@ -20,6 +18,18 @@ public class MainWindowTests
         var main = Ui.OpenMain();
         Assert.Empty(main.CmbWindows.Items);
         Assert.Null(main.CmbWindows.SelectedItem);
+    });
+
+    [Fact]
+    public void 使い捨ての対象ウィンドウは表示が済んだ合図を出す() => HiddenDesktop.Run(() =>
+    {
+        // 画面を使うテストは、この合図を待って始める
+        bool rendered = false;
+        var window = TargetWindow.Create();
+        window.ContentRendered += (_, _) => rendered = true;
+        window.Show();
+        HiddenDesktop.Settle();
+        Assert.True(rendered);
     });
 
     [Fact]
@@ -120,9 +130,9 @@ public class MainWindowTests
     /// <summary>使い捨てのウィンドウを作り、それを対象に選んだ本体を開く。</summary>
     private static MainWindow OpenMainWithTarget()
     {
-        new Window { Title = TargetTitle, Width = 400, Height = 300, WindowState = WindowState.Normal }.Show();
+        TargetWindow.Create().Show();
         var main = Ui.OpenMain();
-        main.CmbWindows.SelectedItem = main.CmbWindows.Items.Cast<WindowItem>().Single(i => i.Title == TargetTitle);
+        main.CmbWindows.SelectedItem = main.CmbWindows.Items.Cast<WindowItem>().Single(i => i.Title == TargetWindow.Title);
         HiddenDesktop.Settle();
         return main;
     }

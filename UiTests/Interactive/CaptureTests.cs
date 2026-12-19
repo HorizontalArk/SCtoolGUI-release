@@ -71,8 +71,8 @@ public class CaptureTests
             BitmapCreateOptions.None, BitmapCacheOption.OnLoad), PixelFormats.Bgra32, null, 0);
         byte[] pixel = new byte[4];
         image.CopyPixels(new System.Windows.Int32Rect(image.PixelWidth / 2, image.PixelHeight / 2, 1, 1), pixel, 4, 0);
-        Assert.InRange(pixel[2], RealApp.TargetColor.R - tolerance, RealApp.TargetColor.R + tolerance);
-        Assert.InRange(pixel[1], RealApp.TargetColor.G - tolerance, RealApp.TargetColor.G + tolerance);
-        Assert.InRange(pixel[0], RealApp.TargetColor.B - tolerance, RealApp.TargetColor.B + tolerance);
+        Assert.InRange(pixel[2], TargetWindow.Color.R - tolerance, TargetWindow.Color.R + tolerance);
+        Assert.InRange(pixel[1], TargetWindow.Color.G - tolerance, TargetWindow.Color.G + tolerance);
+        Assert.InRange(pixel[0], TargetWindow.Color.B - tolerance, TargetWindow.Color.B + tolerance);
     }
 }

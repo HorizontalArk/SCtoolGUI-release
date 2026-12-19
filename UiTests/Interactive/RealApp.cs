@@ -1,8 +1,7 @@
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Windows;
+using System.Text;
 using System.Windows.Automation;
-using System.Windows.Media;
 using System.Windows.Threading;
 
 namespace SCtoolGui.UiTests.Interactive;
@@ -13,8 +12,6 @@ namespace SCtoolGui.UiTests.Interactive;
 /// </summary>
 internal sealed class RealApp : IDisposable
 {
-    public static readonly Color TargetColor = Color.FromRgb(200, 30, 160);
-    private const string TargetTitle = "SCtool テスト用ウィンドウ";
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
     private const ushort Ctrl = 0x11, Shift = 0x10, Alt = 0x12, F24 = 0x87;
@@ -24,6 +21,20 @@ internal sealed class RealApp : IDisposable
 
     [DllImport("user32.dll")]
     private static extern bool SetForegroundWindow(IntPtr hWnd);
+
+    private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern bool EnumWindows(EnumWindowsProc callback, IntPtr lParam);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+
+    [DllImport("user32.dll")]
+    private static extern bool IsWindowVisible(IntPtr hWnd);
+
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+    private static extern int GetWindowText(IntPtr hWnd, StringBuilder text, int maxCount);
 
     private readonly IntPtr _previousForeground = GetForegroundWindow();
     private readonly Input.Point _previousCursor;
@@ -41,9 +52,9 @@ internal sealed class RealApp : IDisposable
         {
             TestData.Save(s =>
             {
-                var target = TargetRegistry.GetOrAdd(s.Targets, Environment.ProcessPath!, TargetTitle);
+                var target = TargetRegistry.GetOrAdd(s.Targets, Environment.ProcessPath!, TargetWindow.Title);
                 s.LastSelectedTargetKey = target.Key;
-                s.LastSelectedWindow = TargetTitle;
+                s.LastSelectedWindow = TargetWindow.Title;
                 s.PreviewToastMode = PreviewToastMode.Off;
             });
             _process = Process.Start(Path.Combine(AppContext.BaseDirectory, "SCtoolGui.exe"));
@@ -58,10 +69,24 @@ internal sealed class RealApp : IDisposable
     public static string[] Images => Directory.GetFiles(TestData.SaveDirectory);
 
     public AutomationElement WaitWindow(string title)
-        => Wait(() => AutomationElement.RootElement.FindFirst(TreeScope.Children | TreeScope.Descendants, new AndCondition(
-            new PropertyCondition(AutomationElement.ProcessIdProperty, _process.Id),
-            new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Window),
-            new PropertyCondition(AutomationElement.NameProperty, title))), "ウィンドウ " + title);
+        => Wait(() => FindWindow(title) is { } handle && handle != IntPtr.Zero ? AutomationElement.FromHandle(handle) : null, "ウィンドウ " + title);
+
+    /// <summary>テスト用の SCtool が出しているウィンドウだけから探す（画面全体を探すと、ほかのアプリの数だけ遅くなる）。</summary>
+    private IntPtr? FindWindow(string title)
+    {
+        IntPtr found = IntPtr.Zero;
+        EnumWindows((handle, _) =>
+        {
+            GetWindowThreadProcessId(handle, out uint pid);
+            if (pid != _process.Id || !IsWindowVisible(handle)) return true;
+            var text = new StringBuilder(256);
+            GetWindowText(handle, text, text.Capacity);
+            if (text.ToString() != title) return true;
+            found = handle;
+            return false;
+        }, IntPtr.Zero);
+        return found;
+    }
 
     public static void Invoke(AutomationElement window, string automationId)
     {
@@ -97,11 +122,7 @@ internal sealed class RealApp : IDisposable
         using var ready = new ManualResetEventSlim();
         var thread = new Thread(() =>
         {
-            var window = new Window
-            {
-                Title = TargetTitle, Left = 200, Top = 200, Width = 480, Height = 360,
-                Background = new SolidColorBrush(TargetColor),
-            };
+            var window = TargetWindow.Create();
             window.ContentRendered += (_, _) => ready.Set();
             window.Show();
             dispatcher = Dispatcher.CurrentDispatcher;
