@@ -264,4 +264,10 @@
   <!-- OverlayPlacementWindow.xaml -->
   <data name="OverlayPlacement_Title" xml:space="preserve"><value>オーバーレイの配置</value></data>
   <data name="OverlayPlacement_Instruction" xml:space="preserve"><value>オーバーレイをドラッグして置き場所を決めてください</value></data>
+
+  <!-- OverlayAspectDialog.xaml -->
+  <data name="OverlayAspect_Title" xml:space="preserve"><value>オーバーレイの位置</value></data>
+  <data name="OverlayAspect_Changed_Message" xml:space="preserve"><value>モニターの縦横比が変わりました</value></data>
+  <data name="OverlayAspect_PlaceAgain_Button" xml:space="preserve"><value>カスタム位置を設定し直す</value></data>
+  <data name="OverlayAspect_KeepDefault_Button" xml:space="preserve"><value>右下のままにする</value></data>
 </root>
