@@ -260,4 +260,8 @@
   <data name="Popout_Title" xml:space="preserve"><value>SCtool プレビュー</value></data>
   <data name="Popout_ShowToolbar_ToolTip" xml:space="preserve"><value>ボタンを表示</value></data>
   <data name="Popout_HideToolbar_ToolTip" xml:space="preserve"><value>ボタンを隠す（プレビューのみ表示）</value></data>
+
+  <!-- OverlayPlacementWindow.xaml -->
+  <data name="OverlayPlacement_Title" xml:space="preserve"><value>オーバーレイの配置</value></data>
+  <data name="OverlayPlacement_Instruction" xml:space="preserve"><value>オーバーレイをドラッグして置き場所を決めてください</value></data>
 </root>
