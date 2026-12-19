@@ -1,0 +1,29 @@
+<Window x:Class="SCtoolGui.MessageDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Width="460" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
+    <Grid Margin="20,18,20,16">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="TxtIcon" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="24"
+                   Margin="0,0,14,0" VerticalAlignment="Top"/>
+        <TextBlock x:Name="TxtMessage" Grid.Column="1" TextWrapping="Wrap" LineHeight="21" VerticalAlignment="Center"
+                   Foreground="{DynamicResource TextFillColorPrimaryBrush}"/>
+
+        <!-- IsDefault は付けない（DeleteConfirmWindow と同じ理由）。Enter はフォーカスのあるボタンを押す -->
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,18,0,0" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button x:Name="BtnYes" MinWidth="90" Padding="12,6" Margin="0,0,8,0" Click="BtnYes_Click"/>
+            <Button x:Name="BtnNo" MinWidth="90" Padding="12,6" IsCancel="True"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -63,6 +63,16 @@ foreach ($f in $files | Where-Object { $_ -like '*.cs' }) {
 }
 Write-Check '理由の書かれていない空の catch' $problems
 
+# ===== テーマに従わない標準ダイアログ =====
+# 起動エラーの表示（App.xaml.cs）だけは、画面を準備できないことがあるので例外とする。
+$problems = @()
+foreach ($f in $files | Where-Object { $_ -like '*.cs' -and $_ -ne 'Views/App/App.xaml.cs' }) {
+    $path = Join-Path $root $f
+    if (-not (Test-Path -LiteralPath $path)) { continue }
+    if ([IO.File]::ReadAllText($path) -match '\bMessageBox\.Show\(') { $problems += "${f}: MessageDialog を使ってください" }
+}
+Write-Check '標準ダイアログの直接使用' $problems
+
 # ===== 依存パッケージの既知の脆弱性 =====
 # dotnet list は脆弱性があっても終了コード 0 を返すため、JSON の中身で判定する。
 $problems = @()

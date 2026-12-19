@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="登録名の変更" Height="200" Width="420"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        ShowInTaskbar="False" Background="#F3F3F3">
+        ShowInTaskbar="False" Background="{DynamicResource CardBackgroundFillColorDefaultBrush}">
     <Grid Margin="15">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -12,7 +12,7 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <TextBlock Grid.Row="0" TextWrapping="Wrap" Foreground="#444"
+        <TextBlock Grid.Row="0" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
                    Text="一覧の表示と保存フォルダ名に使う登録名です。アプリ側でウィンドウ名が変わっても、この名前は変わりません。"/>
 
         <!-- MaxLength は FileNameUtil.MaxLength と揃える -->
@@ -20,7 +20,7 @@
                  VerticalContentAlignment="Center" FontSize="14" MaxLength="80"
                  KeyDown="TxtName_KeyDown"/>
 
-        <TextBlock x:Name="TxtError" Grid.Row="2" Margin="0,6,0,0" Foreground="#C00000"
+        <TextBlock x:Name="TxtError" Grid.Row="2" Margin="0,6,0,0" Foreground="{DynamicResource SystemFillColorCriticalBrush}"
                    Visibility="Collapsed" TextWrapping="Wrap"/>
 
         <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom">

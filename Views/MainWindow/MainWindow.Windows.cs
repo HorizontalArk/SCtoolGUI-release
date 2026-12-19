@@ -104,14 +104,13 @@ namespace SCtoolGui
         private static bool NeedsElevationFor(IntPtr handle)
             => !ProcessElevation.IsCurrentProcessElevated() && ProcessElevation.IsWindowProcessElevated(handle);
 
-        /// <param name="ifNo">「いいえ」を選んだときにどうなるか。</param>
-        private static bool AskRestartAsAdminFor(string title, string ifNo)
-            => MessageBox.Show(
+        /// <param name="noLabel">断るボタンの文言。断ったときにどうなるかを書く。</param>
+        private bool AskRestartAsAdminFor(string title, string noLabel)
+            => MessageDialog.Confirm(this, "管理者権限が必要です",
                 $"[{title}] は管理者権限で動作しています。\n" +
                 "最前面固定などを使うには、SCtool を管理者として再起動する必要があります。\n\n" +
-                "管理者として再起動しますか？\n" + ifNo,
-                "管理者権限が必要です",
-                MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes;
+                "管理者として再起動しますか？",
+                "管理者として再起動", noLabel);
 
         /// <summary>
         /// 起動時：前回から引き継いだ対象が管理者で動いていれば、昇格するか確認する。断られたら対象の指定を外す。
@@ -127,7 +126,7 @@ namespace SCtoolGui
             _elevationCheckedHandle = window.Handle;
 
             if (!NeedsElevationFor(window.Handle)) return;
-            if (AskRestartAsAdminFor(window.Title, "（「いいえ」を選ぶと、対象の指定を外します）") && TryRestartAsAdmin()) return;
+            if (AskRestartAsAdminFor(window.Title, "対象を外して続ける") && TryRestartAsAdmin()) return;
             ClearTarget();
         }
 
@@ -167,7 +166,7 @@ namespace SCtoolGui
         /// </summary>
         private bool ConfirmAndElevateForTarget(WindowItem selected, SelectionChangedEventArgs e)
         {
-            if (AskRestartAsAdminFor(selected.Title, "（「いいえ」を選ぶと、元の対象に戻します）"))
+            if (AskRestartAsAdminFor(selected.Title, "元の対象に戻す"))
             {
                 // 昇格後にも同じ対象を復元できるよう、先に登録・保存してから再起動する。
                 var t = TargetRegistry.GetOrAdd(
@@ -263,10 +262,9 @@ namespace SCtoolGui
             _autoSwitchPromptedTargets.Add(target.Key);
 
             string dir = imageMode == PreviewMode.Vertical ? "縦向き" : "横向き";
-            var ask = MessageBox.Show(
-                $"この画像は{dir}です。プレビューを{dir}に切り替えますか？",
-                "プレビューの向き", MessageBoxButton.YesNo, MessageBoxImage.Question);
-            if (ask == MessageBoxResult.Yes) SwitchOrientationTo(imageMode);
+            if (MessageDialog.Confirm(this, "プレビューの向き",
+                    $"この画像は{dir}です。プレビューを{dir}に切り替えますか？", "切り替える", "そのまま"))
+                SwitchOrientationTo(imageMode);
         }
 
         /// <summary>指定モードへ切替（手動切替と同じくサイズ保存→適用→設定保存）。</summary>
@@ -487,11 +485,10 @@ namespace SCtoolGui
 
             if (plan.Action == FolderRenameAction.Move)
             {
-                var ask = MessageBox.Show(
-                    $"既存の画像フォルダ「{oldName}」を新しい名前「{newName}」に移動しますか？\n" +
-                    "「いいえ」を選ぶと、以後は新しい名前のフォルダに保存されます（旧フォルダは残ります）。",
-                    "画像フォルダの移動", MessageBoxButton.YesNo, MessageBoxImage.Question);
-                if (ask == MessageBoxResult.Yes)
+                if (MessageDialog.Confirm(this, "画像フォルダの移動",
+                        $"既存の画像フォルダ「{oldName}」を新しい名前「{newName}」に移動しますか？\n" +
+                        "移動しない場合も、以後は新しい名前のフォルダに保存されます（旧フォルダは残ります）。",
+                        "移動する", "移動しない"))
                 {
                     try
                     {
