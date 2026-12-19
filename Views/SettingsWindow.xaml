@@ -176,8 +176,8 @@
 
                         <CheckBox x:Name="ChkAutoCopyClipboard" Style="{StaticResource ToggleSwitch}" Content="キャプチャ時に画像をクリップボードに自動コピーする" Margin="0,0,0,10"/>
 
-                        <CheckBox x:Name="ChkCopyAsFileToo" Style="{StaticResource ToggleSwitch}" Content="保存した画像は、ファイルとしても貼り付けられるようにコピーする" Margin="0,0,0,10"
-                                  ToolTip="エクスプローラーにも貼り付けられるようになり、対応するアプリには元のファイル名が伝わります。&#10;画像とファイルのどちらで貼り付くかは、貼り付け先のアプリによります。&#10;一時プレビューのコピーは、この設定に関わらず画像のみです。"/>
+                        <CheckBox x:Name="ChkCopyAsFileToo" Style="{StaticResource ToggleSwitch}" Content="画像をファイルとしてもコピーする" Margin="0,0,0,10"
+                                  ToolTip="フォルダーにも貼り付けられ、チャットなどでは元のファイル名が付きます。&#10;一時プレビューは対象外です（画像のみコピーします）。"/>
 
                         <!-- 選択肢の文言が長い（「最新のプレビューを取得してコピー」）ため、固定幅だと
                              見切れる。ラベルは Auto、コンボは残り幅いっぱい(*)に広げて見切れを防ぐ。 -->
