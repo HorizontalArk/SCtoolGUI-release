@@ -13,6 +13,9 @@ namespace SCtoolGui
         /// <summary>出している通知。新しい順。</summary>
         private readonly List<PreviewToastWindow> _toasts = new();
 
+        /// <summary>差し替えで引っ込んでいる途中の通知。並べ直しや枚数の計算には入れない。</summary>
+        private readonly List<PreviewToastWindow> _leaving = new();
+
         /// <summary>通知がクリックされた。</summary>
         public event Action<PreviewToastWindow>? Clicked;
 
@@ -29,7 +32,7 @@ namespace SCtoolGui
                 : PreviewToastLogic.ThumbnailAspect;
             var layout = PreviewToastLayout.Compute(s, monitor, overlay, aspect);
 
-            if (s.PreviewToastBurst != PreviewToastBurst.Stack) CloseAll();
+            if (s.PreviewToastBurst != PreviewToastBurst.Stack) DismissForReplace();
 
             var toast = new PreviewToastWindow(imagePath ?? "", image, layout.ShowsDetails, layout.Border,
                 s.PreviewToastTransparency, TimeSpan.FromSeconds(PreviewToastLogic.ClampDuration(s.PreviewToastDuration)), isSample)
@@ -39,8 +42,9 @@ namespace SCtoolGui
             toast.Clicked += () => Clicked?.Invoke(toast);
             toast.Dismissed += t =>
             {
-                _toasts.Remove(t);
-                Arrange();
+                _leaving.Remove(t);
+                // 差し替えで引っ込んだ古い通知なら、今出ている通知の並びには関係しない
+                if (_toasts.Remove(t)) Arrange();
             };
 
             _toasts.Insert(0, toast);
@@ -57,6 +61,20 @@ namespace SCtoolGui
         {
             foreach (var t in _toasts.ToArray()) t.CloseNow();
             _toasts.Clear();
+            foreach (var t in _leaving.ToArray()) t.CloseNow();
+            _leaving.Clear();
+        }
+
+        /// <summary>
+        /// 差し替え：出ている通知を、その通知の「表示のしかた」で引っ込める。
+        /// 新しい通知が遅れないよう、引っ込み終わるのは待たない。
+        /// </summary>
+        private void DismissForReplace()
+        {
+            var old = _toasts.ToArray();
+            _toasts.Clear();
+            _leaving.AddRange(old);
+            foreach (var t in old) t.Dismiss();
         }
 
         /// <summary>前面を取った他のウィンドウの下に隠れないよう、最前面に置き直す。</summary>

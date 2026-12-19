@@ -140,14 +140,15 @@ namespace SCtoolGui
             if (_animation == PreviewToastAnimation.Slide)
             {
                 var (dx, dy) = PreviewToastLogic.SlideOffset(_edge, _rect.Width, _rect.Height);
-                var a = Ease(0, dx, OutDuration, EasingMode.EaseIn);
+                // 入ってくる途中で消すこともある（続けて撮って差し替えるとき）ので、今の場所から引っ込める
+                var a = Ease(Shift.X, dx, OutDuration, EasingMode.EaseIn);
                 a.Completed += (_, _) => CloseNow();
                 Shift.BeginAnimation(TranslateTransform.XProperty, a);
-                Shift.BeginAnimation(TranslateTransform.YProperty, Ease(0, dy, OutDuration, EasingMode.EaseIn));
+                Shift.BeginAnimation(TranslateTransform.YProperty, Ease(Shift.Y, dy, OutDuration, EasingMode.EaseIn));
             }
             else if (_animation == PreviewToastAnimation.Fade)
             {
-                var a = Ease(1, 0, OutDuration, EasingMode.EaseIn);
+                var a = Ease(Surface.Opacity, 0, OutDuration, EasingMode.EaseIn);
                 a.Completed += (_, _) => CloseNow();
                 Surface.BeginAnimation(OpacityProperty, a);
             }
