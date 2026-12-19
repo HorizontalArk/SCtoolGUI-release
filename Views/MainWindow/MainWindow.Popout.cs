@@ -449,7 +449,7 @@ namespace SCtoolGui
         {
             OwnWindowHelper.ReassertTopmost(_popout);
             OwnWindowHelper.ReassertTopmost(_appOverlay);
-            foreach (var t in _toasts) OwnWindowHelper.ReassertTopmost(t);
+            _toastPresenter.ReassertTopmost();
         }
 
         /// <summary>終了時：ポップアウトウィンドウの位置を保存して、補助ウィンドウを閉じる（次回起動時は本体表示）。</summary>
@@ -465,7 +465,7 @@ namespace SCtoolGui
             _taskbarWatcher = null;
             _appOverlay?.Close();
             _appOverlay = null;
-            CloseAllToasts();
+            _toastPresenter.CloseAll();
         }
     }
 }

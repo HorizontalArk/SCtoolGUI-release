@@ -232,7 +232,7 @@ namespace SCtoolGui
             };
             SaveOverlayPlacement();
             SaveOverlayAppearance();
-            SavePreviewToast();
+            WritePreviewToastTo(_settings);
 
             _settings.UseWindowTitleForFileName = ChkUseWindowTitleForFileName.IsChecked == true;
             _settings.SaveFormat = CmbSaveFormat.SelectedIndex == 1 ? CaptureFormat.Png : CaptureFormat.Jpeg;

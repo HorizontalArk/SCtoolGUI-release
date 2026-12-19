@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Windows;
 using System.Windows.Media;
@@ -9,12 +8,11 @@ namespace SCtoolGui
 {
     /// <summary>
     /// 撮影後のプレビュー通知。撮影するたびに、設定の端へ小さなカードを一時的に出す。
-    /// 続けて撮ったときは差し替えるか、画面に入る枚数（最大3枚）まで積み重ねる。
+    /// 出し入れそのものは <see cref="PreviewToastPresenter"/> が行う。
     /// </summary>
     public partial class MainWindow
     {
-        /// <summary>出している通知。新しい順。</summary>
-        private readonly List<PreviewToastWindow> _toasts = new();
+        private readonly PreviewToastPresenter _toastPresenter = new();
 
         /// <summary>
         /// 本体のボタンかオーバーレイのメニューで、通知を一時的に止めているか（設定は変えない）。
@@ -32,7 +30,7 @@ namespace SCtoolGui
             // コードから状態を合わせただけ（UpdateToastToggle）なら何もしない。XAML の初期値でも呼ばれる
             if (hidden == _toastHiddenByUser) return;
             _toastHiddenByUser = hidden;
-            if (hidden) CloseAllToasts();
+            if (hidden) _toastPresenter.CloseAll();
             Log(hidden ? LogMessages.ToastHidden : LogMessages.ToastShown);
             UpdateToastToggle();
         }
@@ -86,50 +84,9 @@ namespace SCtoolGui
                     : MonitorService.Find(s.PreviewToastMonitor, this);
                 if (monitor == null) return;
 
-                // 幅は大きさの設定で決まる。高さは画像の縦横比に合わせるので、先に画像を読む
-                var image = LoadToastImage(imagePath, PreviewToastLogic.Width(s.PreviewToastSize, monitor.Bounds));
-                double aspect = image is BitmapSource bmp && bmp.PixelHeight > 0
-                    ? (double)bmp.PixelWidth / bmp.PixelHeight
-                    : PreviewToastLogic.ThumbnailAspect;
-                var layout = PreviewToastLayout.Compute(s, monitor, CurrentOverlayRectOn(monitor), aspect);
-
-                if (s.PreviewToastBurst != PreviewToastBurst.Stack) CloseAllToasts();
-
-                var toast = new PreviewToastWindow(imagePath, image, layout.ShowsDetails, layout.Border,
-                    s.PreviewToastTransparency, TimeSpan.FromSeconds(PreviewToastLogic.ClampDuration(s.PreviewToastDuration)))
-                {
-                    Layout = layout,
-                };
-                toast.Clicked += () => OnToastClicked(toast);
-                toast.Dismissed += t =>
-                {
-                    _toasts.Remove(t);
-                    LayoutToasts();
-                };
-
-                _toasts.Insert(0, toast);
-                // 画面に入らない古いものは閉じる（閉じると Dismissed で一覧から外れる）
-                int capacity = PreviewToastLogic.StackCapacity(ToastHeights(), layout.Area);
-                while (_toasts.Count > capacity) _toasts[^1].CloseNow();
-
-                LayoutToasts(skipNewest: true);
-                toast.ShowAt(layout.First, layout.Edge, s.PreviewToastAnimation);
+                _toastPresenter.Show(imagePath, s, monitor, CurrentOverlayRectOn(monitor), VisualTreeHelper.GetDpi(this).DpiScaleX);
             }
             catch { /* 通知は補助。失敗しても撮影は成功している */ }
-        }
-
-        /// <summary>出している通知の高さ（新しい順）。画像の縦横比で通知ごとに違う。</summary>
-        private List<double> ToastHeights() => _toasts.ConvertAll(t => t.Layout?.Height ?? 0);
-
-        /// <summary>
-        /// 積み重ねている通知を並べ直す。0 番目（新しいもの）がその通知の大きさで決めた設定の位置で、
-        /// あとはそれぞれの高さで積み重ねる。
-        /// </summary>
-        private void LayoutToasts(bool skipNewest = false)
-        {
-            if (_toasts.Count == 0 || _toasts[0].Layout is not PreviewToastLayout newest) return;
-            var rects = PreviewToastLogic.Stack(newest.First, ToastHeights(), newest.StacksUpward);
-            for (int i = skipNewest ? 1 : 0; i < _toasts.Count; i++) _toasts[i].MoveTo(rects[i]);
         }
 
         private void OnToastClicked(PreviewToastWindow toast)
@@ -147,12 +104,6 @@ namespace SCtoolGui
                     break;
             }
             toast.Dismiss();
-        }
-
-        private void CloseAllToasts()
-        {
-            foreach (var t in _toasts.ToArray()) t.CloseNow();
-            _toasts.Clear();
         }
 
         /// <summary>
@@ -197,9 +148,6 @@ namespace SCtoolGui
             placement.ApplyTo(s, fixedMonitor);
             _settingsManager.Save();
         }
-
-        private ImageSource? LoadToastImage(string path, double width)
-            => PreviewToastLayout.LoadImage(path, width, VisualTreeHelper.GetDpi(this).DpiScaleX);
     }
 
     /// <summary>

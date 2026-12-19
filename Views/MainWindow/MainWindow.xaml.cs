@@ -30,6 +30,7 @@ namespace SCtoolGui
         public MainWindow()
         {
             InitializeComponent();
+            _toastPresenter.Clicked += OnToastClicked;
             // 開発版は「SCtool (開発版)」にして、リリース版と見分けられるようにする。
             this.Title = AppIdentity.MainWindowTitle;
             StateChanged += MainWindow_StateChanged;

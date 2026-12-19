@@ -37,13 +37,20 @@ namespace SCtoolGui
         /// <summary>通知に出している画像のパス。</summary>
         public string ImagePath { get; }
 
-        public PreviewToastWindow(string imagePath, ImageSource? image, bool showDetails, double borderThickness, int transparency, TimeSpan duration)
+        public PreviewToastWindow(string imagePath, ImageSource? image, bool showDetails, double borderThickness, int transparency, TimeSpan duration, bool isSample = false)
         {
             ImagePath = imagePath;
             InitializeComponent();
 
             Thumb.Source = image;
             TxtName.Text = System.IO.Path.GetFileName(imagePath);
+            if (isSample)
+            {
+                // 本当に撮影・保存されたと思わせないよう、詳細を出さない大きさでも見える目印を画像の上に付ける
+                SampleBadge.Visibility = Visibility.Visible;
+                TxtTitle.Text = "通知のプレビュー";
+                TxtName.Text = "撮影はしていません";
+            }
             Details.Visibility = showDetails ? Visibility.Visible : Visibility.Collapsed;
             _border = borderThickness;
             Card.BorderThickness = new Thickness(borderThickness);
