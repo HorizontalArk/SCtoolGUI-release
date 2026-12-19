@@ -270,4 +270,10 @@
   <data name="OverlayAspect_Changed_Message" xml:space="preserve"><value>モニターの縦横比が変わりました</value></data>
   <data name="OverlayAspect_PlaceAgain_Button" xml:space="preserve"><value>カスタム位置を設定し直す</value></data>
   <data name="OverlayAspect_KeepDefault_Button" xml:space="preserve"><value>右下のままにする</value></data>
+
+  <!-- RenameWindow.xaml -->
+  <data name="Rename_Title" xml:space="preserve"><value>登録名の変更</value></data>
+  <data name="Rename_Description" xml:space="preserve"><value>一覧の表示と保存フォルダ名に使う登録名です。アプリ側でウィンドウ名が変わっても、この名前は変わりません。</value></data>
+  <data name="Rename_Reset_Button" xml:space="preserve"><value>既定に戻す</value></data>
+  <data name="Rename_Reset_ToolTip" xml:space="preserve"><value>実行ファイル名を元にした既定の登録名に戻します</value></data>
 </root>
