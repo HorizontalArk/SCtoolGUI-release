@@ -270,7 +270,7 @@ namespace SCtoolGui
             if (_settingsManager.Save()) {
                 if (logMessage != null) Log(logMessage);
             } else {
-                Log(LogLevel.Error, "設定の保存に失敗しました。");
+                Log(LogLevel.Error, LogMessages.SettingsSaveFailed);
             }
         }
 
@@ -280,7 +280,7 @@ namespace SCtoolGui
             if (_settingsManager.Save()) {
                 Log(level, logMessage);
             } else {
-                Log(LogLevel.Error, "設定の保存に失敗しました。");
+                Log(LogLevel.Error, LogMessages.SettingsSaveFailed);
             }
         }
 
