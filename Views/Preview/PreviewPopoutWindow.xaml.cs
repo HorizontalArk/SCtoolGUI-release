@@ -43,12 +43,13 @@ namespace SCtoolGui
         public void DetachPreview() => PreviewHost.Child = null;
 
         /// <summary>保存画像や撮影対象の有無に合わせて、ボタンの有効/無効を本体と揃える。</summary>
-        public void SetActionStates(bool hasImage, bool copyEnabled, bool hasTarget)
+        public void SetActionStates(bool hasImage, bool copyEnabled, bool hasTarget, string copyDisabledReason)
         {
             SetEnabled(BtnOpen, hasImage);
             SetEnabled(BtnCopy, copyEnabled);
+            CopyDisabledMask.ToolTip = copyDisabledReason;
             SetEnabled(BtnDelete, hasImage);
-            BtnCapture.IsEnabled = hasTarget; // 色で無効を示す（XAML）ので、薄くはしない
+            SetEnabled(BtnCapture, hasTarget);
             SetEnabled(BtnRefresh, hasTarget);
             MenuCopyLastSaved.IsEnabled = hasImage;
             MenuCopyFresh.IsEnabled = hasTarget;
