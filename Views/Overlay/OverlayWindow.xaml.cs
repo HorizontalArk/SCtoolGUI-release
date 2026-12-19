@@ -84,6 +84,7 @@ namespace SCtoolGui
             base.OnSourceInitialized(e);
             OwnWindowHelper.MakeNoActivateToolWindow(this);
             OwnWindowHelper.ExcludeFromCapture(this);
+            OwnWindowHelper.KeepUsableDuringDialogs(this);
         }
 
         /// <summary>透明度と色を反映する。撮影の知らせの途中なら、終わってから反映する部分もある。</summary>

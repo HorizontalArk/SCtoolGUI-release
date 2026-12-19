@@ -34,6 +34,7 @@ namespace SCtoolGui
             base.OnSourceInitialized(e);
             // 対象ウィンドウに重なっても撮影画像に写り込まないようにする
             OwnWindowHelper.ExcludeFromCapture(this);
+            OwnWindowHelper.KeepUsableDuringDialogs(this);
         }
 
         /// <summary>本体のプレビュー画像部分を受け取って表示する。</summary>

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -357,12 +358,18 @@ namespace SCtoolGui
             RefreshAppOverlay();
         }
 
+        /// <summary>配置モードを開いているか。開いている間もオーバーレイを操作できるので、重ねて開かないために見る。</summary>
+        private static bool IsPlacementOpen
+            => Application.Current.Windows.OfType<OverlayPlacementWindow>().Any()
+                || Application.Current.Windows.OfType<PreviewToastPlacementWindow>().Any();
+
         /// <summary>
         /// 右クリックメニューの「カスタム位置を設定...」。オーバーレイを出しているモニターを暗くしてドラッグで置き、
         /// 決定したらその場で保存する。
         /// </summary>
         private bool PlaceOverlayCustomFromMenu()
         {
+            if (IsPlacementOpen) return false;
             var s = _settingsManager.Current;
             var start = OverlayPlacementResolver.Resolve(
                 s.OverlayMonitor, s.OverlayPosition, s.OverlayCustomX, s.OverlayCustomY, s.OverlayCustomAspect, this);
