@@ -167,9 +167,9 @@ namespace SCtoolGui
                     if (Math.Abs(diff.X) > SystemParameters.MinimumHorizontalDragDistance ||
                         Math.Abs(diff.Y) > SystemParameters.MinimumVerticalDragDistance)
                     {
-                        if (HasLastCapture)
+                        if (HasLastCapture && PathToShare(_lastCapturedPath, _settingsManager.Current.AlwaysCopyAsSpoiler) is string path)
                         {
-                            var dataObject = new DataObject(DataFormats.FileDrop, new string[] { _lastCapturedPath });
+                            var dataObject = new DataObject(DataFormats.FileDrop, new string[] { path });
                             DragDrop.DoDragDrop(PreviewContentGrid, dataObject, DragDropEffects.Copy);
                         }
                         _dragStartPoint = null;

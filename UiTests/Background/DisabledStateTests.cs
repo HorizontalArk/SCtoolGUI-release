@@ -16,6 +16,7 @@ public class DisabledStateTests
         var main = Ui.OpenMain();
         Assert.False(main.BtnCapture.IsEnabled);
         Assert.False(main.BtnOpenFile.IsEnabled);
+        Assert.False(main.MenuCopySpoiler.IsEnabled);
         AssertExplained(main);
     });
 
@@ -26,6 +27,7 @@ public class DisabledStateTests
         Ui.Click(main.BtnPopoutPreview);
         var popout = TestData.Get<PreviewPopoutWindow>(main, "_popout")!;
         Assert.False(popout.BtnCapture.IsEnabled);
+        Assert.False(popout.MenuCopySpoiler.IsEnabled);
         AssertExplained(popout);
     });
 

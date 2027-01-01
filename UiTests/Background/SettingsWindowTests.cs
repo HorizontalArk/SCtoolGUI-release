@@ -35,6 +35,22 @@ public class SettingsWindowTests
     });
 
     [Fact]
+    public void 常にネタバレ用の名前でコピーする設定を読み込んで保存する() => HiddenDesktop.Run(() =>
+    {
+        var settings = TestData.Load();
+        Assert.False(settings.AlwaysCopyAsSpoiler);
+        var window = new SettingsWindow(settings, developerUnlocked: false);
+        HiddenDesktop.WithDialog<SettingsWindow>(() => window.ShowDialog(), dialog =>
+        {
+            Assert.False(dialog.ChkAlwaysCopyAsSpoiler.IsChecked);
+            dialog.ChkAlwaysCopyAsSpoiler.IsChecked = true;
+            Ui.Click(Ui.ButtonOf(dialog, UiText.Common_Save));
+        });
+        Assert.True(settings.AlwaysCopyAsSpoiler);
+        Assert.True(Ui.OpenSettings(settings).ChkAlwaysCopyAsSpoiler.IsChecked);
+    });
+
+    [Fact]
     public void 今までの大きさより小さくならない() => HiddenDesktop.Run(() =>
     {
         var window = Ui.OpenSettings();

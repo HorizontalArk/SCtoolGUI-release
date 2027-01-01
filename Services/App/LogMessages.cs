@@ -46,6 +46,9 @@ namespace SCtoolGui
         public static string ClipboardNoSavedImage => Get(nameof(ClipboardNoSavedImage));
         public static string ClipboardCopiedAuto => Get(nameof(ClipboardCopiedAuto));
         public static string ClipboardCopied => Get(nameof(ClipboardCopied));
+        public static string ClipboardCopiedSpoiler(string fileName) => Format(nameof(ClipboardCopiedSpoiler), fileName);
+        public static string SpoilerCopyFailed(string message) => Format(nameof(SpoilerCopyFailed), message);
+        public static string SpoilerCopyDeleteFailed(string message) => Format(nameof(SpoilerCopyDeleteFailed), message);
         public static string ClipboardCopyFailed(string message) => Format(nameof(ClipboardCopyFailed), message);
         public static string FileDeleted(string fileName) => Format(nameof(FileDeleted), fileName);
         public static string FileDeleteFailed(string message) => Format(nameof(FileDeleteFailed), message);

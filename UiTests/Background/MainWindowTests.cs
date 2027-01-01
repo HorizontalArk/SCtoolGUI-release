@@ -103,6 +103,8 @@ public class MainWindowTests
         string shown = TestData.CreateImage("shown.png", Colors.Red);
         string newer = TestData.CreateImage("newer.png", Colors.Green);
         TestData.Set(main, "_lastCapturedPath", shown);
+        string shownSpoiler = SpoilerCopy.Create(shown, AppIdentity.SpoilerCopyFolder, DateTime.UtcNow);
+        string newerSpoiler = SpoilerCopy.Create(newer, AppIdentity.SpoilerCopyFolder, DateTime.UtcNow);
 
         HiddenDesktop.WithDialog<DeleteConfirmWindow>(
             () => TestData.Call(main, "DeleteLastCapture", main),
@@ -114,7 +116,21 @@ public class MainWindowTests
 
         Assert.False(File.Exists(shown));
         Assert.True(File.Exists(newer));
+        Assert.False(File.Exists(shownSpoiler), "削除した画像のネタバレ用の複製が残っている");
+        Assert.True(File.Exists(newerSpoiler));
         Assert.Equal(newer, TestData.Get<string>(main, "_lastCapturedPath"));
+    });
+
+    [Fact]
+    public void ネタバレ用の複製を作れないときは元の名前で渡さない() => HiddenDesktop.Run(() =>
+    {
+        var main = Ui.OpenMain();
+        string image = TestData.CreateImage("share.png", Colors.Red);
+        Assert.Equal(image, TestData.Call(main, "PathToShare", image, false));
+        Assert.Equal("SPOILER_share.png", Path.GetFileName((string?)TestData.Call(main, "PathToShare", image, true)));
+
+        File.Delete(image);
+        Assert.Null(TestData.Call(main, "PathToShare", image, true));
     });
 
     [Theory]

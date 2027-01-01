@@ -53,6 +53,9 @@ namespace SCtoolGui
         /// <summary>%TEMP% に置く一時プレビュー画像のファイル名の頭。</summary>
         public static string TempFilePrefix => IsUiTest ? "SCtool-uitest" : IsDevBuild ? "SCtool-dev" : "SCtool";
 
+        /// <summary>ネタバレ用の名前を付けた複製（<see cref="SpoilerCopy"/>）を置くフォルダ。</summary>
+        public static string SpoilerCopyFolder => Path.Combine(Path.GetTempPath(), TempFilePrefix + "_spoiler");
+
         public static string DataFolderNameFor(bool isDev)
             => isDev ? DevDataFolderName : ReleaseDataFolderName;
 

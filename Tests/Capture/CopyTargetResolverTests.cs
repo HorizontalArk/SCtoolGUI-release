@@ -12,6 +12,15 @@ namespace SCtoolGui.Tests
         public void ファイルとしても載せるのは設定ONかつ保存済み画像のときだけ(CopyTarget target, bool setting, bool expected)
             => Assert.Equal(expected, CopyTargetResolver.ShouldIncludeFile(target, setting));
 
+        [Theory]
+        [InlineData(CopyTarget.LastSaved, true, false, true)]
+        [InlineData(CopyTarget.LastSaved, false, true, true)]
+        [InlineData(CopyTarget.LastSaved, false, false, false)]
+        [InlineData(CopyTarget.TempPreview, true, true, false)]
+        [InlineData(CopyTarget.FreshPreview, true, true, false)]
+        public void ネタバレ用の名前は保存済み画像で選んだときか常時ONのときだけ(CopyTarget target, bool requested, bool always, bool expected)
+            => Assert.Equal(expected, CopyTargetResolver.ShouldUseSpoilerName(target, requested, always));
+
         [Fact]
         public void 一時プレビュー指定で存在すればそのパスを返す()
         {

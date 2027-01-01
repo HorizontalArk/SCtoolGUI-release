@@ -277,6 +277,9 @@
                                 <CheckBox x:Name="ChkCopyAsFileToo" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_CopyAsFile_Label}" Margin="0,0,0,10"
                                           ToolTip="{x:Static local:UiText.Settings_CopyAsFile_ToolTip}"/>
 
+                                <CheckBox x:Name="ChkAlwaysCopyAsSpoiler" Style="{StaticResource ToggleSwitch}" Content="{x:Static local:UiText.Settings_AlwaysSpoiler_Label}" Margin="0,0,0,10"
+                                          ToolTip="{x:Static local:UiText.Settings_AlwaysSpoiler_ToolTip}"/>
+
                                 <!-- 選択肢の文言が長い（「最新のプレビューを取得してコピー」）ため、固定幅だと
                                      見切れる。ラベルは Auto、コンボは残り幅いっぱい(*)に広げて見切れを防ぐ。 -->
                                 <Grid Margin="0,0,0,15">

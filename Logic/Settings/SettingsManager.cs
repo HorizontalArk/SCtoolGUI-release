@@ -55,6 +55,12 @@ namespace SCtoolGui
         /// </summary>
         public bool CopyAsFileToo { get; set; } = false;
 
+        /// <summary>
+        /// 保存済みの画像を、常にネタバレ用の名前（SPOILER_元のファイル名）でコピーするか。
+        /// 名前を伝えるにはファイルが要るので、ON なら <see cref="CopyAsFileToo"/> に関わらずファイルとしても載せる。
+        /// </summary>
+        public bool AlwaysCopyAsSpoiler { get; set; } = false;
+
         /// <summary>キャプチャとプレビューのフォーカス復帰設定を統一するか。ON ならプレビューはキャプチャ側に追従する。</summary>
         public bool UnifyCaptureAndPreviewFocus { get; set; } = true;
 

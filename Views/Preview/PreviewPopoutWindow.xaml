@@ -85,6 +85,7 @@
                                 <MenuItem x:Name="MenuCopyFresh" Header="{x:Static local:UiText.Common_CopyFreshPreview_Menu}" Click="MenuCopyFresh_Click"/>
                                 <MenuItem Header="{x:Static local:UiText.Common_CopyTempPreview_Menu}" Click="MenuCopyTemp_Click"/>
                                 <MenuItem x:Name="MenuCopyLastSaved" Header="{x:Static local:UiText.Common_CopyLastSaved_Menu}" Click="MenuCopyLastSaved_Click"/>
+                                <MenuItem x:Name="MenuCopySpoiler" Header="{x:Static local:UiText.Common_CopySpoiler_Menu}" Click="MenuCopySpoiler_Click"/>
                             </ContextMenu>
                         </Button.ContextMenu>
                     </Button>
