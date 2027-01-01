@@ -115,7 +115,7 @@ namespace SCtoolGui.Tests
             "PopoutToolbarCollapsed", "OverlayCustomX", "OverlayCustomY", "OverlayCustomAspect",
             "SetupCompleted", "SetupVersion",
             // 詳細設定で十分（初回に決める必要が薄い）
-            "AppTopmost", "ResetSettingsOnWindowChange", "AutoCopyClipboard", "CopyAsFileToo", "ClearTargetOnStartup",
+            "AppTopmost", "ResetSettingsOnWindowChange", "AutoCopyClipboard", "CopyAsFileToo", "AlwaysCopyAsSpoiler", "ClearTargetOnStartup",
             "UnifyCaptureAndPreviewFocus", "RestoreFocusToToolOnCapture", "RestoreFocusToToolOnPreview",
             "UseWindowTitleForFileName", "CopySource", "AlwaysRunAsAdmin", "IconPath",
             "VerticalPreviewSide", "PreviewAutoSwitch",

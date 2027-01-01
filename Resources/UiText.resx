@@ -42,6 +42,10 @@
   <data name="Settings_CopyAsFile_Label" xml:space="preserve"><value>画像をファイルとしてもコピーする</value></data>
   <data name="Settings_CopyAsFile_ToolTip" xml:space="preserve"><value>フォルダーにも貼り付けられ、チャットなどでは元のファイル名が付きます。
 一時プレビューは対象外です（画像のみコピーします）。</value></data>
+  <data name="Settings_AlwaysSpoiler_Label" xml:space="preserve"><value>常にネタバレ用の名前でコピーする</value></data>
+  <data name="Settings_AlwaysSpoiler_ToolTip" xml:space="preserve"><value>保存した画像をコピーするとき、ファイル名の先頭に「SPOILER_」を付けます。保存したファイルの名前は変わりません。
+自動コピーと、プレビューからのドラッグにも反映されます。一時プレビューは対象外です。
+「画像をファイルとしてもコピーする」がオフの場合も、ファイルとしてコピーします。</value></data>
   <data name="Settings_CopySource_Label" xml:space="preserve"><value>コピーの既定対象:</value></data>
   <data name="Settings_CopySource_LastSaved" xml:space="preserve"><value>最後に保存した画像</value></data>
   <data name="Settings_CopySource_TempPreview" xml:space="preserve"><value>一時プレビュー</value></data>
@@ -197,6 +201,7 @@
   <data name="Common_CopyFreshPreview_Menu" xml:space="preserve"><value>最新のプレビューを取得してコピー</value></data>
   <data name="Common_CopyTempPreview_Menu" xml:space="preserve"><value>一時プレビューをコピー</value></data>
   <data name="Common_CopyLastSaved_Menu" xml:space="preserve"><value>最後に保存した画像をコピー</value></data>
+  <data name="Common_CopySpoiler_Menu" xml:space="preserve"><value>最後に保存した画像をネタバレ用にコピー</value></data>
   <data name="Common_DeleteLastImage_ToolTip" xml:space="preserve"><value>最後に保存した画像をPCから完全に削除します</value></data>
   <data name="Common_Delete" xml:space="preserve"><value>削除</value></data>
   <data name="Main_PreviewPoppedOut_Message" xml:space="preserve"><value>プレビューはポップアウトウィンドウに表示中</value></data>

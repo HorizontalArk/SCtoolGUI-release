@@ -40,6 +40,10 @@ namespace SCtoolGui
         public static bool ShouldIncludeFile(CopyTarget target, bool copyAsFileToo)
             => copyAsFileToo && target == CopyTarget.LastSaved;
 
+        /// <summary>ネタバレ用の名前でコピーするか。一時プレビューは元のファイル名が無いため対象にしない。</summary>
+        public static bool ShouldUseSpoilerName(CopyTarget target, bool requested, bool always)
+            => (requested || always) && target == CopyTarget.LastSaved;
+
         /// <summary>設定文字列を種別に変換する。未知の値は LastSaved 扱い。</summary>
         public static CopyTarget Parse(string source)
             => source switch

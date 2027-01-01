@@ -40,6 +40,8 @@ namespace SCtoolGui
                     ? LogMessages.SettingsLoadFailed(backup)
                     : LogMessages.SettingsLoadFailedNoBackup);
             }
+            SpoilerCopy.DeleteOld(AppIdentity.SpoilerCopyFolder, DateTime.UtcNow,
+                ex => Log(LogLevel.Warning, LogMessages.SpoilerCopyDeleteFailed(ex.Message)));
             if (StartupArgs.ShouldClearTarget(_settingsManager.Current.ClearTargetOnStartup, Environment.GetCommandLineArgs()))
             {
                 _settingsManager.Current.LastSelectedTargetKey = "";

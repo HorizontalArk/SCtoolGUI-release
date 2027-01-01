@@ -161,6 +161,7 @@ namespace SCtoolGui
             // ▽ボタン自体は常に有効。
             SetButtonEnabled(BtnCopyDropdown, true);
             MenuCopyLastSaved?.SetEnabled(hasLastCapture, UiText.Common_NoImage_DisabledReason);
+            MenuCopySpoiler?.SetEnabled(hasLastCapture, UiText.Common_NoImage_DisabledReason);
             MenuCopyFreshPreview?.SetEnabled(hasTarget, UiText.Common_NoTarget_DisabledReason);
 
             // プレビュー画像はダブルクリックで開けるため、保存画像があるときだけ手のひらカーソルにする。
@@ -296,8 +297,29 @@ namespace SCtoolGui
         private void MenuCopyFreshPreview_Click(object sender, RoutedEventArgs e)
             => CopyToClipboard(CopyTarget.FreshPreview, isAuto: false);
 
-        /// <summary>指定した対象の画像をクリップボードにコピーする。対象が無ければ警告ログを出す。</summary>
-        private void CopyToClipboard(CopyTarget target, bool isAuto)
+        private void MenuCopySpoiler_Click(object sender, RoutedEventArgs e)
+            => CopyToClipboard(CopyTarget.LastSaved, isAuto: false, asSpoiler: true);
+
+        /// <summary>
+        /// 保存済みの画像をほかのアプリへ渡すときのパス。ネタバレ用なら名前を変えた複製を作る。
+        /// 作れなければ null。元の名前で渡すとネタバレ扱いにならずに投稿されるおそれがあるため、代わりには渡さない。
+        /// </summary>
+        private string? PathToShare(string path, bool asSpoiler)
+        {
+            if (!asSpoiler) return path;
+            try { return SpoilerCopy.Create(path, AppIdentity.SpoilerCopyFolder, DateTime.UtcNow); }
+            catch (Exception ex)
+            {
+                Log(LogLevel.Error, LogMessages.SpoilerCopyFailed(ex.Message));
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// 指定した対象の画像をクリップボードにコピーする。対象が無ければ警告ログを出す。
+        /// <paramref name="asSpoiler"/> は、設定に関わらず今回だけネタバレ用の名前にするとき true。
+        /// </summary>
+        private void CopyToClipboard(CopyTarget target, bool isAuto, bool asSpoiler = false)
         {
             try
             {
@@ -322,6 +344,14 @@ namespace SCtoolGui
                 }
 
                 var image = LoadBitmap(path);
+                if (CopyTargetResolver.ShouldUseSpoilerName(target, asSpoiler, _settingsManager.Current.AlwaysCopyAsSpoiler))
+                {
+                    if (PathToShare(path, asSpoiler: true) is not string spoilerPath) return; // 理由は PathToShare がログ済み
+                    SetImageAndFileToClipboard(image, spoilerPath);
+                    Log(LogMessages.ClipboardCopiedSpoiler(Path.GetFileName(spoilerPath)));
+                    return;
+                }
+
                 if (CopyTargetResolver.ShouldIncludeFile(target, _settingsManager.Current.CopyAsFileToo))
                     SetImageAndFileToClipboard(image, path);
                 else
@@ -347,6 +377,13 @@ namespace SCtoolGui
         private void BtnCopyDropdown_Click(object sender, RoutedEventArgs e) => OpenDropdownMenu(sender);
 
         private void BtnDeleteFile_Click(object sender, RoutedEventArgs e) => DeleteLastCapture(this);
+
+        /// <summary>削除した画像が一時フォルダに残らないよう、ネタバレ用の複製も消す。失敗しても削除後の画面更新は続ける。</summary>
+        private void DeleteSpoilerCopy(string path)
+        {
+            try { SpoilerCopy.Delete(path, AppIdentity.SpoilerCopyFolder); }
+            catch (Exception ex) { Log(LogLevel.Warning, LogMessages.SpoilerCopyDeleteFailed(ex.Message)); }
+        }
 
         /// <summary>出している削除の確認。出していなければ null。</summary>
         private DeleteConfirmWindow? _deleteConfirm;
@@ -379,6 +416,7 @@ namespace SCtoolGui
                 try {
                     File.Delete(path);
                     Log(LogLevel.Success, LogMessages.FileDeleted(Path.GetFileName(path)));
+                    DeleteSpoilerCopy(path);
 
                     // 新しく撮影していれば、画面に出ているのはそちらなので触らない
                     if (_lastCapturedPath != path) return;

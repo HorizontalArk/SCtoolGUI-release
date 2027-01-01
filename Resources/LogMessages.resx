@@ -125,6 +125,18 @@
   <data name="ClipboardCopied" xml:space="preserve">
     <value>画像をクリップボードにコピーしました。</value>
   </data>
+  <data name="ClipboardCopiedSpoiler" xml:space="preserve">
+    <value>画像をネタバレ用の名前でクリップボードにコピーしました: {0}</value>
+    <comment>{0}=ファイル名</comment>
+  </data>
+  <data name="SpoilerCopyFailed" xml:space="preserve">
+    <value>ネタバレ用のファイルを作成できませんでした: {0}</value>
+    <comment>{0}=例外メッセージ</comment>
+  </data>
+  <data name="SpoilerCopyDeleteFailed" xml:space="preserve">
+    <value>ネタバレ用の一時ファイルを削除できませんでした: {0}</value>
+    <comment>{0}=例外メッセージ</comment>
+  </data>
   <data name="ClipboardCopyFailed" xml:space="preserve">
     <value>コピーに失敗しました: {0}</value>
     <comment>{0}=例外メッセージ</comment>

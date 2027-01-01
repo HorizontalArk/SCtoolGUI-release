@@ -67,6 +67,7 @@ namespace SCtoolGui
             popout.OpenRequested += () => { if (HasLastCapture) OpenImage(_lastCapturedPath); };
             popout.CopyRequested += () => CopyToClipboard(CopyTargetResolver.Parse(_settingsManager.Current.CopySource), isAuto: false);
             popout.CopyTargetRequested += target => CopyToClipboard(target, isAuto: false);
+            popout.SpoilerCopyRequested += () => CopyToClipboard(CopyTarget.LastSaved, isAuto: false, asSpoiler: true);
             popout.DeleteRequested += () => DeleteLastCapture(popout);
             popout.CaptureRequested += ExecuteCapture;
             popout.StateChanged += (_, _) => RefreshAppOverlay();

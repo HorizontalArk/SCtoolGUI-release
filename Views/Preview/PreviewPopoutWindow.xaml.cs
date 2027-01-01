@@ -15,6 +15,7 @@ namespace SCtoolGui
         public event Action? OpenRequested;
         public event Action? CopyRequested;
         public event Action<CopyTarget>? CopyTargetRequested;
+        public event Action? SpoilerCopyRequested;
         public event Action? DeleteRequested;
         public event Action? CaptureRequested;
 
@@ -53,6 +54,7 @@ namespace SCtoolGui
             SetEnabled(BtnCapture, hasTarget);
             SetEnabled(BtnRefresh, hasTarget);
             MenuCopyLastSaved.SetEnabled(hasImage, UiText.Common_NoImage_DisabledReason);
+            MenuCopySpoiler.SetEnabled(hasImage, UiText.Common_NoImage_DisabledReason);
             MenuCopyFresh.SetEnabled(hasTarget, UiText.Common_NoTarget_DisabledReason);
         }
 
@@ -141,5 +143,6 @@ namespace SCtoolGui
         private void MenuCopyFresh_Click(object sender, RoutedEventArgs e) => CopyTargetRequested?.Invoke(CopyTarget.FreshPreview);
         private void MenuCopyTemp_Click(object sender, RoutedEventArgs e) => CopyTargetRequested?.Invoke(CopyTarget.TempPreview);
         private void MenuCopyLastSaved_Click(object sender, RoutedEventArgs e) => CopyTargetRequested?.Invoke(CopyTarget.LastSaved);
+        private void MenuCopySpoiler_Click(object sender, RoutedEventArgs e) => SpoilerCopyRequested?.Invoke();
     }
 }

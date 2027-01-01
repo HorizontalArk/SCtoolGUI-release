@@ -58,6 +58,7 @@ namespace SCtoolGui
             ChkClearTargetOnStartup.IsChecked = settings.ClearTargetOnStartup;
             ChkAutoCopyClipboard.IsChecked = settings.AutoCopyClipboard;
             ChkCopyAsFileToo.IsChecked = settings.CopyAsFileToo;
+            ChkAlwaysCopyAsSpoiler.IsChecked = settings.AlwaysCopyAsSpoiler;
 
             ChkPlayShutterSound.IsChecked = settings.PlayShutterSound;
 
@@ -248,6 +249,7 @@ namespace SCtoolGui
             _settings.ClearTargetOnStartup = ChkClearTargetOnStartup.IsChecked == true;
             _settings.AutoCopyClipboard = ChkAutoCopyClipboard.IsChecked == true;
             _settings.CopyAsFileToo = ChkCopyAsFileToo.IsChecked == true;
+            _settings.AlwaysCopyAsSpoiler = ChkAlwaysCopyAsSpoiler.IsChecked == true;
             _settings.PlayShutterSound = ChkPlayShutterSound.IsChecked == true;
 
             // スライダーの 0〜100 を 0.0〜1.0 に戻して保存
