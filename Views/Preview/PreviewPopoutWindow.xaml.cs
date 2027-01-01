@@ -1,6 +1,8 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Interop;
+using System.Windows.Threading;
 
 namespace SCtoolGui
 {
@@ -24,6 +26,9 @@ namespace SCtoolGui
         /// <summary>折りたたみで縮めた高さ。戻すときに同じだけ伸ばす。</summary>
         private double _collapsedHeightDelta;
 
+        /// <summary>タスクバーから閉じられて、実際に閉じるのを待っている間だけ動く。</summary>
+        private DispatcherTimer? _taskbarCloseTimer;
+
         public PreviewPopoutWindow()
         {
             InitializeComponent();
@@ -35,6 +40,35 @@ namespace SCtoolGui
             // 対象ウィンドウに重なっても撮影画像に写り込まないようにする
             OwnWindowHelper.ExcludeFromCapture(this);
             OwnWindowHelper.KeepUsableDuringDialogs(this);
+            HwndSource.FromHwnd(new WindowInteropHelper(this).Handle)?.AddHook(TaskbarCloseHook);
+        }
+
+        /// <summary>
+        /// タスクバーから閉じられたときは、少し待ってから閉じる。タスクバーの「すべてのウィンドウを閉じる」は、
+        /// 先に指示したウィンドウがすぐ消えると残りに指示を送らず、本体が閉じられないため（実機の記録で確認）。
+        /// 待つ間に本体が閉じればそのまま終了し、閉じなければ本体に戻る。
+        /// </summary>
+        private IntPtr TaskbarCloseHook(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+        {
+            if (!PopoutCloseLogic.IsTaskbarClose(msg, wParam.ToInt64(), lParam.ToInt64())) return IntPtr.Zero;
+
+            handled = true;
+            if (_taskbarCloseTimer != null) return IntPtr.Zero;
+
+            _taskbarCloseTimer = new DispatcherTimer { Interval = PopoutCloseLogic.TaskbarCloseDelay };
+            _taskbarCloseTimer.Tick += (_, _) =>
+            {
+                _taskbarCloseTimer.Stop();
+                Close();
+            };
+            _taskbarCloseTimer.Start();
+            return IntPtr.Zero;
+        }
+
+        protected override void OnClosed(EventArgs e)
+        {
+            _taskbarCloseTimer?.Stop();
+            base.OnClosed(e);
         }
 
         /// <summary>本体のプレビュー画像部分を受け取って表示する。</summary>
